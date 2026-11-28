@@ -1,7 +1,7 @@
 // Закрита сторінка /admin: аналітика для власника (воронка, реєстрації, активність, утримання) і список акаунтів із поштами.
 // Дані дають /api/admin/stats (лише кількості) і /api/admin/users (персональні дані, лише адміну).
 // Для всіх інших API відповідає 404, тому сторінка показує «не знайдено». У пошуковики не потрапляє (noindex, немає в sitemap).
-import { api } from "./auth.ts";
+import { api, post } from "./auth.ts";
 import { C } from "./data.ts";
 import { escA, pl } from "./util.ts";
 
@@ -26,17 +26,25 @@ interface TaskStat { id: string; attempts: number; users: number; solved: number
 interface AdminUser {
   email: string; name: string | null; nick: string | null; createdAt: string | null; lastActiveAt: string | null;
   method: "password" | "social"; verified: boolean;
-  courses: string[]; level: string | null; progress: { course: string; lessons: number }[]; xp: number; lessons: number; tasks: number;
+  courses: string[]; level: string | null; progress: { course: string; lessons: number }[]; xp: number; lessons: number; tasks: number; blocked: boolean;
 }
 interface UserDetails extends AdminUser {
-  goal: number | null; advanced: string[];
+  goal: number | null; isPro: boolean; proUntil: string | null; advanced: string[];
   recentXp: { amount: number; reason: string; ref: string; at: string | null }[];
   recentTasks: { task: string; passed: boolean; at: string | null }[];
   support: { topic: string; message: string; at: string | null }[];
 }
+interface SupportItem { id: string; name: string | null; email: string; topic: string; message: string; at: string | null; registered: boolean; done: boolean }
+interface ReportItem { nick: string; count: number; reasons: string; at: string | null; email: string | null; isPublic: boolean }
+interface SystemInfo { counts: Record<string, number>; flags: Record<string, boolean>; log: { action: string; target: string; detail: string | null; at: string | null; admin: string | null }[] }
 interface UsersPage { total: number; users: AdminUser[] }
 
-export const adminHtml = (): string => `<h1 class="adm-h">Аналітика</h1><div id="adm-body" class="adm"><div class="card">Завантаження…</div></div>`;
+const TABS: [string, string][] = [["overview", "Огляд"], ["users", "Акаунти"], ["support", "Підтримка"], ["reports", "Скарги"], ["system", "Система"]];
+
+export const adminHtml = (): string => `<h1 class="adm-h">Керування</h1>
+  <div class="adm-tabs" role="tablist" id="adm-tabs">${TABS.map(([k, l]) => `<button type="button" role="tab" class="btn small" data-tab="${k}" aria-selected="false">${l}</button>`).join("")}</div>
+  <p class="adm-note" id="adm-msg" role="status"></p>
+  <div id="adm-body" class="adm"><div class="card">Завантаження…</div></div>`;
 
 const pct = (a: number, b: number): string => (b ? Math.round((a / b) * 100) + "%" : "—");
 
@@ -125,24 +133,50 @@ const dateOf = (s: string | null): string => {
 
 /** Усі значення від користувачів (пошта, ім'я, нік) екрануємо: ім'я може містити розмітку */
 export const userRowHtml = (u: AdminUser): string =>
-  `<tr class="adm-user" data-email="${escA(u.email)}" tabindex="0"><td class="adm-email">${escA(u.email)}</td><td>${escA(u.name) || "—"}</td><td>${u.nick ? escA(u.nick) : "—"}</td>`
+  `<tr class="adm-user" data-email="${escA(u.email)}" tabindex="0"><td class="adm-email">${escA(u.email)}${u.blocked ? " <b>(заблоковано)</b>" : ""}</td><td>${escA(u.name) || "—"}</td><td>${u.nick ? escA(u.nick) : "—"}</td>`
   + `<td>${u.method === "password" ? "Пошта й пароль" : "Google / GitHub"}</td>`
   + `<td>${u.verified ? "так" : "<b>ні</b>"}</td>`
   + `<td>${u.courses.length ? u.courses.map((k) => escA(courseName(k))).join(", ") : "—"}</td><td>${u.level ? escA(LEVELS[u.level] ?? u.level) : "—"}</td>`
   + `<td>${u.progress.length ? u.progress.slice(0, 3).map((p) => `${escA(courseName(p.course))} ${p.lessons}`).join(", ") : "—"}</td>`
   + `<td>${u.xp}</td><td>${u.lessons}</td><td>${u.tasks}</td><td>${dateOf(u.createdAt)}</td><td>${dateOf(u.lastActiveAt)}</td></tr>`;
 
-/** Картка акаунта. Усе від користувачів (ім'я, нік, тексти звернень) екрануємо */
+const btn = (act: string, label: string, attrs = ""): string => `<button type="button" class="btn small" data-act="${act}"${attrs}>${label}</button>`;
+
 export const userCardHtml = (u: UserDetails): string => {
   const list = (items: string[]): string => items.length ? `<ul class="adm-list">${items.map((i) => `<li>${i}</li>`).join("")}</ul>` : `<p class="adm-note">Поки немає.</p>`;
-  return `<div class="adm-card"><h3>${escA(u.email)}</h3>
-    <p class="adm-note">${escA(u.name) || "без імені"}${u.nick ? ` · @${escA(u.nick)}` : ""} · реєстрація ${dateOf(u.createdAt)} · остання активність ${dateOf(u.lastActiveAt)}${u.goal ? ` · ціль ${u.goal} на день` : ""}${u.advanced.length ? ` · просунутий: ${u.advanced.map((k) => escA(courseName(k))).join(", ")}` : ""}</p>
+  const chips = [u.blocked ? "<b>заблоковано</b>" : "", u.isPro ? `Pro${u.proUntil ? ` до ${dateOf(u.proUntil)}` : ""}` : "", u.verified ? "" : "<b>пошта не підтверджена</b>"].filter(Boolean).join(" · ");
+  return `<div class="adm-card" data-email="${escA(u.email)}"><h3>${escA(u.email)}</h3>
+    <p class="adm-note">${escA(u.name) || "без імені"}${u.nick ? ` · @${escA(u.nick)}` : ""} · реєстрація ${dateOf(u.createdAt)} · остання активність ${dateOf(u.lastActiveAt)}${u.goal ? ` · ціль ${u.goal} на день` : ""}${u.advanced.length ? ` · просунутий: ${u.advanced.map((k) => escA(courseName(k))).join(", ")}` : ""}${chips ? ` · ${chips}` : ""}</p>
+    <div class="adm-acts">${u.blocked ? btn("unblock", "Розблокувати") : btn("block", "Заблокувати")}${btn("logout", "Вийти з усіх пристроїв")}${u.verified ? "" : btn("verify", "Підтвердити пошту")}${btn("pro", "Видати Pro")}${u.isPro ? btn("pro_off", "Зняти Pro") : ""}${btn("xp", "Нарахувати XP")}${btn("reset", "Скинути курс")}${btn("delete", "Видалити акаунт")}</div>
     <div class="adm-rets">
-      <div><h3>Останній XP</h3>${list(u.recentXp.map((x) => `+${x.amount} ${escA(x.reason)} ${escA(x.ref)} <small>${dateOf(x.at)}</small>`))}</div>
+      <div><h3>Останній XP</h3>${list(u.recentXp.map((x) => `${x.amount > 0 ? "+" : ""}${x.amount} ${escA(x.reason)} ${escA(x.ref.length > 20 ? "" : x.ref)} <small>${dateOf(x.at)}</small>`))}</div>
       <div><h3>Останні завдання</h3>${list(u.recentTasks.map((t) => `${t.passed ? "✓" : "✗"} ${escA(t.task)} <small>${dateOf(t.at)}</small>`))}</div>
       <div><h3>Звернення</h3>${list(u.support.map((m) => `<b>${escA(m.topic)}</b> <small>${dateOf(m.at)}</small><br>${escA(m.message)}`))}</div>
     </div></div>`;
 };
+
+const TOPICS: Record<string, string> = { visual: "Візуал", bug: "Помилка", idea: "Ідея", other: "Інше" };
+const REASONS: Record<string, string> = { spam: "спам", abuse: "образи", personal: "особисті дані", other: "інше" };
+
+export const supportHtml = (d: { open: number; items: SupportItem[] }, status: string): string =>
+  `<section class="card"><h2>Підтримка <small>(нових: ${d.open})</small></h2>
+    <select id="adm-sup-status" class="adm-q" aria-label="Статус звернень">${[["open", "Нові"], ["done", "Опрацьовані"], ["all", "Усі"]].map(([k, l]) => `<option value="${k}"${k === status ? " selected" : ""}>${l}</option>`).join("")}</select>
+    ${d.items.length ? d.items.map((m) => `<div class="adm-item"><div class="adm-row"><span><b>${escA(TOPICS[m.topic] ?? m.topic)}</b> · ${escA(m.email)}${m.name ? ` · ${escA(m.name)}` : ""}${m.registered ? "" : " · гість"}</span><small>${dateOf(m.at)}</small></div><p>${escA(m.message)}</p>${m.done ? btn("support_open", "Повернути в нові", ` data-id="${escA(m.id)}"`) : btn("support_done", "Опрацьовано", ` data-id="${escA(m.id)}"`)}</div>`).join("") : `<p class="adm-note">Звернень немає.</p>`}
+  </section>`;
+
+export const reportsHtml = (items: ReportItem[]): string =>
+  `<section class="card"><h2>Скарги на профілі</h2>${items.length ? `<div class="adm-tbl-wrap"><table class="adm-tbl"><thead><tr><th>Нік</th><th>Скарг</th><th>Причини</th><th>Власник</th><th>Профіль</th><th>Остання</th><th></th></tr></thead><tbody>${items.map((r) =>
+    `<tr><td class="adm-email">${escA(r.nick)}</td><td>${r.count}</td><td>${r.reasons.split(",").map((x) => escA(REASONS[x] ?? x)).join(", ")}</td><td>${r.email ? escA(r.email) : "—"}</td><td>${r.isPublic ? "відкритий" : "закритий"}</td><td>${dateOf(r.at)}</td><td>${r.isPublic ? `<button type="button" class="btn small" data-act="report_hide" data-nick="${escA(r.nick)}">Закрити профіль</button> ` : ""}<button type="button" class="btn small" data-act="report_dismiss" data-nick="${escA(r.nick)}">Відхилити скарги</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="adm-note">Скарг немає.</p>`}</section>`;
+
+const COUNTS: Record<string, string> = { users: "акаунтів", pro: "з Pro", blocked: "заблоковано", user_progress: "пройдених уроків", task_submissions: "відправок завдань", xp_events: "записів XP", support_messages: "звернень", reports: "скарг", payment_events: "подій оплати", admin_log: "дій у журналі" };
+const FLAGS: Record<string, string> = { mail: "Листи (Resend)", turnstile: "Turnstile", google: "Вхід через Google", github: "Вхід через GitHub", billing: "Оплата (Lemon Squeezy)", supportEmail: "Копія звернень на пошту", adminEmails: "ADMIN_EMAILS" };
+const ACTIONS: Record<string, string> = { block: "заблоковано", unblock: "розблоковано", logout: "вихід з усіх пристроїв", verify: "підтверджено пошту", pro: "Pro (днів)", xp: "XP", reset: "скинуто курс", delete: "видалено акаунт", support_done: "звернення опрацьовано", support_open: "звернення повернуто", report_hide: "профіль закрито", report_dismiss: "скарги відхилено" };
+
+export const systemHtml = (s: SystemInfo): string =>
+  `<section class="card"><h2>Дані</h2><div class="adm-grid">${Object.entries(COUNTS).map(([k, l]) => `<div class="adm-tot"><b>${s.counts[k] ?? 0}</b><span>${l}</span></div>`).join("")}</div></section>
+  <section class="card"><h2>Налаштування</h2><ul class="adm-list">${Object.entries(FLAGS).map(([k, l]) => `<li>${s.flags[k] ? "✓" : "✗"} ${l}</li>`).join("")}</ul><p class="adm-note">Показано лише чи задано налаштування, самих ключів тут немає.</p></section>
+  <section class="card"><h2>Журнал дій</h2>${s.log.length ? `<div class="adm-tbl-wrap"><table class="adm-tbl"><thead><tr><th>Коли</th><th>Хто</th><th>Дія</th><th>Над чим</th><th>Деталі</th></tr></thead><tbody>${s.log.map((l) =>
+    `<tr><td>${dateOf(l.at)}</td><td>${l.admin ? escA(l.admin) : "—"}</td><td>${escA(ACTIONS[l.action] ?? l.action)}</td><td class="adm-email">${escA(l.target)}</td><td>${l.detail ? escA(l.detail) : "—"}</td></tr>`).join("")}</tbody></table></div>` : `<p class="adm-note">Дій поки не було.</p>`}</section>`;
 
 export const usersSectionHtml = (): string => `
   <section class="card" id="adm-users"><h2>Акаунти</h2>
@@ -166,14 +200,20 @@ async function mountUsers(root: HTMLElement): Promise<void> {
   const csv = root.querySelector<HTMLAnchorElement>("#adm-csv");
   let q = "", course = "", shown = 0, token = 0;
   const syncCsv = (): void => { if (csv) csv.href = `/api/admin/export?q=${encodeURIComponent(q)}&course=${encodeURIComponent(course)}`; };
-  const open = async (tr: HTMLElement): Promise<void> => {
-    const email = tr.dataset.email;
-    if (!email || !detail) return;
+  const openCard = async (email: string): Promise<void> => {
+    if (!detail) return;
     detail.innerHTML = `<p class="adm-note">Завантаження…</p>`;
     const r = await api<UserDetails>(`/api/admin/user?email=${encodeURIComponent(email)}`);
     detail.innerHTML = r.ok && r.data ? userCardHtml(r.data) : `<p class="adm-note">Не вдалося відкрити картку.</p>`;
     detail.scrollIntoView?.({ block: "nearest" });
   };
+  const open = (tr: HTMLElement): Promise<void> => (tr.dataset.email ? openCard(tr.dataset.email) : Promise.resolve());
+  detail?.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-act]");
+    const email = b?.closest<HTMLElement>(".adm-card")?.dataset.email;
+    if (!b || !email) return;
+    void userAction(b.dataset.act ?? "", email).then((done) => { if (done === "deleted") { detail.innerHTML = ""; void load(true); } else if (done) void openCard(email); });
+  });
   rows.addEventListener("click", (e) => { const tr = (e.target as HTMLElement).closest<HTMLElement>("tr.adm-user"); if (tr) void open(tr); });
   rows.addEventListener("keydown", (e) => { if (e.key !== "Enter") return; const tr = (e.target as HTMLElement).closest<HTMLElement>("tr.adm-user"); if (tr) void open(tr); });
   const load = async (reset: boolean): Promise<void> => {
@@ -195,11 +235,69 @@ async function mountUsers(root: HTMLElement): Promise<void> {
   await load(true);
 }
 
+const notify = (text: string): void => { const el = document.getElementById("adm-msg"); if (el) el.textContent = text; };
+
+const ERRORS: Record<string, string> = { protected: "Цей акаунт захищено: дію над власниками виконати не можна", not_found: "Не знайдено", bad_request: "Некоректні дані", confirm_required: "Підтвердження не збіглося", forbidden: "Заборонено" };
+
+async function send(body: Record<string, unknown>): Promise<boolean> {
+  const r = await post<{ error?: string }>("/api/admin/act", body);
+  notify(r.ok ? "Готово" : `Не вдалося: ${ERRORS[r.data?.error ?? ""] ?? "помилка"}`);
+  return r.ok;
+}
+
+async function userAction(act: string, email: string): Promise<boolean | "deleted"> {
+  const body: Record<string, unknown> = { action: act, email };
+  if (act === "block" || act === "logout") { if (!confirm(act === "block" ? `Заблокувати ${email}?` : `Вийти з усіх пристроїв: ${email}?`)) return false; }
+  else if (act === "pro") { const d = Number(prompt("На скільки днів видати Pro? (1–3650)") ?? ""); if (!d) return false; body.days = d; }
+  else if (act === "pro_off") { body.action = "pro"; body.days = 0; }
+  else if (act === "xp") { const n = Number(prompt("Скільки XP? (від -1000 до 1000)") ?? ""); if (!n) return false; body.amount = n; }
+  else if (act === "reset") { const c = (prompt("Курс для скидання (python, c, cpp, go, java, js…)") ?? "").trim(); if (!c || !confirm(`Скинути прогрес курсу ${c} для ${email}?`)) return false; body.course = c; }
+  else if (act === "delete") { const t = prompt(`Видалення безповоротне. Введіть пошту акаунта: ${email}`); if (!t) return false; body.confirm = t; }
+  const ok = await send(body);
+  return ok && act === "delete" ? "deleted" : ok;
+}
+
+function listPanel<T>(box: HTMLElement, url: () => string, render: (d: T) => string): () => Promise<void> {
+  const load = async (): Promise<void> => {
+    const r = await api<T>(url());
+    box.innerHTML = r.ok && r.data ? render(r.data) : `<div class="card">Не вдалося завантажити.</div>`;
+  };
+  box.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-act]");
+    if (!b) return;
+    void send({ action: b.dataset.act, id: b.dataset.id, nick: b.dataset.nick }).then((ok) => { if (ok) void load(); });
+  });
+  return load;
+}
+
 export async function mountAdmin(): Promise<void> {
   const el = document.getElementById("adm-body");
   if (!el) return;
   const r = await api<Stats>("/api/admin/stats");
   if (!(r.ok && r.data)) { el.innerHTML = `<div class="card">Сторінку не знайдено.</div>`; return; }
-  el.innerHTML = adminStatsHtml(r.data) + usersSectionHtml();
-  await mountUsers(el);
+  const stats = r.data;
+  el.innerHTML = TABS.map(([k]) => `<div id="adm-p-${k}" class="adm-panel" hidden></div>`).join("");
+  const box = (k: string): HTMLElement => el.querySelector<HTMLElement>(`#adm-p-${k}`)!;
+  let supStatus = "open";
+  box("support").addEventListener("change", (e) => { const t = e.target as HTMLSelectElement; if (t.id === "adm-sup-status") { supStatus = t.value; void loaders.support(); } });
+  const loaders: Record<string, () => Promise<void>> = {
+    overview: async () => { box("overview").innerHTML = adminStatsHtml(stats); },
+    users: async () => { box("users").innerHTML = usersSectionHtml(); await mountUsers(box("users")); },
+    support: listPanel<{ open: number; items: SupportItem[] }>(box("support"), () => `/api/admin/support?status=${supStatus}`, (d) => supportHtml(d, supStatus)),
+    reports: listPanel<{ items: ReportItem[] }>(box("reports"), () => "/api/admin/reports", (d) => reportsHtml(d.items)),
+    system: listPanel<SystemInfo>(box("system"), () => "/api/admin/system", systemHtml),
+  };
+  const once = new Set(["overview", "users"]);
+  const loaded = new Set<string>();
+  const show = async (k: string): Promise<void> => {
+    if (!loaders[k]) k = "overview";
+    for (const [t] of TABS) { box(t).hidden = t !== k; document.querySelector(`[data-tab="${t}"]`)?.setAttribute("aria-selected", String(t === k)); }
+    try { history.replaceState(null, "", "#" + k); } catch { /* без адреси вкладки */ }
+    notify("");
+    if (once.has(k) && loaded.has(k)) return;
+    loaded.add(k);
+    await loaders[k]();
+  };
+  document.getElementById("adm-tabs")?.addEventListener("click", (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]"); if (t?.dataset.tab) void show(t.dataset.tab); });
+  await show(location.hash.slice(1) || "overview");
 }
