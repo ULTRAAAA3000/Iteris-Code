@@ -153,3 +153,52 @@ export const homeTipsHtml = (): string => {
     </ol>
   </section>`;
 };
+
+/** Яку мову обрати: коротке порівняння (орієнтовно, для вибору першого курсу) */
+export const homeCompareHtml = (): string => {
+  // [ключ курсу, для чого, типізація, складність старту 1..5]
+  const rows: readonly (readonly [string, string, string, number])[] = [
+    ["python", tr("Скрипти, дані, автоматизація, сервери", "Scripts, data, automation, servers"), tr("Динамічна", "Dynamic"), 1],
+    ["js", tr("Інтерактивні сайти, сервери на Node.js", "Interactive sites, Node.js servers"), tr("Динамічна", "Dynamic"), 2],
+    ["html", tr("Структура веб-сторінок (це розмітка, не мова програмування)", "Web page structure (markup, not a programming language)"), "—", 1],
+    ["css", tr("Оформлення сторінок: кольори, сітки, адаптивність", "Page styling: colours, grids, responsiveness"), "—", 1],
+    ["sql", tr("Запити до баз даних", "Database queries"), tr("Декларативна", "Declarative"), 2],
+    ["go", tr("Сервіси, мережеві програми, інструменти", "Services, network programs, tooling"), tr("Статична", "Static"), 3],
+    ["java", tr("Великі застосунки й корпоративні системи", "Large applications and enterprise systems"), tr("Статична", "Static"), 4],
+    ["c", tr("Системне програмування, вбудовані пристрої", "Systems programming, embedded devices"), tr("Статична, пам'ять вручну", "Static, manual memory"), 5],
+    ["cpp", tr("Ігри, високопродуктивні програми, системне ПЗ", "Games, high-performance software, systems"), tr("Статична, пам'ять вручну", "Static, manual memory"), 5],
+  ];
+  const dots = (n: number): string => `<span class="hm-dots" role="img" aria-label="${tr("Складність старту", "Starting difficulty")}: ${n} / 5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+  const shown = rows.filter(([k]) => !!C[k] && !C[k].landingHidden);
+  return `
+  <section aria-labelledby="cmp">
+    <h2 class="section-title" id="cmp">${tr("Яку мову обрати першою", "Which language to pick first")}</h2>
+    <p class="section-sub">${tr("Орієнтовне порівняння. Якщо не знаєте з чого почати, беріть Python або JavaScript: від них найкраще видно результат.", "A rough comparison. If you are not sure where to start, take Python or JavaScript: they give the quickest visible results.")}</p>
+    <div class="hm-cmp" role="table" aria-label="${tr("Порівняння мов", "Language comparison")}">
+      <div class="hm-cmp-row hm-cmp-head" role="row"><span role="columnheader">${tr("Мова", "Language")}</span><span role="columnheader">${tr("Для чого", "Used for")}</span><span role="columnheader">${tr("Типізація", "Typing")}</span><span role="columnheader">${tr("Складність старту", "Starting difficulty")}</span></div>
+      ${shown.map(([k, use, typing, d]) => `<a class="hm-cmp-row" role="row" href="${l("/ref/" + k)}"><span class="hm-cmp-lang" role="cell"><span class="badge sm" style="background:${refMeta(k).color}">${C[k].badge}</span>${courseName(k)}</span><span role="cell">${use}</span><span role="cell">${typing}</span><span role="cell">${dots(d)}</span></a>`).join("")}
+    </div>
+  </section>`;
+};
+
+/** Словник початківця: слова, які зустрінуться в перших уроках будь-якої мови */
+export const homeGlossaryHtml = (): string => {
+  const terms: readonly (readonly [string, string])[] = [
+    [tr("Змінна", "Variable"), tr("Іменована комірка, у якій програма зберігає значення.", "A named box where a program keeps a value.")],
+    [tr("Функція", "Function"), tr("Блок коду з іменем, який можна викликати багато разів.", "A named block of code you can call many times.")],
+    [tr("Цикл", "Loop"), tr("Спосіб виконати те саме кілька разів, не переписуючи код.", "A way to repeat the same action without rewriting the code.")],
+    [tr("Масив", "Array"), tr("Впорядкований список значень, до яких звертаються за номером.", "An ordered list of values accessed by position.")],
+    [tr("Умова", "Condition"), tr("Перевірка «так чи ні», від якої залежить, що робитиме програма далі.", "A yes-or-no check that decides what the program does next.")],
+    [tr("Клас", "Class"), tr("Шаблон, за яким створюють об'єкти з однаковими властивостями й діями.", "A template for creating objects that share properties and actions.")],
+    [tr("Помилка", "Error"), tr("Повідомлення про те, що пішло не так. Корисна підказка, а не вирок.", "A message about what went wrong. A useful hint, not a verdict.")],
+    [tr("Компілятор", "Compiler"), tr("Програма, що перетворює ваш код на виконуваний файл. Є не в усіх мовах.", "A program that turns your code into an executable. Not every language has one.")],
+  ];
+  return `
+  <section aria-labelledby="gl">
+    <h2 class="section-title" id="gl">${tr("Словник початківця", "A beginner's glossary")}</h2>
+    <p class="section-sub">${tr("Вісім слів, які зустрінуться в перших уроках будь-якої мови.", "Eight words you will meet in the first lessons of any language.")}</p>
+    <dl class="hm-gloss">
+      ${terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}
+    </dl>
+  </section>`;
+};

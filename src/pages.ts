@@ -6,7 +6,7 @@ import { catDesc, catTitle, courseDesc, courseName } from "./i18n-data.ts";
 import { cnt, getLang, inLang, l, setPublicMatcher, tr, type Lang } from "./i18n.ts";
 import { contactHtml } from "./contact.ts";
 import { demoHtml } from "./demo.ts";
-import { homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
+import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
 import { NEWS_PATH, newsHtml, newsTitle } from "./changelog.ts";
 import { privacyHtml, privacyTitle, termsHtml, termsTitle } from "./legal.ts";
 import { esc } from "./util.ts";
@@ -192,7 +192,11 @@ print("Hello,", name + "!")`)}</pre>
 
   ${homeRoutesHtml()}
 
+  ${homeCompareHtml()}
+
   ${homeTipsHtml()}
+
+  ${homeGlossaryHtml()}
 
   <section aria-labelledby="refonly">
     <h2 class="section-title" id="refonly">${tr("Ще в довіднику", "Also in the reference")}</h2>
