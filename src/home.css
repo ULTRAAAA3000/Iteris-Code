@@ -179,3 +179,17 @@ a.hm-cmp-row:hover{background:var(--grid)}
 .chip-btn[aria-pressed=true]{background:var(--hl);color:var(--hl-ink);box-shadow:3px 3px 0 var(--ink)}
 .hm-cmp-row[hidden]{display:none}
 @media (max-width:760px){.hq-plan{grid-template-columns:1fr}.hd-top{grid-template-columns:auto 1fr}.hd-streak{grid-column:1/-1;text-align:left}.hd-body{grid-template-columns:auto auto;justify-content:space-around}.hd-week{grid-column:1/-1}}
+
+/* Головна на всю ширину: смуги від краю до краю, а вміст усередині тримається в широкій колонці. Селектор :has(>.hero) діє лише на головній */
+main.wrap:has(>.hero){width:100%;max-width:none;padding-block:0 0}
+main:has(>.hero)>section{--gx:clamp(20px,5vw,72px);margin:0;padding:64px max(var(--gx),calc((100% - 1360px)/2));border-radius:0;box-shadow:none}
+main:has(>.hero)>section:nth-child(even){background:color-mix(in srgb,var(--ink) 4%,var(--paper));border-block:2px solid var(--line)}
+main:has(>.hero)>.hero{padding-block:48px 40px;background:none;border:0}
+main:has(>.hero)>.hm-stats{padding-block:0;background:var(--ink);border:0}
+main:has(>.hero)>.hm-stats div:first-child{padding-left:0}
+main:has(>.hero)>.lp-cta{padding-block:80px;background:var(--hl);border-inline:0;border-block:2px solid var(--ink)}
+main:has(>.hero)>.hm-stats+section,main:has(>.hero)>.demo{background:none;border-block:0}
+@media (max-width:620px){main:has(>.hero)>section{padding-block:44px}}
+main:has(>.hero)>section .section-title:first-child{margin-top:0}
+main:has(>.hero)>section .section-sub{max-width:72ch}
+main:has(>.hero)>.demo .dm-card{max-width:none}
