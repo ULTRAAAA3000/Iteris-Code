@@ -4,6 +4,8 @@
 // Входи через Google/GitHub (без пароля) пошту вже підтвердили провайдери.
 import type { Env } from "./env.ts";
 import { mailConfigured } from "./mail.ts";
+import { currentUser } from "./session.ts";
+import type { UserRow } from "./env.ts";
 
 const sameText = (a: string, b: string): boolean => {
   if (a.length !== b.length) return false;
@@ -23,4 +25,9 @@ export async function isAdmin(env: Env, userId: string): Promise<boolean> {
   const ap = (env.ADMIN_PASSWORD ?? "").trim();
   if (ap && sameText(ap, u.password_hash)) return true;
   return mailConfigured(env) && u.email_verified === 1;
+}
+
+export async function adminUser(request: Request, env: Env): Promise<UserRow | null> {
+  const u = await currentUser(request, env);
+  return u && (await isAdmin(env, u.id)) ? u : null;
 }

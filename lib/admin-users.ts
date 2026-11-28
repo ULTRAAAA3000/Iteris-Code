@@ -18,6 +18,7 @@ export interface AdminUser {
   xp: number;
   lessons: number;
   tasks: number;
+  blocked: boolean;
 }
 export interface AdminUsersPage { total: number; users: AdminUser[] }
 
@@ -32,7 +33,7 @@ const likeEscape = (s: string): string => s.replace(/[\\%_]/g, (c) => "\\" + c);
 interface Row {
   id: string; email: string; name: string | null; nick: string | null; createdAt: string | null; lastActiveAt: string | null;
   hasPassword: number; verified: number | null;
-  courses: string | null; level: string | null; xp: number; lessons: number; tasks: number;
+  courses: string | null; level: string | null; xp: number; lessons: number; tasks: number; blocked: number | null;
 }
 
 export async function listUsers(db: D1Database, opts: { q?: string; course?: string; offset?: number; limit?: number } = {}): Promise<AdminUsersPage> {
@@ -48,7 +49,7 @@ export async function listUsers(db: D1Database, opts: { q?: string; course?: str
   const total = (await db.prepare(`SELECT COUNT(*) AS n FROM users WHERE ${where}`).bind(q, like, course).first<{ n: number }>())?.n ?? 0;
   const rows = await db.prepare(
     `SELECT u.id AS id, u.email AS email, u.name AS name, u.nick AS nick, u.created_at AS createdAt, u.last_active_at AS lastActiveAt,
-            CASE WHEN u.password_hash IS NULL THEN 0 ELSE 1 END AS hasPassword, u.email_verified AS verified,
+            CASE WHEN u.password_hash IS NULL THEN 0 ELSE 1 END AS hasPassword, u.email_verified AS verified, u.blocked AS blocked,
             (SELECT courses FROM user_onboarding o WHERE o.user_id = u.id) AS courses,
             (SELECT level FROM user_onboarding o WHERE o.user_id = u.id) AS level,
             COALESCE((SELECT SUM(amount) FROM xp_events x WHERE x.user_id = u.id), 0) AS xp,
@@ -74,6 +75,7 @@ export async function listUsers(db: D1Database, opts: { q?: string; course?: str
       email: r.email, name: r.name, nick: r.nick, createdAt: r.createdAt, lastActiveAt: r.lastActiveAt,
       method: r.hasPassword ? "password" : "social",
       verified: r.hasPassword ? r.verified === 1 : true,
+      blocked: r.blocked === 1,
       courses: parseCourses(r.courses), level: r.level, progress: progress.get(r.id) ?? [],
       xp: r.xp, lessons: r.lessons, tasks: r.tasks,
     })),
@@ -82,6 +84,8 @@ export async function listUsers(db: D1Database, opts: { q?: string; course?: str
 
 export interface UserDetails extends AdminUser {
   goal: number | null;
+  isPro: boolean;
+  proUntil: string | null;
   /** Курси, де людина обрала просунутий рівень */
   advanced: string[];
   recentXp: { amount: number; reason: string; ref: string; at: string | null }[];
@@ -93,7 +97,7 @@ export interface UserDetails extends AdminUser {
 export async function userDetails(db: D1Database, email: string): Promise<UserDetails | null> {
   const mail = email.trim().toLowerCase().slice(0, 200);
   if (!mail) return null;
-  const found = await db.prepare("SELECT id FROM users WHERE lower(email) = ?1").bind(mail).first<{ id: string }>();
+  const found = await db.prepare("SELECT id, is_pro, pro_until FROM users WHERE lower(email) = ?1").bind(mail).first<{ id: string; is_pro: number | null; pro_until: string | null }>();
   if (!found) return null;
   const page = await listUsers(db, { q: mail, limit: 5 });
   const base = page.users.find((u) => u.email.toLowerCase() === mail);
@@ -104,6 +108,8 @@ export async function userDetails(db: D1Database, email: string): Promise<UserDe
   return {
     ...base,
     goal: goal?.g ?? null,
+    isPro: found.is_pro === 1,
+    proUntil: found.pro_until,
     advanced: (await all<{ course: string }>("SELECT course FROM user_course_levels WHERE user_id = ?1 AND level = 'adv' ORDER BY course")).map((r) => r.course),
     recentXp: await all("SELECT amount, reason, ref, created_at AS at FROM xp_events WHERE user_id = ?1 ORDER BY created_at DESC, rowid DESC LIMIT 15"),
     recentTasks: (await all<{ task: string; passed: number; at: string | null }>("SELECT task_id AS task, is_passed AS passed, created_at AS at FROM task_submissions WHERE user_id = ?1 ORDER BY created_at DESC, rowid DESC LIMIT 15")).map((r) => ({ task: r.task, passed: r.passed === 1, at: r.at })),

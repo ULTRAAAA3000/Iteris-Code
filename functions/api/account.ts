@@ -5,7 +5,7 @@ import { currentUser, json, sameOrigin, sessionCookies } from "../../lib/session
 
 // Таблиці з даними користувача (колонка user_id); payment_events лишилась від старої оплати й теж чиститься.
 // Нова таблиця з user_id мусить потрапити сюди (вигрузка й видалення) і в тест tests/account.test.mjs: він перевіряє повноту за schema.sql
-const USER_TABLES = ["user_progress", "user_course_levels", "task_submissions", "xp_events", "user_goals", "user_onboarding", "email_tokens", "payment_events"] as const;
+export const USER_TABLES = ["user_progress", "user_course_levels", "task_submissions", "xp_events", "user_goals", "user_onboarding", "email_tokens", "payment_events"] as const;
 // Службові поля, яких у вигрузці немає: хеш пароля й дані платіжки
 const HIDDEN = new Set(["password_hash", "portal_url", "subscription_id", "billing_updated_at"]);
 
@@ -36,13 +36,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try { b = (await request.json()) as typeof b; } catch { /* порожнє тіло: нижче буде відмова */ }
   if (b.confirm !== "delete") return json({ error: "confirm_required" }, 400);
 
-  // Не покладаємось на каскад зовнішніх ключів: чистимо явно, потім сам акаунт
-  const row = await env.DB.prepare("SELECT email, email_verified, nick FROM users WHERE id = ?1").bind(u.id).first<{ email: string; email_verified: number; nick: string | null }>();
-  const mail = row?.email_verified ? row.email : "";
-  const stmts = USER_TABLES.map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(u.id));
-  stmts.push(env.DB.prepare("DELETE FROM support_messages WHERE user_id = ?1 OR (?2 != '' AND lower(email) = lower(?2))").bind(u.id, mail));
-  stmts.push(env.DB.prepare("DELETE FROM reports WHERE reporter_id = ?1 OR (?2 != '' AND nick = ?2)").bind(u.id, row?.nick ?? ""));
-  stmts.push(env.DB.prepare("DELETE FROM users WHERE id = ?1").bind(u.id));
-  await env.DB.batch(stmts);
+  await env.DB.batch(await deleteStatements(env, u.id));
   return json({ ok: true }, 200, { "Set-Cookie": sessionCookies("", 0, request, env) });
 };
+
+export async function deleteStatements(env: Env, userId: string) {
+  const row = await env.DB.prepare("SELECT email, email_verified, nick FROM users WHERE id = ?1").bind(userId).first<{ email: string; email_verified: number; nick: string | null }>();
+  const mail = row?.email_verified ? row.email : "";
+  const stmts = USER_TABLES.map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(userId));
+  stmts.push(env.DB.prepare("DELETE FROM support_messages WHERE user_id = ?1 OR (?2 != '' AND lower(email) = lower(?2))").bind(userId, mail));
+  stmts.push(env.DB.prepare("DELETE FROM reports WHERE reporter_id = ?1 OR (?2 != '' AND nick = ?2)").bind(userId, row?.nick ?? ""));
+  stmts.push(env.DB.prepare("DELETE FROM users WHERE id = ?1").bind(userId));
+  return stmts;
+}
