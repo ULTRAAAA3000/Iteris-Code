@@ -6,7 +6,8 @@ import { catDesc, catTitle, courseDesc, courseName } from "./i18n-data.ts";
 import { cnt, getLang, inLang, l, setPublicMatcher, tr, type Lang } from "./i18n.ts";
 import { contactHtml } from "./contact.ts";
 import { demoHtml } from "./demo.ts";
-import { homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
+import { aboutNumbersHtml, aboutRoadmapHtml, catalogGoalsHtml, catalogStructureHtml, howFlowHtml, refNextHtml } from "./landing-sections.ts";
+import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
 import { NEWS_PATH, newsHtml, newsTitle } from "./changelog.ts";
 import { privacyHtml, privacyTitle, termsHtml, termsTitle } from "./legal.ts";
 import { esc } from "./util.ts";
@@ -192,7 +193,11 @@ print("Hello,", name + "!")`)}</pre>
 
   ${homeRoutesHtml()}
 
+  ${homeCompareHtml()}
+
   ${homeTipsHtml()}
+
+  ${homeGlossaryHtml()}
 
   <section aria-labelledby="refonly">
     <h2 class="section-title" id="refonly">${tr("Ще в довіднику", "Also in the reference")}</h2>
@@ -228,6 +233,10 @@ const catalogHtml = (loggedIn: boolean): string => `
       <div class="chips">${c.courses.map(chip).join("")}</div>
     </div>`).join("")}
   </div>
+  ${catalogGoalsHtml()}
+
+  ${catalogStructureHtml()}
+
   <section class="lp-cta"><h2>${tr("Уроки й завдання в кабінеті", "Lessons and tasks in your account")}</h2><p>${tr("Зареєструйтесь безкоштовно, оберіть мову й рівень, а платформа покаже, з чого почати.", "Sign up for free, choose a language and a level, and the platform will show you where to start.")}</p>${cta(loggedIn)}</section>`;
 
 /* ---------- Як це працює ---------- */
@@ -236,6 +245,7 @@ const howHtml = (loggedIn: boolean): string => `
   ${crumbsHtml([[tr("Як це працює", "How it works"), "/how-it-works"]])}
   <h1 class="lp-h1">${tr("Як це працює", "How it works")}</h1>
   <p class="section-sub">${tr("Від першого уроку до практики: що ви побачите на платформі й навіщо кожен елемент.", "From the first lesson to practice: what you will see on the platform and what each part is for.")}</p>
+  ${howFlowHtml()}
   <div class="lp-article prose">
     <h2>${tr("1. Довідник і кабінет", "1. The reference and your account")}</h2>
     <p>${tr("<b>Довідник</b> відкритий усім. На сторінці кожної мови зібрано основні конструкції з короткими прикладами: зручно швидко згадати синтаксис.", "<b>The reference</b> is open to everyone. Each language page collects the main constructs with short examples, which makes it easy to refresh your memory of the syntax.")}</p>
@@ -266,6 +276,7 @@ const aboutHtml = (loggedIn: boolean): string => `
   ${crumbsHtml([[tr("Про проєкт", "About"), "/about"]])}
   <h1 class="lp-h1">${tr("Про проєкт", "About the project")}</h1>
   <p class="section-sub">${tr(`${BRAND} — безкоштовна платформа, де можна вивчити мову програмування так, щоб потім працювати.`, `${BRAND} is a free platform where you can learn a programming language well enough to work with it afterwards.`)}</p>
+  ${aboutNumbersHtml()}
   <div class="lp-article prose">
     <h2>${tr("Для чого це потрібно", "Why it exists")}</h2>
     <p>${tr("Багато курсів закінчуються на теорії й абстрактних задачах. Ми робимо навпаки: кожен урок показує, як тема виглядає в реальному проєкті, а практика наближається до справжньої роботи: отримуєш завдання й робиш невеликий продукт.", "Many courses end with theory and abstract exercises. We do the opposite: every lesson shows what the topic looks like in a real project, and the practice gets close to real work: you receive a task and build a small product.")}</p>
@@ -283,6 +294,8 @@ const aboutHtml = (loggedIn: boolean): string => `
     <h2>${tr("Технології", "Technology")}</h2>
     <p>${tr("Сайт написаний на TypeScript і працює на Cloudflare.", "The site is written in TypeScript and runs on Cloudflare.")}</p>
   </div>
+  ${aboutRoadmapHtml()}
+
   <section class="lp-cta"><h2>${tr("Почніть вчитись", "Start learning")}</h2><p>${tr("Реєстрація безкоштовна.", "Registration is free.")}</p>${cta(loggedIn)}</section>`;
 
 /* ---------- Політика й умови ---------- */
@@ -322,6 +335,7 @@ function refHtml(k: string, loggedIn: boolean): string {
     ${secs.map((s, i) => `<section id="s${i}"><h2>${esc(s.t)}</h2>
       ${s.items.map((x) => `<h3>${esc(x.t)}</h3>${x.note ? `<p>${inline(x.note)}</p>` : ""}<pre class="code">${esc(x.code)}</pre>`).join("")}</section>`).join("")}
   </div>
+  ${refNextHtml(k)}
   ${!C[k] ? `<div class="callout"><b>${tr("Курс уже готується.", "A course is on the way.")}</b> ${tr("Поки що доступний довідник, а уроки із завданнями з'являться згодом.", "For now only the reference is available; lessons and tasks will follow.")}</div>` : `<div class="callout"><b>${tr("Хочете вчитися крок за кроком?", "Want to learn step by step?")}</b> ${tr(`У кабінеті є ${cnt(c.lessons ?? 0, "lesson")} по главах${c.base ? ` (${c.base} базових і ${(c.lessons ?? 0) - (c.base ?? 0)} просунутих, рівень можна перемикати в будь-який момент)` : ""} і завдання з перевіркою коду.`, `Your account has ${cnt(c.lessons ?? 0, "lesson")} organised by chapter${c.base ? ` (${c.base} core and ${(c.lessons ?? 0) - (c.base ?? 0)} advanced, you can switch the level at any time)` : ""} and tasks with code checking.`)} ${loggedIn ? `<a href="/path/${k}">${tr(`Відкрити курс ${esc(courseName(k))}`, `Open the ${esc(courseName(k))} course`)}</a>` : `<button class="btn small" data-act="login">${tr("Увійти й почати", "Sign in and start")}</button>`}</div>`}`;
 }
 
