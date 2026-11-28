@@ -5,6 +5,7 @@ import { C, landingKeys, refMeta } from "./data.ts";
 import { ACHIEVEMENTS, achIcon } from "./data/achievements.ts";
 import { courseName } from "./i18n-data.ts";
 import { cnt, l, tr } from "./i18n.ts";
+import { filterChipsHtml, filterTags } from "./home-interactive.ts";
 
 const nLanding = landingKeys().length;
 const nLandingLessons = landingKeys().reduce((n, k) => n + C[k].lessons, 0);
@@ -179,9 +180,10 @@ export const homeCompareHtml = (): string => {
   <section aria-labelledby="cmp">
     <h2 class="section-title" id="cmp">${tr("Яку мову обрати першою", "Which language to pick first")}</h2>
     <p class="section-sub">${tr("Орієнтовне порівняння. Якщо не знаєте з чого почати, беріть Python або JavaScript: від них найкраще видно результат.", "A rough comparison. If you are not sure where to start, take Python or JavaScript: they give the quickest visible results.")}</p>
+    ${filterChipsHtml()}
     <div class="hm-cmp" role="table" aria-label="${tr("Порівняння мов", "Language comparison")}">
       <div class="hm-cmp-row hm-cmp-head" role="row"><span role="columnheader">${tr("Мова", "Language")}</span><span role="columnheader">${tr("Для чого", "Used for")}</span><span role="columnheader">${tr("Типізація", "Typing")}</span><span role="columnheader">${tr("Складність старту", "Starting difficulty")}</span></div>
-      ${shown.map(([k, use, typing, d]) => `<a class="hm-cmp-row" role="row" href="${l("/ref/" + k)}"><span class="hm-cmp-lang" role="cell"><span class="badge sm" style="background:${refMeta(k).color}">${C[k].badge}</span>${courseName(k)}</span><span role="cell">${use}</span><span role="cell">${typing}</span><span role="cell">${dots(d)}</span></a>`).join("")}
+      ${shown.map(([k, use, typing, d]) => `<a class="hm-cmp-row" role="row" data-t="${filterTags(k)}" href="${l("/ref/" + k)}"><span class="hm-cmp-lang" role="cell"><span class="badge sm" style="background:${refMeta(k).color}">${C[k].badge}</span>${courseName(k)}</span><span role="cell">${use}</span><span role="cell">${typing}</span><span role="cell">${dots(d)}</span></a>`).join("")}
     </div>
   </section>`;
 };

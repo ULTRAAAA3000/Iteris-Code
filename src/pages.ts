@@ -7,6 +7,7 @@ import { cnt, getLang, inLang, l, setPublicMatcher, tr, type Lang } from "./i18n
 import { contactHtml } from "./contact.ts";
 import { demoHtml } from "./demo.ts";
 import { aboutNumbersHtml, aboutRoadmapHtml, catalogGoalsHtml, catalogStructureHtml, howFlowHtml, refNextHtml } from "./landing-sections.ts";
+import { homeDashboardHtml, homePlannerHtml, homeQuizHtml } from "./home-interactive.ts";
 import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
 import { NEWS_PATH, newsHtml, newsTitle } from "./changelog.ts";
 import { privacyHtml, privacyTitle, termsHtml, termsTitle } from "./legal.ts";
@@ -153,6 +154,8 @@ print("Hello,", name + "!")`)}</pre>
 
   ${homeLevelsHtml()}
 
+  ${homeDashboardHtml()}
+
   <section aria-labelledby="path">
     <h2 class="section-title" id="path">${tr("Свій шлях, без блокувань", "Your own path, no locks")}</h2>
     <p class="section-sub">${tr("Курс розбито на глави. Платформа підкаже, з чого почати за вашим рівнем, але будь-який урок можна відкрити будь-коли.", "A course is split into chapters. The platform suggests where to start for your level, but you can open any lesson at any time.")}</p>
@@ -193,7 +196,11 @@ print("Hello,", name + "!")`)}</pre>
 
   ${homeRoutesHtml()}
 
+  ${homeQuizHtml()}
+
   ${homeCompareHtml()}
+
+  ${homePlannerHtml()}
 
   ${homeTipsHtml()}
 
