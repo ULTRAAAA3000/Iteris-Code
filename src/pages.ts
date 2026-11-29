@@ -9,6 +9,7 @@ import { demoHtml } from "./demo.ts";
 import { aboutNumbersHtml, aboutRoadmapHtml, catalogGoalsHtml, catalogStructureHtml, howFlowHtml, refNextHtml } from "./landing-sections.ts";
 import { homeDashboardHtml, homePlannerHtml, homeQuizHtml } from "./home-interactive.ts";
 import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
+import { labHtml, playgroundHtml, compareHtml, typingHtml, toolsHtml, quizHtml, errorsHtml, careersHtml } from "./lab-pages.ts";
 import { FAQ_PAGE, faqPageHtml, gettingStartedHtml, glossaryHtml, roadmapsHtml, tryHtml } from "./platform-pages.ts";
 import { NEWS_PATH, newsHtml, newsTitle } from "./changelog.ts";
 import { privacyHtml, privacyTitle, termsHtml, termsTitle } from "./legal.ts";
@@ -399,6 +400,46 @@ function buildPages(lang: Lang): PageDef[] {
       ...base, path: "/faq", kind: "info", active: "faq", crumbs: [[T("Запитання", "FAQ"), "/faq"]], html: (li) => faqPageHtml(crumbsHtml([[T("Запитання", "FAQ"), "/faq"]]), cta(li)),
       title: T(`Часті запитання: вартість, навчання, дані | ${BRAND}`, `Frequently asked questions: cost, learning, data | ${BRAND}`),
       desc: T("Відповіді про вартість, перевірку коду, рівні, XP, роботу на телефоні й ваші дані. З пошуком за словами.", "Answers about cost, code checking, levels, XP, using a phone and your data. With word search."),
+    },
+    {
+      ...base, path: "/lab", kind: "info", active: "lab", crumbs: [[T("Лабораторія", "Lab"), "/lab"]], html: (li) => labHtml(crumbsHtml([[T("Лабораторія", "Lab"), "/lab"]]), cta(li)),
+      title: T(`Лабораторія: редактор, тренажери, вікторини й інструменти | ${BRAND}`, `The Lab: editor, trainers, quizzes and tools | ${BRAND}`),
+      desc: T("Місце, де можна пограти з кодом без реєстрації: пісочниця, порівняння мов, тренажер друку, вікторини, інструменти й розбір помилок.", "A place to play with code without signing up: a playground, language compare, typing trainer, quizzes, tools and an error decoder."),
+    },
+    {
+      ...base, path: "/playground", kind: "info", active: "lab", crumbs: [[T("Пісочниця", "Playground"), "/playground"]], html: (li) => playgroundHtml(crumbsHtml([[T("Пісочниця", "Playground"), "/playground"]]), cta(li)),
+      title: T(`Редактор HTML, CSS і JavaScript із живим переглядом | ${BRAND}`, `HTML, CSS and JavaScript editor with live preview | ${BRAND}`),
+      desc: T("Пишіть HTML, CSS і JavaScript та одразу бачте результат і консоль. Без реєстрації, код виконується у вашому браузері.", "Write HTML, CSS and JavaScript and see the result and console right away. No signup, code runs in your browser."),
+    },
+    {
+      ...base, path: "/compare", kind: "info", active: "lab", crumbs: [[T("Порівняння синтаксису", "Syntax compare"), "/compare"]], html: (li) => compareHtml(crumbsHtml([[T("Порівняння синтаксису", "Syntax compare"), "/compare"]]), cta(li)),
+      title: T(`Порівняння синтаксису мов: Python, JavaScript, Go, Java | ${BRAND}`, `Syntax compare: Python, JavaScript, Go, Java, C, PHP | ${BRAND}`),
+      desc: T("Те саме завдання в семи мовах: цикли, функції, масиви, винятки. Оберіть дві мови й порівняйте код поруч.", "The same task in seven languages: loops, functions, arrays, exceptions. Pick two languages and compare code side by side."),
+    },
+    {
+      ...base, path: "/typing", kind: "info", active: "lab", crumbs: [[T("Тренажер друку", "Typing trainer"), "/typing"]], html: (li) => typingHtml(crumbsHtml([[T("Тренажер друку", "Typing trainer"), "/typing"]]), cta(li)),
+      title: T(`Тренажер друку коду: швидкість і точність | ${BRAND}`, `Code typing trainer: speed and accuracy | ${BRAND}`),
+      desc: T("Друкуйте справжній код у Python, JavaScript, Go, Java, C, SQL, HTML, CSS та інших мовах і міряйте швидкість та точність.", "Type real code in Python, JavaScript, Go, Java, C, SQL, HTML, CSS and more and measure your speed and accuracy."),
+    },
+    {
+      ...base, path: "/dev-tools", kind: "info", active: "lab", crumbs: [[T("Інструменти", "Tools"), "/dev-tools"]], html: (li) => toolsHtml(crumbsHtml([[T("Інструменти", "Tools"), "/dev-tools"]]), cta(li)),
+      title: T(`Інструменти програміста: regex, Base64, JSON, кольори | ${BRAND}`, `Online developer tools: regex, Base64, JSON, colours | ${BRAND}`),
+      desc: T("Тестер регулярних виразів, системи числення, конвертер кольорів, Base64 і URL, форматувальник JSON та Unix-час. Усе у вашому браузері.", "A regex tester, number bases, colour converter, Base64 and URL, a JSON formatter and Unix time. All in your browser."),
+    },
+    {
+      ...base, path: "/quiz", kind: "info", active: "lab", crumbs: [[T("Вікторини", "Quizzes"), "/quiz"]], html: (li) => quizHtml(crumbsHtml([[T("Вікторини", "Quizzes"), "/quiz"]]), cta(li)),
+      title: T(`Вікторини з програмування й щоденна задача | ${BRAND}`, `Programming quizzes and a daily puzzle | ${BRAND}`),
+      desc: T("Вісім вікторин за мовами та щоденна задача «Що виведе код?» із серією днів. Безкоштовно, без реєстрації.", "Eight quizzes by language and a daily “What does this code print?” puzzle with a streak. Free, no signup."),
+    },
+    {
+      ...base, path: "/errors", kind: "info", active: "lab", crumbs: [[T("Розбір помилок", "Error decoder"), "/errors"]], html: (li) => errorsHtml(crumbsHtml([[T("Розбір помилок", "Error decoder"), "/errors"]]), cta(li)),
+      title: T(`Розбір помилок: що означає повідомлення і як виправити | ${BRAND}`, `Errors explained: what the message means and how to fix it | ${BRAND}`),
+      desc: T("Типові помилки Python, JavaScript, PHP, Go, Java і C: дослівний текст, причина, виправлення й приклад коду. З пошуком.", "Common Python, JavaScript, PHP, Go, Java and C errors: exact text, cause, fix and a code example. With search."),
+    },
+    {
+      ...base, path: "/careers", kind: "info", active: "lab", crumbs: [[T("Професії", "Careers"), "/careers"]], html: (li) => careersHtml(crumbsHtml([[T("Професії", "Careers"), "/careers"]]), cta(li)),
+      title: T(`Професії в ІТ: які навички потрібні і з чого почати | ${BRAND}`, `IT careers: which skills you need and where to start | ${BRAND}`),
+      desc: T("Frontend, backend, аналітик даних, розробник ігор, DevOps і fullstack: навички, щоденні задачі та курси. З самооцінкою.", "Frontend, backend, data analyst, game developer, DevOps and fullstack: skills, daily tasks and courses. With self-assessment."),
     },
     {
       ...base, path: "/contact", kind: "info", active: "contact", crumbs: [[T("Підтримка", "Support"), "/contact"]], html: () => contactHtml(crumbsHtml([[T("Підтримка", "Support"), "/contact"]])),
