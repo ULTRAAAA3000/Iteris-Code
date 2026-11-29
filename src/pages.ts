@@ -9,6 +9,7 @@ import { demoHtml } from "./demo.ts";
 import { aboutNumbersHtml, aboutRoadmapHtml, catalogGoalsHtml, catalogStructureHtml, howFlowHtml, refNextHtml } from "./landing-sections.ts";
 import { homeDashboardHtml, homePlannerHtml, homeQuizHtml } from "./home-interactive.ts";
 import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
+import { FAQ_PAGE, faqPageHtml, gettingStartedHtml, glossaryHtml, roadmapsHtml, tryHtml } from "./platform-pages.ts";
 import { NEWS_PATH, newsHtml, newsTitle } from "./changelog.ts";
 import { privacyHtml, privacyTitle, termsHtml, termsTitle } from "./legal.ts";
 import { esc } from "./util.ts";
@@ -373,6 +374,31 @@ function buildPages(lang: Lang): PageDef[] {
       ...base, path: "/about", kind: "info", active: "about", crumbs: [[T("Про проєкт", "About"), "/about"]], html: aboutHtml,
       title: T(`Про проєкт | ${BRAND}`, `About | ${BRAND}`),
       desc: T(`${BRAND}: безкоштовна платформа, де можна вивчити мову програмування так, щоб працювати. Принципи, зміст курсів і технології.`, `${BRAND}: a free platform for learning a programming language well enough to work with it. Principles, course content and technology.`),
+    },
+    {
+      ...base, path: "/getting-started", kind: "info", active: "start", crumbs: [[T("З чого почати", "Getting started"), "/getting-started"]], html: (li) => gettingStartedHtml(crumbsHtml([[T("З чого почати", "Getting started"), "/getting-started"]]), cta(li)),
+      title: T(`З чого почати програмувати: тест мови й план | ${BRAND}`, `Where to start coding: language quiz and plan | ${BRAND}`),
+      desc: T("Тест із трьох питань підкаже мову, планувальник порахує час, а список на перший тиждень допоможе не кинути. Безкоштовно.", "A three-question quiz suggests a language, a planner counts the time and a first-week list helps you keep going. Free."),
+    },
+    {
+      ...base, path: "/roadmaps", kind: "info", active: "roadmaps", crumbs: [[T("Маршрути", "Roadmaps"), "/roadmaps"]], html: (li) => roadmapsHtml(crumbsHtml([[T("Маршрути", "Roadmaps"), "/roadmaps"]]), cta(li)),
+      title: T(`Маршрути навчання: сайти, дані, сервери, ігри | ${BRAND}`, `Learning roadmaps: web, data, servers, games | ${BRAND}`),
+      desc: T("Чотири маршрути навчання програмуванню: що вчити по кроках, скільки це займе та як відмічати пройдене. Безкоштовно.", "Four roadmaps for learning to code: what to study step by step, how long it takes and how to tick off progress. Free."),
+    },
+    {
+      ...base, path: "/try", kind: "info", active: "try", crumbs: [[T("Спробувати", "Try it"), "/try"]], html: (li) => tryHtml(crumbsHtml([[T("Спробувати", "Try it"), "/try"]]), cta(li)),
+      title: T(`Спробувати код у браузері без входу | ${BRAND}`, `Try coding in the browser without signing in | ${BRAND}`),
+      desc: T("Напишіть код у редакторі й одразу побачте автоматичну перевірку: так виглядають завдання в курсах. Без реєстрації й встановлення.", "Write code in the editor and see automatic checking right away: this is how course tasks look. No signup and no installation."),
+    },
+    {
+      ...base, path: "/glossary", kind: "info", active: "glossary", crumbs: [[T("Словник", "Glossary"), "/glossary"]], html: (li) => glossaryHtml(crumbsHtml([[T("Словник", "Glossary"), "/glossary"]]), cta(li)),
+      title: T(`Словник початківця: терміни програмування простими словами | ${BRAND}`, `Beginner's glossary: programming terms in plain words | ${BRAND}`),
+      desc: T("Сорок термінів програмування з простими поясненнями: змінна, функція, цикл, клас, API та інші. Зі швидким пошуком.", "Forty programming terms in plain words: variable, function, loop, class, API and more. With quick search."),
+    },
+    {
+      ...base, path: "/faq", kind: "info", active: "faq", crumbs: [[T("Запитання", "FAQ"), "/faq"]], html: (li) => faqPageHtml(crumbsHtml([[T("Запитання", "FAQ"), "/faq"]]), cta(li)),
+      title: T(`Часті запитання: вартість, навчання, дані | ${BRAND}`, `Frequently asked questions: cost, learning, data | ${BRAND}`),
+      desc: T("Відповіді про вартість, перевірку коду, рівні, XP, роботу на телефоні й ваші дані. З пошуком за словами.", "Answers about cost, code checking, levels, XP, using a phone and your data. With word search."),
     },
     {
       ...base, path: "/contact", kind: "info", active: "contact", crumbs: [[T("Підтримка", "Support"), "/contact"]], html: () => contactHtml(crumbsHtml([[T("Підтримка", "Support"), "/contact"]])),

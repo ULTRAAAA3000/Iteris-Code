@@ -1,6 +1,8 @@
 import { getUser, init as initAuth, isReady, renderDashboard, syncLesson, updateHeader } from "./auth.ts";
 import { mountDemo } from "./demo-mount.ts";
 import { mountHomeExtras } from "./home-mount.ts";
+import { PLATFORM_PATHS } from "./platform-pages.ts";
+import { mountPlatformExtras } from "./platform-mount.ts";
 import { adminHtml, mountAdmin } from "./admin.ts";
 import { altsFor, applyChromeDom, type Alts } from "./chrome.ts";
 import { mountContact } from "./contact-mount.ts";
@@ -98,6 +100,7 @@ function render(): void {
   document.querySelectorAll<HTMLElement>("#nav a").forEach((l) => (l.dataset.k === active ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current")));
   window.scrollTo(0, 0);
   if (page?.kind === "home") { initHome(); mountDemo(); mountHomeExtras(); }
+  if (page && PLATFORM_PATHS.includes(page.path)) { mountHomeExtras(); mountPlatformExtras(); if (page.path === "/try") mountDemo(); }
   if (task) void mountWorkspace(task);
   if (project) void mountProject(project);
   if (page?.path === "/contact") mountContact(getUser());

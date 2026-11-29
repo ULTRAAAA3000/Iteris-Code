@@ -67,7 +67,7 @@ t("підвал має посилання «Що нового» на кожні�
 t("сторінку знаходить findPage зі скісною рискою й без неї; усього публічних сторінок 35", () => {
   assert.equal(findPage("/whats-new/")?.path, "/whats-new");
   assert.equal(findPage("whats-new")?.path, "/whats-new");
-  assert.equal(publicPages().length, 35);
+  assert.equal(publicPages().length, 40);
 });
 
 console.log(`\nУсі перевірки «Що нового» пройдено: ${ok}`);

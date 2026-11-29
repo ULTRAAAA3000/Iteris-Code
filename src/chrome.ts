@@ -6,14 +6,14 @@ import { DEFAULT_LANG, HTML_LANG, LANG_NAME, LANG_SHORT, LANGS, splitLang, withL
 export const CHROME_EN: readonly (readonly [string, string])[] = [
   ["Iteris Code — на головну", "Iteris Code — home"],
   ["Основна навігація", "Main navigation"],
-  ["Курси", "Courses"], ["Шлях", "Path"], ["Як це працює", "How it works"], ["Про проєкт", "About"],
+  ["Курси", "Courses"], ["Шлях", "Path"], ["Як це працює", "How it works"], ["Маршрути", "Roadmaps"], ["Про проєкт", "About"],
   ["Перемкнути тему", "Toggle theme"],
   ["Безкоштовна платформа для вивчення програмування українською. Довідник відкритий усім, уроки й завдання чекають у кабінеті.", "A free platform for learning to code. The reference is open to everyone, lessons and tasks are waiting in your account. Lessons are in Ukrainian for now."],
   ["13 мов", "13 languages"], ["Автоперевірка коду", "Automatic code checking"], ["XP і серія днів", "XP and day streaks"],
-  ["Навчання", "Learning"], ["Усі курси", "All courses"], ["Шлях навчання", "Learning path"], ["Почати безкоштовно", "Start for free"],
+  ["Навчання", "Learning"], ["Усі курси", "All courses"], ["Шлях навчання", "Learning path"], ["З чого почати", "Getting started"], ["Спробувати", "Try it"], ["Почати безкоштовно", "Start for free"],
   ["Напрями", "Categories"], ["Програмування", "Programming"], ["Web-технології", "Web technologies"], ["Серверна розробка", "Server-side development"],
   ["Бази даних", "Databases"], ["Інструменти", "Tools"],
-  ["Довідники", "References"], ["Проєкт", "Project"], ["Що нового", "What's new"], ["Підтримка", "Support"],
+  ["Довідники", "References"], ["Проєкт", "Project"], ["Словник", "Glossary"], ["Запитання", "FAQ"], ["Що нового", "What's new"], ["Підтримка", "Support"],
   ["Для роботи сайту потрібен JavaScript.", "This site needs JavaScript to work."],
   ["Конфіденційність", "Privacy"], ["Умови користування", "Terms of use"], ["Вхід", "Sign in"], ["Особистий кабінет", "My account"],
 ];
