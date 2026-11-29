@@ -36,17 +36,20 @@ interface Row {
   courses: string | null; level: string | null; xp: number; lessons: number; tasks: number; blocked: number | null;
 }
 
-export async function listUsers(db: D1Database, opts: { q?: string; course?: string; offset?: number; limit?: number } = {}): Promise<AdminUsersPage> {
+export async function listUsers(db: D1Database, opts: { q?: string; course?: string; status?: string; offset?: number; limit?: number } = {}): Promise<AdminUsersPage> {
   const q = (opts.q ?? "").trim().slice(0, 100);
   const limit = Math.min(MAX_PAGE, Math.max(1, Math.floor(opts.limit ?? USERS_PAGE)));
   const offset = Math.max(0, Math.floor(opts.offset ?? 0));
   const like = `%${likeEscape(q)}%`;
   const course = (opts.course ?? "").trim().slice(0, 20).replace(/[^a-z0-9+#-]/gi, "");
+  const status = ["pro", "blocked", "unverified", "inactive"].includes(opts.status ?? "") ? opts.status! : "";
   const where = "(?1 = '' OR email LIKE ?2 ESCAPE '\\' OR name LIKE ?2 ESCAPE '\\' OR nick LIKE ?2 ESCAPE '\\')"
     + " AND (?3 = '' OR id IN (SELECT user_id FROM user_onboarding WHERE courses LIKE '%\"' || ?3 || '\"%')"
-    + " OR id IN (SELECT user_id FROM user_progress WHERE lesson_id LIKE ?3 || '/%'))";
+    + " OR id IN (SELECT user_id FROM user_progress WHERE lesson_id LIKE ?3 || '/%'))"
+    + " AND (?4 = '' OR (?4 = 'pro' AND is_pro = 1) OR (?4 = 'blocked' AND blocked = 1) OR (?4 = 'unverified' AND email_verified = 0)"
+    + " OR (?4 = 'inactive' AND (last_active_at IS NULL OR last_active_at < datetime('now', '-30 day'))))";
 
-  const total = (await db.prepare(`SELECT COUNT(*) AS n FROM users WHERE ${where}`).bind(q, like, course).first<{ n: number }>())?.n ?? 0;
+  const total = (await db.prepare(`SELECT COUNT(*) AS n FROM users WHERE ${where}`).bind(q, like, course, status).first<{ n: number }>())?.n ?? 0;
   const rows = await db.prepare(
     `SELECT u.id AS id, u.email AS email, u.name AS name, u.nick AS nick, u.created_at AS createdAt, u.last_active_at AS lastActiveAt,
             CASE WHEN u.password_hash IS NULL THEN 0 ELSE 1 END AS hasPassword, u.email_verified AS verified, u.blocked AS blocked,
@@ -55,8 +58,8 @@ export async function listUsers(db: D1Database, opts: { q?: string; course?: str
             COALESCE((SELECT SUM(amount) FROM xp_events x WHERE x.user_id = u.id), 0) AS xp,
             (SELECT COUNT(*) FROM user_progress p WHERE p.user_id = u.id) AS lessons,
             (SELECT COUNT(*) FROM xp_events x WHERE x.user_id = u.id AND x.reason = 'task') AS tasks
-     FROM users u WHERE ${where.replace(/\b(email|name|nick|id)\b/g, "u.$1")} ORDER BY u.created_at DESC, u.email LIMIT ?4 OFFSET ?5`
-  ).bind(q, like, course, limit, offset).all<Row>();
+     FROM users u WHERE ${where.replace(/\b(email|name|nick|id)\b/g, "u.$1")} ORDER BY u.created_at DESC, u.email LIMIT ?5 OFFSET ?6`
+  ).bind(q, like, course, status, limit, offset).all<Row>();
 
   const list = rows.results ?? [];
   const progress = new Map<string, { course: string; lessons: number }[]>();
@@ -130,7 +133,7 @@ export const csvRow = (u: AdminUser): string => [
 ].map(csvCell).join(",");
 
 /** Усі акаунти за поточним пошуком і фільтром (до 5000 рядків) у форматі CSV */
-export async function usersCsv(db: D1Database, opts: { q?: string; course?: string } = {}): Promise<string> {
+export async function usersCsv(db: D1Database, opts: { q?: string; course?: string; status?: string } = {}): Promise<string> {
   const lines = [CSV_HEADER.join(",")];
   for (let offset = 0; offset < 5000; offset += MAX_PAGE) {
     const page = await listUsers(db, { ...opts, offset, limit: MAX_PAGE });

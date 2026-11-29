@@ -37,9 +37,12 @@ interface UserDetails extends AdminUser {
 interface SupportItem { id: string; name: string | null; email: string; topic: string; message: string; at: string | null; registered: boolean; done: boolean }
 interface ReportItem { nick: string; count: number; reasons: string; at: string | null; email: string | null; isPublic: boolean }
 interface SystemInfo { counts: Record<string, number>; flags: Record<string, boolean>; log: { action: string; target: string; detail: string | null; at: string | null; admin: string | null }[] }
+interface ActivityData { signups: { email: string; name: string | null; at: string | null; method: "password" | "social" }[]; recent: { kind: "lesson" | "task"; email: string; ref: string; ok: boolean; at: string | null }[] }
+interface BillingData { active: number; pro: { email: string; until: string | null; active: boolean; subscription: boolean }[]; events: { name: string | null; provider: string; email: string | null; at: string | null }[]; byEvent: { name: string; count: number }[] }
+interface LessonsData { courses: { course: string; first: number; last: number; maxLesson: number; drops: { lesson: number; lost: number }[] }[] }
 interface UsersPage { total: number; users: AdminUser[] }
 
-const TABS: [string, string][] = [["overview", "Огляд"], ["users", "Акаунти"], ["support", "Підтримка"], ["reports", "Скарги"], ["system", "Система"]];
+const TABS: [string, string][] = [["overview", "Огляд"], ["users", "Акаунти"], ["activity", "Активність"], ["lessons", "Уроки"], ["billing", "Оплата"], ["support", "Підтримка"], ["reports", "Скарги"], ["system", "Система"]];
 
 export const adminHtml = (): string => `<h1 class="adm-h">Керування</h1>
   <div class="adm-tabs" role="tablist" id="adm-tabs">${TABS.map(([k, l]) => `<button type="button" role="tab" class="btn small" data-tab="${k}" aria-selected="false">${l}</button>`).join("")}</div>
@@ -155,6 +158,21 @@ export const userCardHtml = (u: UserDetails): string => {
     </div></div>`;
 };
 
+const table = (head: string[], rows: string[][]): string => `<div class="adm-tbl-wrap"><table class="adm-tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+export const activityHtml = (d: ActivityData): string =>
+  `<section class="card"><h2>Нові акаунти</h2>${d.signups.length ? table(["Коли", "Пошта", "Ім'я", "Вхід"], d.signups.map((s) => [dateOf(s.at), escA(s.email), escA(s.name) || "—", s.method === "password" ? "Пошта й пароль" : "Google / GitHub"])) : `<p class="adm-note">Поки нікого.</p>`}</section>
+  <section class="card"><h2>Останні дії</h2>${d.recent.length ? table(["Коли", "Пошта", "Дія", "Що"], d.recent.map((r) => [dateOf(r.at), escA(r.email), r.kind === "lesson" ? "урок пройдено" : r.ok ? "завдання ✓" : "завдання ✗", escA(r.ref)])) : `<p class="adm-note">Поки немає дій.</p>`}</section>`;
+
+export const billingHtml = (d: BillingData): string =>
+  `<section class="card"><h2>Pro</h2><div class="adm-grid"><div class="adm-tot"><b>${d.active}</b><span>активних Pro</span></div><div class="adm-tot"><b>${d.pro.length - d.active}</b><span>із закінченим терміном</span></div></div>
+    ${d.pro.length ? table(["Пошта", "До", "Підписка", "Стан"], d.pro.map((p) => [escA(p.email), p.until ? dateOf(p.until) : "без обмеження", p.subscription ? "є" : "—", p.active ? "активний" : "<b>закінчився</b>"])) : `<p class="adm-note">Pro поки ні в кого немає.</p>`}</section>
+  <section class="card"><h2>Події оплати</h2>${d.byEvent.length ? `<p class="adm-note">${d.byEvent.map((e) => `${escA(e.name)}: ${e.count}`).join(" · ")}</p>` : ""}${d.events.length ? table(["Коли", "Подія", "Платіжка", "Пошта"], d.events.map((e) => [dateOf(e.at), escA(e.name ?? "—"), escA(e.provider), e.email ? escA(e.email) : "—"])) : `<p class="adm-note">Подій оплати немає.</p>`}</section>`;
+
+export const lessonsHtml = (d: LessonsData): string =>
+  `<section class="card"><h2>Де кидають курс</h2><p class="adm-note">Скільки людей пройшли перший і останній урок, з яких уроків відпадає найбільше (різниця між уроком і наступним). До 10 людей на першому уроці дані ненадійні.</p>
+    ${d.courses.length ? table(["Курс", "Урок 1", `Останній урок`, "Найбільші втрати (урок: людей)"], d.courses.map((c) => [escA(courseName(c.course)) + (c.first < 10 ? " <small>(мало даних)</small>" : ""), String(c.first), `${c.maxLesson}: ${c.last}`, c.drops.length ? c.drops.map((x) => `${x.lesson}: −${x.lost}`).join(", ") : "—"])) : `<p class="adm-note">Прогресу поки немає.</p>`}</section>`;
+
 const TOPICS: Record<string, string> = { visual: "Візуал", bug: "Помилка", idea: "Ідея", other: "Інше" };
 const REASONS: Record<string, string> = { spam: "спам", abuse: "образи", personal: "особисті дані", other: "інше" };
 
@@ -182,6 +200,7 @@ export const usersSectionHtml = (): string => `
   <section class="card" id="adm-users"><h2>Акаунти</h2>
     <input id="adm-q" class="adm-q" type="search" placeholder="Пошук за поштою, ім'ям або ніком" autocomplete="off" maxlength="100" aria-label="Пошук акаунтів">
     <select id="adm-course" class="adm-q" aria-label="Фільтр за мовою"><option value="">Усі мови</option>${Object.keys(C).map((k) => `<option value="${escA(k)}">${escA(C[k].name)}</option>`).join("")}</select>
+    <select id="adm-status" class="adm-q" aria-label="Фільтр за статусом">${[["", "Усі акаунти"], ["pro", "З Pro"], ["blocked", "Заблоковані"], ["unverified", "Пошта не підтверджена"], ["inactive", "Неактивні 30+ днів"]].map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>
     <div class="adm-tbl-wrap"><table class="adm-tbl"><thead><tr><th>Пошта</th><th>Ім'я</th><th>Нік</th><th>Вхід</th><th>Пошта підтверджена</th><th>Обрані мови</th><th>Рівень</th><th>Вчиться (уроків)</th><th>XP</th><th>Уроків</th><th>Завдань</th><th>Реєстрація</th><th>Остання активність</th></tr></thead><tbody id="adm-rows"></tbody></table></div>
     <p class="adm-note" id="adm-count">Завантаження…</p>
     <p class="adm-note">Натисніть на рядок, щоб відкрити картку акаунта. <a id="adm-csv" href="/api/admin/export" download>Завантажити CSV</a> (з поточним пошуком і фільтром)</p>
@@ -198,8 +217,8 @@ async function mountUsers(root: HTMLElement): Promise<void> {
   const sel = root.querySelector<HTMLSelectElement>("#adm-course");
   const detail = root.querySelector<HTMLElement>("#adm-detail");
   const csv = root.querySelector<HTMLAnchorElement>("#adm-csv");
-  let q = "", course = "", shown = 0, token = 0;
-  const syncCsv = (): void => { if (csv) csv.href = `/api/admin/export?q=${encodeURIComponent(q)}&course=${encodeURIComponent(course)}`; };
+  let q = "", course = "", status = "", shown = 0, token = 0;
+  const syncCsv = (): void => { if (csv) csv.href = `/api/admin/export?q=${encodeURIComponent(q)}&course=${encodeURIComponent(course)}&status=${encodeURIComponent(status)}`; };
   const openCard = async (email: string): Promise<void> => {
     if (!detail) return;
     detail.innerHTML = `<p class="adm-note">Завантаження…</p>`;
@@ -220,7 +239,7 @@ async function mountUsers(root: HTMLElement): Promise<void> {
     const mine = ++token;   // відповідь на застарілий пошук ігноруємо
     syncCsv();
     if (reset) { shown = 0; rows.innerHTML = ""; more.style.display = "none"; count.textContent = "Завантаження…"; }
-    const r = await api<UsersPage>(`/api/admin/users?q=${encodeURIComponent(q)}&course=${encodeURIComponent(course)}&offset=${shown}`);
+    const r = await api<UsersPage>(`/api/admin/users?q=${encodeURIComponent(q)}&course=${encodeURIComponent(course)}&status=${encodeURIComponent(status)}&offset=${shown}`);
     if (mine !== token) return;
     if (!r.ok || !r.data) { count.textContent = "Не вдалося завантажити список акаунтів."; return; }
     rows.insertAdjacentHTML("beforeend", r.data.users.map(userRowHtml).join(""));
@@ -231,6 +250,8 @@ async function mountUsers(root: HTMLElement): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { q = input.value.trim(); void load(true); }, 300); });
   sel?.addEventListener("change", () => { course = sel.value; void load(true); });
+  const st = root.querySelector<HTMLSelectElement>("#adm-status");
+  st?.addEventListener("change", () => { status = st.value; void load(true); });
   more.addEventListener("click", () => { void load(false); });
   await load(true);
 }
@@ -283,6 +304,9 @@ export async function mountAdmin(): Promise<void> {
   const loaders: Record<string, () => Promise<void>> = {
     overview: async () => { box("overview").innerHTML = adminStatsHtml(stats); },
     users: async () => { box("users").innerHTML = usersSectionHtml(); await mountUsers(box("users")); },
+    activity: listPanel<ActivityData>(box("activity"), () => "/api/admin/data?kind=activity", activityHtml),
+    lessons: listPanel<LessonsData>(box("lessons"), () => "/api/admin/data?kind=lessons", lessonsHtml),
+    billing: listPanel<BillingData>(box("billing"), () => "/api/admin/data?kind=billing", billingHtml),
     support: listPanel<{ open: number; items: SupportItem[] }>(box("support"), () => `/api/admin/support?status=${supStatus}`, (d) => supportHtml(d, supStatus)),
     reports: listPanel<{ items: ReportItem[] }>(box("reports"), () => "/api/admin/reports", (d) => reportsHtml(d.items)),
     system: listPanel<SystemInfo>(box("system"), () => "/api/admin/system", systemHtml),
