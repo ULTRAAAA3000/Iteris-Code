@@ -10,6 +10,7 @@ import { TASKS_08 } from "./ch08.ts";
 import { TASKS_09 } from "./ch09.ts";
 import { TASKS_10 } from "./ch10.ts";
 import { TASKS_11 } from "./ch11.ts";
+import { TASKS_12 } from "./ch12.ts";
 
 export const TS_TASKS: readonly RemoteTask[] = [
   ...TASKS_01,
@@ -23,4 +24,5 @@ export const TS_TASKS: readonly RemoteTask[] = [
   ...TASKS_09,
   ...TASKS_10,
   ...TASKS_11,
+  ...TASKS_12,
 ];

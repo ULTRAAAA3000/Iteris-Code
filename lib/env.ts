@@ -24,6 +24,12 @@ export interface Env {
   ADMIN_EMAILS?: string;
   /** Хеш пароля власника (users.password_hash): дозволяє /admin для входу поштою й паролем без листів */
   ADMIN_PASSWORD?: string;
+  /** Google Search Console: email сервісного акаунта, якого додано користувачем ресурсу в Search Console */
+  GSC_CLIENT_EMAIL?: string;
+  /** Google Search Console: приватний ключ сервісного акаунта (PEM, переноси можна писати як \n) */
+  GSC_PRIVATE_KEY?: string;
+  /** Google Search Console: ресурс, наприклад sc-domain:iteris-code.org або https://iteris-code.org/ */
+  GSC_SITE?: string;
   /** Lemon Squeezy: секрет подписи вебхука */
   LEMONSQUEEZY_WEBHOOK_SECRET?: string;
   /** Lemon Squeezy: ссылка на оплату тарифа Pro, например https://магазин.lemonsqueezy.com/checkout/buy/<id> */

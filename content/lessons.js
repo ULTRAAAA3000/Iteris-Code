@@ -40,7 +40,7 @@ LESSONS.java = JAVA_LESSONS;   // курс Java: 110 уроків (80 базов
 LESSONS.js = JS_LESSONS;   // курс JavaScript: 110 уроків (80 базових + 30 просунутих), content/js/
 LESSONS.php = PHP_LESSONS;   // курс PHP: 110 уроків (80 базових + 30 просунутих), content/php/
 LESSONS.sql = SQL_LESSONS;   // курс SQL: 35 уроків у 10 главах (30 базових + 5 просунутих), content/sql/
-LESSONS.ts = TS_LESSONS;   // курс TypeScript: 105 уроків (77 базових + 28 просунутих), глави 1–11, content/ts/; глава 12 «Проєкти» (5 уроків) дописується
+LESSONS.ts = TS_LESSONS;   // курс TypeScript: 110 уроків (80 базових + 30 просунутих), content/ts/
 const CHAPTERS = {
   pascal: [["Основи", 0], ["Керування програмою", 2]],
 };

@@ -1,4 +1,5 @@
 // Общая часть входа через внешнего провайдера (Google, GitHub): создать или найти аккаунт и выдать сессию
+import { signupsClosed } from "./settings.ts";
 import type { Env } from "./env.ts";
 import { createSession, json, sessionCookies } from "./session.ts";
 
@@ -26,6 +27,7 @@ export async function signInWithProfile(env: Env, p: OAuthProfile, request?: Req
       }
       await env.DB.prepare("UPDATE users SET name = COALESCE(name, ?1), avatar_url = COALESCE(avatar_url, ?2) WHERE id = ?3").bind(p.name, p.picture, uid).run();
     } else {
+      if (await signupsClosed(env.DB) && !(await env.DB.prepare("SELECT 1 AS x FROM users WHERE id = ?1").bind(p.id).first())) return json({ error: "signups_closed" }, 403);
       await env.DB.prepare(
         `INSERT INTO users (id, email, name, avatar_url) VALUES (?1, ?2, ?3, ?4)
          ON CONFLICT(id) DO UPDATE SET email = excluded.email, name = excluded.name, avatar_url = excluded.avatar_url`

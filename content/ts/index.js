@@ -9,6 +9,7 @@ import { LESSONS_08 } from "./ch08.js";
 import { LESSONS_09 } from "./ch09.js";
 import { LESSONS_10 } from "./ch10.js";
 import { LESSONS_11 } from "./ch11.js";
+import { LESSONS_12 } from "./ch12.js";
 
 export const TS_LESSONS = [
   ...LESSONS_01,
@@ -22,4 +23,5 @@ export const TS_LESSONS = [
   ...LESSONS_09,
   ...LESSONS_10,
   ...LESSONS_11,
+  ...LESSONS_12,
 ];

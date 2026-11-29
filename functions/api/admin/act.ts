@@ -10,5 +10,5 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   let b: Record<string, unknown>;
   try { b = (await request.json()) as Record<string, unknown>; } catch { return json({ error: "bad_request" }, 400); }
   const r = await applyAction(env, a.id, b && typeof b === "object" ? b : {});
-  return r.ok ? json({ ok: true }) : json({ error: r.error }, r.status);
+  return r.ok ? json({ ok: true, count: r.count }) : json({ error: r.error }, r.status);
 };

@@ -10,6 +10,7 @@ import { SOLUTIONS_08 } from "./ts-ch08.mjs";
 import { SOLUTIONS_09 } from "./ts-ch09.mjs";
 import { SOLUTIONS_10 } from "./ts-ch10.mjs";
 import { SOLUTIONS_11 } from "./ts-ch11.mjs";
+import { SOLUTIONS_12 } from "./ts-ch12.mjs";
 
 export const TS = {
   ...SOLUTIONS_01,
@@ -23,4 +24,5 @@ export const TS = {
   ...SOLUTIONS_09,
   ...SOLUTIONS_10,
   ...SOLUTIONS_11,
+  ...SOLUTIONS_12,
 };
