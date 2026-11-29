@@ -193,3 +193,16 @@ main:has(>.hero)>.hm-stats+section,main:has(>.hero)>.demo{background:none;border
 main:has(>.hero)>section .section-title:first-child{margin-top:0}
 main:has(>.hero)>section .section-sub{max-width:72ch}
 main:has(>.hero)>.demo .dm-card{max-width:none}
+
+/* Каталог, «Як це працює», «Про проєкт»: те саме, смуги на всю ширину. Діє лише на сторінках із заголовком .lp-h1 і секціями */
+main.wrap:has(>.lp-h1):has(>section){width:100%;max-width:none;padding-block:0 0}
+main:has(>.lp-h1):has(>section){--gx:clamp(20px,5vw,72px)}
+main:has(>.lp-h1):has(>section)>:not(section){margin-inline:max(var(--gx),calc((100% - 1360px)/2))}
+main:has(>.lp-h1):has(>section)>nav.crumbs{margin-top:32px}
+main:has(>.lp-h1):has(>section)>.lp-article{margin-bottom:48px}
+main:has(>.lp-h1):has(>section)>section{margin:0;padding:56px max(var(--gx),calc((100% - 1360px)/2));border-radius:0;box-shadow:none}
+main:has(>.lp-h1):has(>section)>section:nth-of-type(even){background:color-mix(in srgb,var(--ink) 4%,var(--paper));border-block:2px solid var(--line)}
+main:has(>.lp-h1):has(>section)>section .section-title:first-child{margin-top:0}
+main:has(>.lp-h1):has(>section)>section.hm-stats{padding-block:0;background:var(--ink);border:0}
+main:has(>.lp-h1):has(>section)>section.lp-cta{padding-block:72px;background:var(--hl);border-inline:0;border-block:2px solid var(--ink)}
+@media (max-width:620px){main:has(>.lp-h1):has(>section)>section{padding-block:40px}}
