@@ -16,7 +16,7 @@ const checks = (): void => {
     const paint = (): void => {
       const n = inputs.filter((i) => i.checked).length, tot = inputs.length;
       if (bar) bar.style.width = (tot ? Math.round((n / tot) * 100) : 0) + "%";
-      if (cnt) cnt.textContent = tr(`${n} з ${tot} ${box.dataset.n === "7" ? "днів" : "кроків"}`, `${n} of ${tot} ${box.dataset.n === "7" ? "days" : "steps"}`);
+      if (cnt) cnt.textContent = tr(`${n} з ${tot} ${box.dataset.uk ?? (box.dataset.n === "7" ? "днів" : "кроків")}`, `${n} of ${tot} ${box.dataset.en ?? (box.dataset.n === "7" ? "days" : "steps")}`);
       inputs.forEach((i) => i.closest(".rm-step")?.classList.toggle("done", i.checked));
     };
     inputs.forEach((i) => { i.checked = ids.has(i.dataset.ck as string); });

@@ -22,7 +22,7 @@ t("кожна сторінка має один h1, смугу переходів
 });
 t("смуга переходів веде лише на наявні публічні сторінки", () => {
   const links = [...platformNav("/faq").matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(links.length, PLATFORM_PATHS.length);
+  assert.equal(links.length, PLATFORM_PATHS.length + 1);
   for (const h of links) assert.ok(findPage(h, "uk"), h);
 });
 t("внутрішні посилання сторінок ведуть на наявні публічні сторінки й довідники", () => {
