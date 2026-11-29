@@ -40,9 +40,19 @@ interface SystemInfo { counts: Record<string, number>; flags: Record<string, boo
 interface ActivityData { signups: { email: string; name: string | null; at: string | null; method: "password" | "social" }[]; recent: { kind: "lesson" | "task"; email: string; ref: string; ok: boolean; at: string | null }[] }
 interface BillingData { active: number; pro: { email: string; until: string | null; active: boolean; subscription: boolean }[]; events: { name: string | null; provider: string; email: string | null; at: string | null }[]; byEvent: { name: string; count: number }[] }
 interface LessonsData { courses: { course: string; first: number; last: number; maxLesson: number; drops: { lesson: number; lost: number }[] }[] }
+interface SecurityData {
+  signupsClosed: boolean; throttle: { prefix: string; active: number; maxCount: number }[]; signups: { hour: number; day: number }; blocked: number; staleUnverified: number;
+  owners: { email: string; exists: boolean; verified: boolean; hasPassword: boolean }[];
+  sensitive: { action: string; target: string; detail: string | null; at: string | null; admin: string | null }[];
+}
+interface GscRow { key: string; clicks: number; impressions: number; ctr: number; position: number }
+type TrafficData = { configured: false } | { configured: true; error: string } | {
+  configured: true; range: { start: string; end: string }; totals: { clicks: number; impressions: number; ctr: number; position: number };
+  days: { date: string; clicks: number; impressions: number }[]; queries: GscRow[]; pages: GscRow[]; countries: GscRow[];
+}
 interface UsersPage { total: number; users: AdminUser[] }
 
-const TABS: [string, string][] = [["overview", "Огляд"], ["users", "Акаунти"], ["activity", "Активність"], ["lessons", "Уроки"], ["billing", "Оплата"], ["support", "Підтримка"], ["reports", "Скарги"], ["system", "Система"]];
+const TABS: [string, string][] = [["overview", "Огляд"], ["users", "Акаунти"], ["activity", "Активність"], ["lessons", "Уроки"], ["billing", "Оплата"], ["traffic", "Трафік"], ["security", "Безпека"], ["support", "Підтримка"], ["reports", "Скарги"], ["system", "Система"]];
 
 export const adminHtml = (): string => `<h1 class="adm-h">Керування</h1>
   <div class="adm-tabs" role="tablist" id="adm-tabs">${TABS.map(([k, l]) => `<button type="button" role="tab" class="btn small" data-tab="${k}" aria-selected="false">${l}</button>`).join("")}</div>
@@ -173,6 +183,30 @@ export const lessonsHtml = (d: LessonsData): string =>
   `<section class="card"><h2>Де кидають курс</h2><p class="adm-note">Скільки людей пройшли перший і останній урок, з яких уроків відпадає найбільше (різниця між уроком і наступним). До 10 людей на першому уроці дані ненадійні.</p>
     ${d.courses.length ? table(["Курс", "Урок 1", `Останній урок`, "Найбільші втрати (урок: людей)"], d.courses.map((c) => [escA(courseName(c.course)) + (c.first < 10 ? " <small>(мало даних)</small>" : ""), String(c.first), `${c.maxLesson}: ${c.last}`, c.drops.length ? c.drops.map((x) => `${x.lesson}: −${x.lost}`).join(", ") : "—"])) : `<p class="adm-note">Прогресу поки немає.</p>`}</section>`;
 
+const THROTTLE: Record<string, string> = { "reg-ip": "реєстрації з однієї адреси", mail: "листи на одну пошту", login: "спроби входу", "login-ip": "спроби входу з однієї адреси", support: "звернення в підтримку", report: "скарги", run: "запуски коду" };
+
+export const securityHtml = (d: SecurityData): string =>
+  `<section class="card"><h2>Реєстрація</h2><p>${d.signupsClosed ? "<b>Реєстрацію закрито.</b> Нові акаунти не створюються, наявні входять як завжди." : "Реєстрація відкрита."} За останню годину: ${d.signups.hour}, за добу: ${d.signups.day}.</p>
+    <div class="adm-acts">${d.signupsClosed ? btn("signups_open", "Відкрити реєстрацію") : btn("signups_close", "Закрити реєстрацію", ' data-confirm="Закрити реєстрацію нових акаунтів?"')}${btn("logout_all", "Вийти всім з усіх пристроїв", ' data-confirm="Розлогінити ВСІХ, зокрема вас? Потрібно буде увійти знову."')}${btn("purge_unverified", "Видалити непідтверджені старші 30 днів", ' data-days="30" data-confirm="Видалити акаунти з паролем без підтвердженої пошти, старші 30 днів і без прогресу?"')}</div>
+    <p class="adm-note">Зараз таких непідтверджених без прогресу старше 7 днів: ${d.staleUnverified}. Заблоковано: ${d.blocked}.</p></section>
+  <section class="card"><h2>Власники</h2>${d.owners.length ? table(["Пошта", "Акаунт", "Пошта підтверджена", "Є пароль"], d.owners.map((o) => [escA(o.email), o.exists ? "є" : "<b>ще не створено</b>", o.verified ? "так" : "ні", o.hasPassword ? "так" : "ні"])) : `<p class="adm-note"><b>ADMIN_EMAILS</b> не задано.</p>`}</section>
+  <section class="card"><h2>Обмеження частоти (зараз у дії)</h2>${d.throttle.length ? table(["Тип", "Активних лічильників", "Найбільше спроб"], d.throttle.map((t) => [escA(THROTTLE[t.prefix] ?? t.prefix), String(t.active), String(t.maxCount)])) : `<p class="adm-note">Активних обмежень немає.</p>`}</section>
+  <section class="card"><h2>Чутливі дії</h2>${d.sensitive.length ? table(["Коли", "Хто", "Дія", "Над чим", "Деталі"], d.sensitive.map((l) => [dateOf(l.at), l.admin ? escA(l.admin) : "—", escA(ACTIONS[l.action] ?? l.action), escA(l.target), l.detail ? escA(l.detail) : "—"])) : `<p class="adm-note">Поки не було.</p>`}</section>`;
+
+const gscRows = (rows: GscRow[], head: string): string => rows.length ? table([head, "Кліки", "Покази", "CTR", "Позиція"], rows.map((r) => [escA(r.key), String(r.clicks), String(r.impressions), `${(r.ctr * 100).toFixed(1)}%`, r.position.toFixed(1)])) : `<p class="adm-note">Даних немає.</p>`;
+
+export const trafficHtml = (d: TrafficData): string => {
+  if (!d.configured) return `<section class="card"><h2>Google Search Console</h2><p>Не підключено. Щоб побачити пошуковий трафік, створіть сервісний акаунт Google Cloud з доступом до Search Console API, додайте його пошту користувачем ресурсу в Search Console і задайте в Cloudflare Pages змінні <b>GSC_CLIENT_EMAIL</b>, <b>GSC_PRIVATE_KEY</b> і <b>GSC_SITE</b> (наприклад <b>sc-domain:iteris-code.org</b>).</p></section>`;
+  if ("error" in d) return `<section class="card"><h2>Google Search Console</h2><p>Не вдалося отримати дані (${escA(d.error)}). Перевірте, що сервісний акаунт доданий до ресурсу в Search Console і що значення GSC_SITE збігається з ресурсом.</p></section>`;
+  const max = Math.max(1, ...d.days.map((x) => x.clicks));
+  return `<section class="card"><h2>Google Search Console</h2><p class="adm-note">Період ${escA(d.range.start)} — ${escA(d.range.end)} (Google віддає дані із затримкою кілька днів).</p>
+    <div class="adm-grid"><div class="adm-tot"><b>${d.totals.clicks}</b><span>кліків</span></div><div class="adm-tot"><b>${d.totals.impressions}</b><span>показів</span></div><div class="adm-tot"><b>${(d.totals.ctr * 100).toFixed(1)}%</b><span>CTR</span></div><div class="adm-tot"><b>${d.totals.position.toFixed(1)}</b><span>середня позиція</span></div></div>
+    ${d.days.length ? table(["День", "Кліки", "Покази", ""], d.days.map((x) => [escA(x.date), String(x.clicks), String(x.impressions), `<span class="adm-bar" style="width:${Math.round((x.clicks / max) * 100)}%"></span>`])) : ""}</section>
+  <section class="card"><h2>Запити</h2>${gscRows(d.queries, "Запит")}</section>
+  <section class="card"><h2>Сторінки</h2>${gscRows(d.pages, "Сторінка")}</section>
+  <section class="card"><h2>Країни</h2>${gscRows(d.countries, "Країна")}</section>`;
+};
+
 const TOPICS: Record<string, string> = { visual: "Візуал", bug: "Помилка", idea: "Ідея", other: "Інше" };
 const REASONS: Record<string, string> = { spam: "спам", abuse: "образи", personal: "особисті дані", other: "інше" };
 
@@ -187,8 +221,8 @@ export const reportsHtml = (items: ReportItem[]): string =>
     `<tr><td class="adm-email">${escA(r.nick)}</td><td>${r.count}</td><td>${r.reasons.split(",").map((x) => escA(REASONS[x] ?? x)).join(", ")}</td><td>${r.email ? escA(r.email) : "—"}</td><td>${r.isPublic ? "відкритий" : "закритий"}</td><td>${dateOf(r.at)}</td><td>${r.isPublic ? `<button type="button" class="btn small" data-act="report_hide" data-nick="${escA(r.nick)}">Закрити профіль</button> ` : ""}<button type="button" class="btn small" data-act="report_dismiss" data-nick="${escA(r.nick)}">Відхилити скарги</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="adm-note">Скарг немає.</p>`}</section>`;
 
 const COUNTS: Record<string, string> = { users: "акаунтів", pro: "з Pro", blocked: "заблоковано", user_progress: "пройдених уроків", task_submissions: "відправок завдань", xp_events: "записів XP", support_messages: "звернень", reports: "скарг", payment_events: "подій оплати", admin_log: "дій у журналі" };
-const FLAGS: Record<string, string> = { mail: "Листи (Resend)", turnstile: "Turnstile", google: "Вхід через Google", github: "Вхід через GitHub", billing: "Оплата (Lemon Squeezy)", supportEmail: "Копія звернень на пошту", adminEmails: "ADMIN_EMAILS" };
-const ACTIONS: Record<string, string> = { block: "заблоковано", unblock: "розблоковано", logout: "вихід з усіх пристроїв", verify: "підтверджено пошту", pro: "Pro (днів)", xp: "XP", reset: "скинуто курс", delete: "видалено акаунт", support_done: "звернення опрацьовано", support_open: "звернення повернуто", report_hide: "профіль закрито", report_dismiss: "скарги відхилено" };
+const FLAGS: Record<string, string> = { searchConsole: "Google Search Console", mail: "Листи (Resend)", turnstile: "Turnstile", google: "Вхід через Google", github: "Вхід через GitHub", billing: "Оплата (Lemon Squeezy)", supportEmail: "Копія звернень на пошту", adminEmails: "ADMIN_EMAILS" };
+const ACTIONS: Record<string, string> = { signups_close: "реєстрацію закрито", signups_open: "реєстрацію відкрито", logout_all: "вихід усіх з усіх пристроїв", purge_unverified: "видалено непідтверджені", block: "заблоковано", unblock: "розблоковано", logout: "вихід з усіх пристроїв", verify: "підтверджено пошту", pro: "Pro (днів)", xp: "XP", reset: "скинуто курс", delete: "видалено акаунт", support_done: "звернення опрацьовано", support_open: "звернення повернуто", report_hide: "профіль закрито", report_dismiss: "скарги відхилено" };
 
 export const systemHtml = (s: SystemInfo): string =>
   `<section class="card"><h2>Дані</h2><div class="adm-grid">${Object.entries(COUNTS).map(([k, l]) => `<div class="adm-tot"><b>${s.counts[k] ?? 0}</b><span>${l}</span></div>`).join("")}</div></section>
@@ -261,8 +295,8 @@ const notify = (text: string): void => { const el = document.getElementById("adm
 const ERRORS: Record<string, string> = { protected: "Цей акаунт захищено: дію над власниками виконати не можна", not_found: "Не знайдено", bad_request: "Некоректні дані", confirm_required: "Підтвердження не збіглося", forbidden: "Заборонено" };
 
 async function send(body: Record<string, unknown>): Promise<boolean> {
-  const r = await post<{ error?: string }>("/api/admin/act", body);
-  notify(r.ok ? "Готово" : `Не вдалося: ${ERRORS[r.data?.error ?? ""] ?? "помилка"}`);
+  const r = await post<{ error?: string; count?: number }>("/api/admin/act", body);
+  notify(r.ok ? (typeof r.data?.count === "number" ? `Готово: ${r.data.count}` : "Готово") : `Не вдалося: ${ERRORS[r.data?.error ?? ""] ?? "помилка"}`);
   return r.ok;
 }
 
@@ -286,7 +320,8 @@ function listPanel<T>(box: HTMLElement, url: () => string, render: (d: T) => str
   box.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-act]");
     if (!b) return;
-    void send({ action: b.dataset.act, id: b.dataset.id, nick: b.dataset.nick }).then((ok) => { if (ok) void load(); });
+    if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
+    void send({ action: b.dataset.act, id: b.dataset.id, nick: b.dataset.nick, days: b.dataset.days ? Number(b.dataset.days) : undefined }).then((ok) => { if (ok) void load(); });
   });
   return load;
 }
@@ -306,6 +341,8 @@ export async function mountAdmin(): Promise<void> {
     users: async () => { box("users").innerHTML = usersSectionHtml(); await mountUsers(box("users")); },
     activity: listPanel<ActivityData>(box("activity"), () => "/api/admin/data?kind=activity", activityHtml),
     lessons: listPanel<LessonsData>(box("lessons"), () => "/api/admin/data?kind=lessons", lessonsHtml),
+    traffic: listPanel<TrafficData>(box("traffic"), () => "/api/admin/data?kind=traffic", trafficHtml),
+    security: listPanel<SecurityData>(box("security"), () => "/api/admin/data?kind=security", securityHtml),
     billing: listPanel<BillingData>(box("billing"), () => "/api/admin/data?kind=billing", billingHtml),
     support: listPanel<{ open: number; items: SupportItem[] }>(box("support"), () => `/api/admin/support?status=${supStatus}`, (d) => supportHtml(d, supStatus)),
     reports: listPanel<{ items: ReportItem[] }>(box("reports"), () => "/api/admin/reports", (d) => reportsHtml(d.items)),

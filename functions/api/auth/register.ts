@@ -1,4 +1,5 @@
 // POST /api/auth/register — реєстрація за поштою й паролем; лист із підтвердженням пошти
+import { signupsClosed } from "../../../lib/settings.ts";
 import type { Env } from "../../../lib/env.ts";
 import { allow, cleanName, clientIp, issueToken, normEmail, readBody } from "../../../lib/auth.ts";
 import { mailConfigured, sendMail, verifyMail } from "../../../lib/mail.ts";
@@ -18,6 +19,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const age = Number(b.age);
   if (!Number.isInteger(age) || age < 1 || age > 120) return json({ error: "invalid_age" }, 400);
   if (age < 15) return json({ error: "too_young" }, 400);
+  if (await signupsClosed(env.DB)) return json({ error: "signups_closed" }, 403);
   const ip = clientIp(request);
   if ((await verifyTurnstile(env, b.turnstile, ip)) !== "ok") return json({ error: "captcha_failed" }, 400);
   if (!(await allow(env, "reg-ip:" + (ip ?? "?"), 10, 3600)) || !(await allow(env, "mail:" + email, 5, 3600))) return json({ error: "too_many_requests" }, 429);

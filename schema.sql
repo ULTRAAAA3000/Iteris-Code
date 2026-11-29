@@ -152,3 +152,10 @@ CREATE TABLE IF NOT EXISTS support_done (
   message_id TEXT PRIMARY KEY,
   done_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Налаштування сайту, якими керує власник у /admin (наприклад signups_closed = '1')
+CREATE TABLE IF NOT EXISTS site_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
