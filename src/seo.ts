@@ -241,6 +241,11 @@ export function llmsTxt(site: string): string {
     line("Головна", url(site, "/"), "що це за платформа, які мови можна вивчати, часті запитання й початок навчання"),
     line("Каталог курсів", url(site, "/courses"), `${nCourses()} курсів: ${lang()}; довідник відкритий без реєстрації`),
     line("Як це працює", url(site, "/how-it-works"), by("/how-it-works").desc),
+    line("З чого почати", url(site, "/getting-started"), by("/getting-started").desc),
+    line("Маршрути навчання", url(site, "/roadmaps"), by("/roadmaps").desc),
+    line("Спробувати без входу", url(site, "/try"), by("/try").desc),
+    line("Словник початківця", url(site, "/glossary"), by("/glossary").desc),
+    line("Часті запитання", url(site, "/faq"), by("/faq").desc),
     line("Про проєкт", url(site, "/about"), "принципи платформи, зміст курсів і технології"),
   ];
   const dirs = Object.entries(CATS).map(([key, c]) => line(c.title, url(site, "/" + key), c.desc));

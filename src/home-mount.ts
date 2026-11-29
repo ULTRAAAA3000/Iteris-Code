@@ -35,7 +35,7 @@ const planner = (): void => {
 };
 
 const filter = (): void => {
-  const chips = document.querySelector<HTMLElement>(".hm-chips");
+  const chips = document.querySelector<HTMLElement>(".hm-chips:has(button[data-f])");
   if (!chips || chips.dataset.ready) return;
   chips.dataset.ready = "1";
   chips.hidden = false;
