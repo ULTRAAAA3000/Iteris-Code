@@ -10,7 +10,7 @@ import { PASCAL_TASKS } from "./pascal.ts";
 import { PHP_TASKS } from "./php/index.ts";
 import { PYTHON_TASKS } from "./python/index.ts";
 import { SQL_TASKS } from "./sql/index.ts";
-import { TS_TASKS } from "./ts.ts";
+import { TS_TASKS } from "./ts/index.ts";
 import type { Task } from "../../src/tasks/types.ts";
 
 export type { Task };

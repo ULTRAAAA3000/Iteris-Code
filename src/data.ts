@@ -23,7 +23,7 @@ const META: Record<string, CourseMeta> = {
   js: { lessons: 110, base: 80, name: "JavaScript", badge: "JS", color: "#E0B400", cat: "web", desc: "Мова браузера й сервера: від змінних і функцій до асинхронності, DOM, тестів і невеликих проєктів.", next: "ts" },
   go: { lessons: 110, base: 80, name: "Go", badge: "Go", color: "#00ADD8", cat: "program", desc: "Проста й швидка мова від Google: типи, функції та горутини для паралельності." },
   java: { lessons: 110, base: 80, name: "Java", badge: "Jv", color: "#E76F00", cat: "program", desc: "Мова великих застосунків: типи, класи, колекції, потоки, мережа та архітектура сервісу." },
-  ts: { lessons: 12, landingHidden: true, name: "TypeScript", badge: "TS", color: "#3178C6", cat: "web", req: "js", desc: "JavaScript із типами: менше помилок, зрозуміліший код. Продовження курсу JavaScript." },
+  ts: { lessons: 105, base: 77, name: "TypeScript", badge: "TS", color: "#3178C6", cat: "web", req: "js", desc: "JavaScript із типами: менше помилок, зрозуміліший код. Продовження курсу JavaScript." },
   php: { lessons: 110, base: 80, landingHidden: true, name: "PHP", badge: "Ph", color: "#777BB4", cat: "server", desc: "Серверна мова вебу: змінні, масиви, функції та безпечна обробка форм." },
   git: { lessons: 10, landingHidden: true, name: "Git", badge: "Gt", color: "#F05032", cat: "tools", desc: "Контроль версій: коміти, гілки, GitHub і робота в команді." },
   bash: { lessons: 8, landingHidden: true, name: "Командний рядок", badge: "Sh", color: "#3E4A59", cat: "tools", desc: "Термінал і Bash: файли, пошук, конвеєри та перші скрипти." },

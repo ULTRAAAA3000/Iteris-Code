@@ -18,6 +18,15 @@ export interface Release {
 
 /** Випущене, від новішого до старішого. Додаючи запис, ставте його першим */
 export const RELEASES: readonly Release[] = [
+  { date: "29.11.2026", items: [
+    "Курс TypeScript тепер повний за змістом: 105 уроків у 11 главах і по завданню до кожного уроку з перевіркою вашого коду. Останню главу з проєктами ще дописуємо.",
+    "У TypeScript є перемикач «Базовий / Просунутий»: 77 базових уроків і ще 28 просунутих, рівень можна змінити будь-коли.",
+    "TypeScript знову на головній сторінці поруч з іншими завершеними курсами."
+  ], en: [
+    "The TypeScript course now has its full content: 105 lessons in 11 chapters, with a task for every lesson and checking of your code. We are still writing the last chapter with projects.",
+    "TypeScript now has the “Basic / Advanced” switch: 77 basic lessons plus 28 advanced ones, and you can change the level at any time.",
+    "TypeScript is back on the home page next to the other finished courses."
+  ] },
   { date: "27.11.2026", items: [
     "Курси Java і JavaScript тепер повні: по 110 уроків у 12 главах і по завданню до кожного уроку з перевіркою вашого коду.",
     "У Java і JavaScript є перемикач «Базовий / Просунутий»: 80 базових уроків і ще 30 просунутих, рівень можна змінити будь-коли.",
