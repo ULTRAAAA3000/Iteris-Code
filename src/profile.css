@@ -113,3 +113,4 @@
 .adm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.adm-tabs .btn[aria-selected="true"]{background:var(--ink);color:var(--paper)}
 .adm-acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .adm-item{padding:10px 0;border-bottom:1px solid var(--line)}.adm-item p{margin:6px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.adm-bar{display:block;height:8px;min-width:2px;background:var(--ink);border-radius:4px}

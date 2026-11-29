@@ -22,6 +22,7 @@ const errors = (): Record<string, string> => ({
   invalid_credentials: tr("Невірна пошта або пароль", "Wrong email or password"),
   email_not_verified: tr("Спершу підтвердьте пошту: перейдіть за посиланням із листа", "Please confirm your email first: follow the link in the message"),
   captcha_failed: tr("Не вдалося пройти перевірку. Спробуйте ще раз", "The check failed. Please try again"),
+  signups_closed: tr("Реєстрацію тимчасово закрито. Спробуйте пізніше", "Sign-ups are temporarily closed. Please try again later"),
   too_many_requests: tr("Забагато спроб. Спробуйте трохи пізніше", "Too many attempts. Please try again a bit later"),
   invalid_email: tr("Перевірте адресу пошти", "Check the email address"),
   weak_password: tr("Пароль має містити від 8 до 128 символів", "The password must be 8 to 128 characters long"),

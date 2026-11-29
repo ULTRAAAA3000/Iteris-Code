@@ -1,13 +1,14 @@
 import type { Env } from "./env.ts";
 import { mailConfigured } from "./mail.ts";
 import { deleteStatements } from "../functions/api/account.ts";
+import { setSetting } from "./settings.ts";
 
-export type ActResult = { ok: true } | { ok: false; error: string; status: number };
+export type ActResult = { ok: true; count?: number } | { ok: false; error: string; status: number };
 
 const fail = (error: string, status = 400): ActResult => ({ ok: false, error, status });
 const str = (v: unknown, max: number): string => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const int = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) ? v : null);
-const owners = (env: Pick<Env, "ADMIN_EMAILS">): string[] => (env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+export const owners = (env: Pick<Env, "ADMIN_EMAILS">): string[] => (env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 
 export async function logAction(db: D1Database, adminId: string, action: string, target: string, detail = ""): Promise<void> {
   await db.prepare("INSERT INTO admin_log (id, admin_id, action, target, detail) VALUES (?1, ?2, ?3, ?4, ?5)")
@@ -36,6 +37,35 @@ export async function applyAction(env: Env, adminId: string, b: Record<string, u
     await db.prepare(action === "report_hide" ? "UPDATE users SET profile_public = 0 WHERE nick = ?1" : "DELETE FROM reports WHERE nick = ?1").bind(nick).run();
     await logAction(db, adminId, action, nick);
     return { ok: true };
+  }
+
+  if (action === "signups_close" || action === "signups_open") {
+    await setSetting(db, "signups_closed", action === "signups_close" ? "1" : null);
+    await logAction(db, adminId, action, "site");
+    return { ok: true };
+  }
+
+  if (action === "logout_all") {
+    await db.prepare("UPDATE users SET session_ver = COALESCE(session_ver, 0) + 1").run();
+    await logAction(db, adminId, action, "all");
+    return { ok: true };
+  }
+
+  if (action === "purge_unverified") {
+    const days = int(b.days);
+    if (days === null || days < 7 || days > 365) return fail("bad_request");
+    const stale = (await db.prepare(
+      `SELECT id, email FROM users WHERE password_hash IS NOT NULL AND email_verified = 0 AND created_at < datetime('now', ?1)
+         AND id NOT IN (SELECT user_id FROM user_progress) AND id NOT IN (SELECT user_id FROM task_submissions) LIMIT 200`).bind(`-${days} days`).all<{ id: string; email: string }>()).results ?? [];
+    const skip = owners(env);
+    let count = 0;
+    for (const u of stale) {
+      if (skip.includes(u.email.toLowerCase()) || u.id === adminId) continue;
+      await db.batch(await deleteStatements(env, u.id));
+      count++;
+    }
+    await logAction(db, adminId, action, "unverified", `${days} днів, видалено ${count}`);
+    return { ok: true, count };
   }
 
   if (!USER_ACTIONS.has(action)) return fail("bad_request");
@@ -119,7 +149,7 @@ export async function systemInfo(env: Env): Promise<SystemInfo> {
     flags: {
       mail: mailConfigured(env), turnstile: Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY), google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
       github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET), billing: Boolean(env.LEMONSQUEEZY_WEBHOOK_SECRET && env.LEMONSQUEEZY_CHECKOUT_URL),
-      supportEmail: Boolean(env.SUPPORT_EMAIL), adminEmails: owners(env).length > 0,
+      supportEmail: Boolean(env.SUPPORT_EMAIL), searchConsole: Boolean(env.GSC_CLIENT_EMAIL && env.GSC_PRIVATE_KEY && env.GSC_SITE), adminEmails: owners(env).length > 0,
     },
     log,
   };
