@@ -50,9 +50,10 @@ type TrafficData = { configured: false } | { configured: true; error: string } |
   configured: true; range: { start: string; end: string }; totals: { clicks: number; impressions: number; ctr: number; position: number };
   days: { date: string; clicks: number; impressions: number }[]; queries: GscRow[]; pages: GscRow[]; countries: GscRow[];
 }
+interface CoursesData { courses: { course: string; users: number; events: number; minutes: number; minutes30: number }[]; blocked: Record<string, { reason: string; at: string }>; gapMinutes: number }
 interface UsersPage { total: number; users: AdminUser[] }
 
-const TABS: [string, string][] = [["overview", "Огляд"], ["users", "Акаунти"], ["activity", "Активність"], ["lessons", "Уроки"], ["billing", "Оплата"], ["traffic", "Трафік"], ["security", "Безпека"], ["support", "Підтримка"], ["reports", "Скарги"], ["system", "Система"]];
+const TABS: [string, string][] = [["overview", "Огляд"], ["users", "Акаунти"], ["courses", "Курси"], ["activity", "Активність"], ["lessons", "Уроки"], ["billing", "Оплата"], ["traffic", "Трафік"], ["security", "Безпека"], ["support", "Підтримка"], ["reports", "Скарги"], ["system", "Система"]];
 
 export const adminHtml = (): string => `<h1 class="adm-h">Керування</h1>
   <div class="adm-tabs" role="tablist" id="adm-tabs">${TABS.map(([k, l]) => `<button type="button" role="tab" class="btn small" data-tab="${k}" aria-selected="false">${l}</button>`).join("")}</div>
@@ -207,6 +208,25 @@ export const trafficHtml = (d: TrafficData): string => {
   <section class="card"><h2>Країни</h2>${gscRows(d.countries, "Країна")}</section>`;
 };
 
+const hm = (min: number): string => (min >= 60 ? `${Math.floor(min / 60)} год ${min % 60} хв` : `${min} хв`);
+
+export const coursesHtml = (d: CoursesData): string => {
+  const time = new Map(d.courses.map((c) => [c.course, c]));
+  const keys = [...new Set([...Object.keys(C), ...d.courses.map((c) => c.course), ...Object.keys(d.blocked)])];
+  const rows = keys.map((k) => {
+    const t = time.get(k), b = d.blocked[k];
+    return { k, t, b, order: (b ? -1e9 : 0) - (t?.minutes ?? 0) };
+  }).sort((x, y) => x.order - y.order || x.k.localeCompare(y.k));
+  return `<section class="card"><h2>Курси: час і доступ</h2>
+    <p class="adm-note">Час оцінено за проміжками між пройденими уроками та відправками завдань: пауза понад ${d.gapMinutes} хв вважається перервою й не рахується, тож реальний час трохи більший. Закритий курс не віддає уроки, не запускає завдання й не приймає прогрес (ви, як власник, його бачите), а людям показується повідомлення з причиною.</p>
+    ${table(["Курс", "Людей", "Час усього", "За 30 днів", "У середньому на людину", "Доступ", ""], rows.map(({ k, t, b }) => [
+      escA(courseName(k)), String(t?.users ?? 0), t ? hm(t.minutes) : "—", t ? hm(t.minutes30) : "—", t && t.users ? hm(Math.round(t.minutes / t.users)) : "—",
+      b ? `<b>закрито</b>${b.reason ? `: ${escA(b.reason)}` : ""} <small>${dateOf(b.at)}</small>` : "відкрито",
+      b ? `<button type="button" class="btn small" data-act="course_unblock" data-course="${escA(k)}">Відкрити курс</button>`
+        : `<button type="button" class="btn small" data-act="course_block" data-course="${escA(k)}" data-prompt="Причина (її побачать люди), наприклад: ми виправляємо помилку в завданнях" data-confirm="Закрити курс ${escA(courseName(k))} для всіх користувачів?">Закрити курс</button>`,
+    ]))}</section>`;
+};
+
 const TOPICS: Record<string, string> = { visual: "Візуал", bug: "Помилка", idea: "Ідея", other: "Інше" };
 const REASONS: Record<string, string> = { spam: "спам", abuse: "образи", personal: "особисті дані", other: "інше" };
 
@@ -222,7 +242,7 @@ export const reportsHtml = (items: ReportItem[]): string =>
 
 const COUNTS: Record<string, string> = { users: "акаунтів", pro: "з Pro", blocked: "заблоковано", user_progress: "пройдених уроків", task_submissions: "відправок завдань", xp_events: "записів XP", support_messages: "звернень", reports: "скарг", payment_events: "подій оплати", admin_log: "дій у журналі" };
 const FLAGS: Record<string, string> = { searchConsole: "Google Search Console", mail: "Листи (Resend)", turnstile: "Turnstile", google: "Вхід через Google", github: "Вхід через GitHub", billing: "Оплата (Lemon Squeezy)", supportEmail: "Копія звернень на пошту", adminEmails: "ADMIN_EMAILS" };
-const ACTIONS: Record<string, string> = { signups_close: "реєстрацію закрито", signups_open: "реєстрацію відкрито", logout_all: "вихід усіх з усіх пристроїв", purge_unverified: "видалено непідтверджені", block: "заблоковано", unblock: "розблоковано", logout: "вихід з усіх пристроїв", verify: "підтверджено пошту", pro: "Pro (днів)", xp: "XP", reset: "скинуто курс", delete: "видалено акаунт", support_done: "звернення опрацьовано", support_open: "звернення повернуто", report_hide: "профіль закрито", report_dismiss: "скарги відхилено" };
+const ACTIONS: Record<string, string> = { course_block: "курс закрито", course_unblock: "курс відкрито", signups_close: "реєстрацію закрито", signups_open: "реєстрацію відкрито", logout_all: "вихід усіх з усіх пристроїв", purge_unverified: "видалено непідтверджені", block: "заблоковано", unblock: "розблоковано", logout: "вихід з усіх пристроїв", verify: "підтверджено пошту", pro: "Pro (днів)", xp: "XP", reset: "скинуто курс", delete: "видалено акаунт", support_done: "звернення опрацьовано", support_open: "звернення повернуто", report_hide: "профіль закрито", report_dismiss: "скарги відхилено" };
 
 export const systemHtml = (s: SystemInfo): string =>
   `<section class="card"><h2>Дані</h2><div class="adm-grid">${Object.entries(COUNTS).map(([k, l]) => `<div class="adm-tot"><b>${s.counts[k] ?? 0}</b><span>${l}</span></div>`).join("")}</div></section>
@@ -321,7 +341,9 @@ function listPanel<T>(box: HTMLElement, url: () => string, render: (d: T) => str
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-act]");
     if (!b) return;
     if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
-    void send({ action: b.dataset.act, id: b.dataset.id, nick: b.dataset.nick, days: b.dataset.days ? Number(b.dataset.days) : undefined }).then((ok) => { if (ok) void load(); });
+    const reason = b.dataset.prompt ? prompt(b.dataset.prompt) : undefined;
+    if (reason === null) return;
+    void send({ action: b.dataset.act, id: b.dataset.id, nick: b.dataset.nick, course: b.dataset.course, reason, days: b.dataset.days ? Number(b.dataset.days) : undefined }).then((ok) => { if (ok) void load(); });
   });
   return load;
 }
@@ -339,6 +361,7 @@ export async function mountAdmin(): Promise<void> {
   const loaders: Record<string, () => Promise<void>> = {
     overview: async () => { box("overview").innerHTML = adminStatsHtml(stats); },
     users: async () => { box("users").innerHTML = usersSectionHtml(); await mountUsers(box("users")); },
+    courses: listPanel<CoursesData>(box("courses"), () => "/api/admin/data?kind=courses", coursesHtml),
     activity: listPanel<ActivityData>(box("activity"), () => "/api/admin/data?kind=activity", activityHtml),
     lessons: listPanel<LessonsData>(box("lessons"), () => "/api/admin/data?kind=lessons", lessonsHtml),
     traffic: listPanel<TrafficData>(box("traffic"), () => "/api/admin/data?kind=traffic", trafficHtml),

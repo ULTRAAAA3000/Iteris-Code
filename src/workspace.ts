@@ -179,6 +179,7 @@ export async function mountWorkspace(task: Task): Promise<void> {
     if (user) {
       const r = await completeTask(task.id, code, proof);
       if (r.status === 402) { toast("Це завдання входить до підписки Pro"); return; }
+      if (r.status === 423) { toast("Курс тимчасово закрито на технічні роботи"); return; }
       if (r.ok) {
         xp = r.xp ?? 0;
         msg = r.firstSolve ? `+${xp} XP · 🔥 ${r.streak} ${pl(r.streak ?? 0, "день", "дні", "днів")} поспіль` : "Ви вже розв'язували це завдання, XP не нараховується повторно.";

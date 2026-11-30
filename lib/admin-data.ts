@@ -1,4 +1,6 @@
 import { isProActive } from "./session.ts";
+import { TASKS } from "../content/tasks/index.ts";
+import { blockedCourses, type CourseBlock } from "./settings.ts";
 
 export interface ActivityData {
   signups: { email: string; name: string | null; at: string | null; method: "password" | "social" }[];
@@ -63,4 +65,28 @@ export async function lessonsData(db: D1Database): Promise<LessonsData> {
     return { course, first: m.get(1) ?? 0, last: m.get(maxLesson) ?? 0, maxLesson, drops: drops.slice(0, 5) };
   }).sort((a, b) => b.first - a.first || a.course.localeCompare(b.course));
   return { courses };
+}
+
+export interface CourseTime { course: string; users: number; events: number; minutes: number; minutes30: number }
+export interface CoursesData { courses: CourseTime[]; blocked: Record<string, CourseBlock>; gapMinutes: number }
+
+const GAP_MINUTES = 30;
+const TASK_COURSE = JSON.stringify(Object.fromEntries(TASKS.map((t) => [t.id, t.lesson.split("/")[0]])));
+
+export async function coursesData(db: D1Database): Promise<CoursesData> {
+  const rows = (await db.prepare(
+    `WITH tmap AS (SELECT key AS task_id, value AS course FROM json_each(?1)),
+     ev AS (
+       SELECT user_id, substr(lesson_id, 1, instr(lesson_id, '/') - 1) AS course, completed_at AS at FROM user_progress WHERE instr(lesson_id, '/') > 1
+       UNION ALL
+       SELECT s.user_id, m.course, s.created_at FROM task_submissions s JOIN tmap m ON m.task_id = s.task_id
+     ),
+     gap AS (
+       SELECT user_id, course, at, (julianday(at) - julianday(LAG(at) OVER (PARTITION BY user_id ORDER BY at))) * 1440 AS min FROM ev WHERE at IS NOT NULL
+     )
+     SELECT course, COUNT(DISTINCT user_id) AS users, COUNT(*) AS events,
+            COALESCE(SUM(CASE WHEN min IS NOT NULL AND min <= ?2 THEN min ELSE 0 END), 0) AS minutes,
+            COALESCE(SUM(CASE WHEN min IS NOT NULL AND min <= ?2 AND at > datetime('now', '-30 day') THEN min ELSE 0 END), 0) AS minutes30
+     FROM gap GROUP BY course ORDER BY minutes DESC, course`).bind(TASK_COURSE, GAP_MINUTES).all<CourseTime>()).results ?? [];
+  return { courses: rows.map((r) => ({ ...r, minutes: Math.round(r.minutes), minutes30: Math.round(r.minutes30) })), blocked: await blockedCourses(db), gapMinutes: GAP_MINUTES };
 }

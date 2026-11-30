@@ -1,7 +1,7 @@
 import type { Env } from "./env.ts";
 import { mailConfigured } from "./mail.ts";
 import { deleteStatements } from "../functions/api/account.ts";
-import { setSetting } from "./settings.ts";
+import { setCourseBlock, setSetting } from "./settings.ts";
 
 export type ActResult = { ok: true; count?: number } | { ok: false; error: string; status: number };
 
@@ -42,6 +42,15 @@ export async function applyAction(env: Env, adminId: string, b: Record<string, u
   if (action === "signups_close" || action === "signups_open") {
     await setSetting(db, "signups_closed", action === "signups_close" ? "1" : null);
     await logAction(db, adminId, action, "site");
+    return { ok: true };
+  }
+
+  if (action === "course_block" || action === "course_unblock") {
+    const course = str(b.course, 13).toLowerCase();
+    if (!/^[a-z]{1,12}$/.test(course)) return fail("bad_request");
+    const reason = str(b.reason, 200);
+    await setCourseBlock(db, course, action === "course_block" ? { reason, at: new Date().toISOString() } : null);
+    await logAction(db, adminId, action, course, reason);
     return { ok: true };
   }
 
@@ -90,7 +99,7 @@ export async function applyAction(env: Env, adminId: string, b: Record<string, u
     detail = String(amount);
     await db.prepare("INSERT INTO xp_events (user_id, amount, reason, ref) VALUES (?1, ?2, 'admin', ?3)").bind(u.id, amount, crypto.randomUUID()).run();
   } else if (action === "reset") {
-    const course = str(b.course, 20).toLowerCase();
+    const course = str(b.course, 21).toLowerCase();
     if (!/^[a-z0-9+#-]{1,20}$/.test(course)) return fail("bad_request");
     detail = course;
     await db.batch([

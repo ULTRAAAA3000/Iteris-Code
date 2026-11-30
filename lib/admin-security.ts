@@ -12,7 +12,7 @@ export interface SecurityData {
   sensitive: { action: string; target: string; detail: string | null; at: string | null; admin: string | null }[];
 }
 
-const SENSITIVE = ["block", "unblock", "delete", "logout_all", "purge_unverified", "signups_close", "signups_open", "pro", "xp"];
+const SENSITIVE = ["course_block", "course_unblock", "block", "unblock", "delete", "logout_all", "purge_unverified", "signups_close", "signups_open", "pro", "xp"];
 
 export async function securityData(env: Env): Promise<SecurityData> {
   const db = env.DB;
