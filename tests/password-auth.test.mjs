@@ -8,6 +8,7 @@ import { onRequestPost as register } from "../functions/api/auth/register.ts";
 import { onRequestPost as login } from "../functions/api/auth/login.ts";
 import { onRequestPost as forgot } from "../functions/api/auth/forgot.ts";
 import { onRequestPost as reset } from "../functions/api/auth/reset.ts";
+import { onRequestPost as resendMail } from "../functions/api/auth/resend.ts";
 import { onRequestPost as verify } from "../functions/api/auth/verify.ts";
 import { onRequestPost as google } from "../functions/api/auth/google.ts";
 import { onRequestGet as config } from "../functions/api/auth/config.ts";
@@ -278,6 +279,32 @@ await test("без пошти: реєстрація одразу відкрив�
   assert.equal((await call(forgot, req("/api/auth/forgot", { body: { email: "nomail@example.com", turnstile: OK } }), nomail)).status, 503);
   // коли пошту ввімкнуть, такий акаунт має підтвердити адресу (через «забули пароль»)
   assert.equal((await log({ email: "nomail@example.com" })).data.error, "email_not_verified");
+});
+
+await test("повторний лист: старий акаунт без підтвердження отримує посилання, яке його підтверджує", async () => {
+  const resend = (body, e = env) => call(resendMail, req("/api/auth/resend", { body: { turnstile: OK, ...body } }), e);
+  const n = mails.length;
+  // чужа скринька й вигадана адреса: однакова тиха відповідь і жодного листа
+  assert.equal((await resend({ email: "nomail@example.com", password: "wrong-password" })).status, 200);
+  assert.equal((await resend({ email: "nobody@example.com", password: "whatever-pass" })).status, 200);
+  assert.equal(mails.length, n);
+  assert.equal((await resend({ email: "nomail@example.com", password: "x", turnstile: "bad" })).data.error, "captcha_failed");
+  assert.equal((await resend({ email: "nomail@example.com" })).status, 401);                           // без пароля
+  assert.equal((await call(resendMail, req("/api/auth/resend", { body: { email: "nomail@example.com", password: "x", turnstile: OK }, origin: "https://evil.example" }))).status, 403);
+  // правильний пароль: лист іде, токен підтверджує пошту й відкриває сесію
+  const r = await resend({ email: "nomail@example.com", password: "correct-horse" });
+  assert.equal(r.status, 200);
+  assert.equal(mails.length, n + 1);
+  assert.equal(lastMail().to[0], "nomail@example.com");
+  const v = await call(verify, req("/api/auth/verify", { body: { token: tokenFrom(lastMail(), "verify") } }));
+  assert.equal(v.status, 200);
+  assert.equal(sqlite.prepare("SELECT email_verified v FROM users WHERE email = 'nomail@example.com'").get().v, 1);
+  // вже підтверджена пошта: лист не надсилається
+  assert.equal((await resend({ email: "nomail@example.com", password: "correct-horse" })).status, 200);
+  assert.equal(mails.length, n + 1);
+  // без налаштованої пошти: 503
+  const nomail = { ...env, RESEND_API_KEY: undefined, MAIL_FROM: undefined };
+  assert.equal((await resend({ email: "nomail@example.com", password: "x" }, nomail)).status, 503);
 });
 
 console.log(`\nУсі тести пароля пройдено: ${passed}`);

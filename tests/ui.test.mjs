@@ -50,7 +50,7 @@ async function page(opts = {}) {
     terminate() {}
   };
   // Turnstile у jsdom не завантажується: підміняємо віджет, який одразу видає токен (або мовчить, якщо noCaptcha)
-  w.turnstile = { resets: 0, render(_el, o) { if (!noCaptcha) o.callback("ok-token"); return "w1"; }, reset() { this.resets++; } };
+  w.turnstile = { resets: 0, render(_el, o) { this.cb = o.callback; if (!noCaptcha) o.callback("ok-token"); return "w1"; }, reset() { this.resets++; } };
   w.eval(bundle);
   await sleep(80);
   const $ = (s) => w.document.querySelector(s), $$ = (s) => Array.from(w.document.querySelectorAll(s));
@@ -223,6 +223,21 @@ const badLogin = await page({ me: null, hash: "#/login", siteKey: "sk", auth: ()
 fill(badLogin, { email: "a@x.ua", password: "wrong-password" });
 await submit(badLogin);
 t("вхід: хибний пароль показує повідомлення, кнопка знову активна, Turnstile скинуто", badLogin.$("#af-msg").textContent === "Невірна пошта або пароль" && badLogin.$("#af button[type=submit]").disabled === false && badLogin.w.turnstile.resets === 1 && badLogin.w.location.pathname === "/login");
+
+const unv = await page({ me: null, hash: "#/login", siteKey: "sk", auth: (url) => (url === "/api/auth/login" ? [403, { error: "email_not_verified" }] : url === "/api/auth/resend" ? [200, { ok: true }] : null) });
+fill(unv, { email: "old@x.ua", password: "correct-horse" });
+await submit(unv);
+t("вхід без підтвердженої пошти: під повідомленням кнопка «Надіслати лист ще раз»", unv.$("#af-msg").textContent.includes("підтвердьте пошту") && !!unv.$("#af-resend"));
+unv.$("#af-resend").click();
+await sleep(40);
+t("повторний лист: без нового Turnstile запит не йде", posted(unv, "/api/auth/resend").length === 0 && unv.$("#af-msg").textContent.includes("перевірки"));
+unv.w.turnstile.cb("fresh-token");
+unv.$("#af-resend").click();
+await sleep(80);
+const rsd = posted(unv, "/api/auth/resend");
+t("повторний лист: на сервер іде пошта, пароль і свіжий токен; кнопка зникає, видно повідомлення про лист",
+  rsd.length === 1 && rsd[0].body.email === "old@x.ua" && rsd[0].body.password === "correct-horse" && rsd[0].body.turnstile === "fresh-token"
+  && !unv.$("#af-resend") && unv.$("#af-msg").textContent.includes("old@x.ua") && unv.$("#af-msg").className.includes("ok"));
 
 const nocap = await page({ me: null, hash: "#/login", siteKey: "sk", noCaptcha: true });
 fill(nocap, { email: "a@x.ua", password: "correct-horse" });
