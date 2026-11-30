@@ -1,6 +1,7 @@
 // Шлях (лінійка уроків): курс → глави → вузли-уроки. Без блокувань (D6): будь-який урок відкривається, є лише підказка «ви тут».
 // Між уроками показуємо вузли практики там, де вже є завдання (етап 3 додасть нові).
-import { C, CATS, levelTotal, taskOf, projectOf } from "./data.ts";
+import { C, CATS, levelTotal, pickable, taskOf, projectOf } from "./data.ts";
+import { closedNotice } from "./closed.ts";
 import { levelLessons, levelProgress, levelSwitch } from "./levels.ts";
 import { isDone, isTaskPassed } from "./progress.ts";
 import { escA, pad, store } from "./util.ts";
@@ -26,7 +27,7 @@ export function renderPath(k: string | undefined, ctx: PathCtx): string {
   const cur = vis.find((n) => n >= start && !isDone(key, n)) ?? vis.find((n) => !isDone(key, n)) ?? 0;
   const p = levelProgress(key), pct = Math.round((p / total) * 100);
   const mine = ctx.onboarding?.courses ?? [];
-  const tabs = [...mine, ...Object.keys(C).filter((x) => !mine.includes(x))]
+  const tabs = [...mine, ...Object.keys(C).filter((x) => !mine.includes(x) && pickable(x))]
     .map((x) => `<a class="path-tab" href="/path/${x}"${x === key ? ' aria-current="page"' : ""}>${mine.includes(x) ? "★ " : ""}${escA(C[x].name)}</a>`).join("");
 
   const nodes = chaptersOf(c.L).map((ch) => {
@@ -60,6 +61,7 @@ export function renderPath(k: string | undefined, ctx: PathCtx): string {
   return `<div class="crumbs"><a href="/">Головна</a> / Шлях</div>
     <div class="path-head"><h1>Мій шлях</h1><p class="dash-muted">${intro}</p></div>
     <nav class="path-tabs" aria-label="Курси">${tabs}</nav>
+    ${closedNotice(key)}
     <div class="card path-sum">
       <div class="path-sum-t"><b>${escA(C[key].name)}</b><span class="dash-muted">${CATS[c.cat].title}</span></div>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${p}" aria-label="Прогрес курсу"><i style="width:${pct}%"></i></div>

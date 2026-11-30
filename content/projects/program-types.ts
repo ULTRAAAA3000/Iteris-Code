@@ -1,7 +1,7 @@
-// Проєкти за ТЗ для мов із серверним запуском (зараз Go): код користувача + прихований harness запускаються на сервері,
+// Проєкти за ТЗ для мов із серверним запуском (Python, Java, Go, C++, PHP, TypeScript): код користувача + прихований harness запускаються на сервері,
 // harness друкує по рядку R<n> PASS|FAIL на кожну вимогу. Закритий контент (D17): harness ніколи не йде в браузер.
 
-export type ProgramLang = "python" | "java" | "go";
+export type ProgramLang = "python" | "java" | "go" | "cpp" | "php" | "ts";
 
 export interface ProgramRequirement {
   /** R1, R2, … Збігається з міткою у виводі harness: рядок «R1 PASS» або «R1 FAIL: причина» */
@@ -32,6 +32,6 @@ export interface ProgramProject {
   xp: number;
 }
 
-/** Складає програму для запуску: код користувача + harness. Файл: main.py, Main.java, main.go */
+/** Складає програму для запуску: код користувача + harness. Файл: main.py, Main.java, main.go, main.cpp, main.php, main.ts */
 export const assemble = (p: Pick<ProgramProject, "harness">, userCode: string): string => userCode.replace(/\s+$/, "") + "\n\n" + p.harness + "\n";
-export const FILE: Record<ProgramLang, string> = { python: "main.py", java: "Main.java", go: "main.go" };
+export const FILE: Record<ProgramLang, string> = { python: "main.py", java: "Main.java", go: "main.go", cpp: "main.cpp", php: "main.php", ts: "main.ts" };

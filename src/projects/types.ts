@@ -35,7 +35,7 @@ export interface Project {
 export interface ProgramProject {
   kind: "program";
   id: string;
-  lang: "python" | "java" | "go";
+  lang: "python" | "java" | "go" | "cpp" | "php" | "ts";
   lesson: string;
   course: string;
   title: string;

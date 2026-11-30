@@ -3,6 +3,7 @@ import { C, CATS, darkText, inLevel, levelTotal, projectOf } from "./data.ts";
 import { COURSE_PAGE } from "./features.ts";
 import { lessonBody, readMinutes } from "./lesson-body.ts";
 import { levelLessons, levelProgress, levelSwitch, nextInLevel, prevInLevel } from "./levels.ts";
+import { closedNotice } from "./closed.ts";
 import { badge } from "./pages.ts";
 import { done, isDone, isTaskPassed, progress } from "./progress.ts";
 import type { LessonPayload } from "./types.ts";
@@ -18,6 +19,11 @@ export function gate(): string {
 }
 
 export const loadingCard = (): string => `<div class="card dash-guest" aria-busy="true" aria-label="${tr("Завантаження", "Loading")}"><i class="sk h"></i><i class="sk"></i><i class="sk"></i><i class="sk s"></i></div>`;
+
+export function blockedCard(reason: string): string {
+  return `<div class="card dash-guest"><h1>${tr("Курс тимчасово закрито", "This course is temporarily closed")}</h1>
+    <p>${tr("Ми виправляємо проблему в цьому курсі й скоро його відкриємо. Ваш прогрес збережено, інші курси працюють як завжди.", "We are fixing a problem in this course and will reopen it soon. Your progress is saved and the other courses work as usual.")}</p>${reason ? `<p class="adm-note">${esc(reason)}</p>` : ""}<a class="btn primary" href="${l("/courses")}">${tr("До списку курсів", "Back to courses")}</a></div>`;
+}
 
 export function loadError(retry: string): string {
   return `<div class="card dash-guest"><h1>${tr("Не вдалося завантажити уроки", "Could not load the lessons")}</h1>
@@ -37,6 +43,7 @@ export function course(k: string): string {
   const todo = levelLessons(k).filter((n) => !isDone(k, n)), next = todo.find((n) => n > Math.max(0, ...(done[k] || []).filter((x) => inLevel(k, x)))) ?? todo[0] ?? 1;
   return `
   <nav class="crumbs" aria-label="Де ви"><a href="/">Головна</a> / <a href="/courses">Курси</a> / <a href="/${c.cat}">${CATS[c.cat].title}</a> / ${c.name}</nav>
+  ${closedNotice(k)}
   <div class="course-head">${badge(k)}<div><h1>${c.name}</h1><p>${c.desc}</p></div></div>
   <div class="meter">
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${p}" aria-label="Прогрес курсу"><i style="width:${pct}%"></i></div>
@@ -82,6 +89,7 @@ export function lesson(k: string, n: number, data: LessonPayload): string {
 
   return `
   ${crumbs}
+  ${closedNotice(k)}
   <div class="lesson-layout">
     <aside class="side" aria-label="Уроки курсу">
       <h4>${c.name}</h4>

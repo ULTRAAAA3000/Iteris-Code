@@ -12,10 +12,15 @@ const failed = new Set<string>();
 const loading = new Set<string>();
 let outlineOk = false;
 
-const getJson = async <T>(url: string): Promise<T | null> => {
+const blocks = new Map<string, string>();
+export const courseBlock = (k: string): string | undefined => blocks.get(k);
+
+const getJson = async <T>(url: string, onError?: (status: number, body: { error?: string; reason?: string } | null) => void): Promise<T | null> => {
   try {
     const r = await fetch(url, { credentials: "same-origin" });
-    return r.ok ? ((await r.json()) as T) : null;
+    if (r.ok) return (await r.json()) as T;
+    if (onError) onError(r.status, await r.json().catch(() => null));
+    return null;
   } catch {
     return null;
   }
@@ -50,7 +55,7 @@ export function fetchLesson(k: string, n: number): void {
   const id = key(k, n);
   if (lessons.has(id) || loading.has(id)) return;
   loading.add(id);
-  void getJson<LessonPayload>(`/api/lesson?k=${encodeURIComponent(k)}&n=${n}`).then((p) => {
+  void getJson<LessonPayload>(`/api/lesson?k=${encodeURIComponent(k)}&n=${n}`, (status, body) => { if (status === 423 && body?.error === "course_blocked") blocks.set(k, body.reason ?? ""); }).then((p) => {
     loading.delete(id);
     if (p) lessons.set(id, p); else failed.add(id);
     ui.render();

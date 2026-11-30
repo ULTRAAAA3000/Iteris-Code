@@ -3,7 +3,7 @@
 // Запускається лише під час збірки (Node), у браузер не потрапляє.
 import { NEWS_PATH, RELEASES } from "./changelog.ts";
 import { altsFor, chromeHtml } from "./chrome.ts";
-import { C, CATS, publicLessonTotal } from "./data.ts";
+import { C, CATS, publicLessonTotal, refKeys, refMeta } from "./data.ts";
 import { REF } from "./data/reference/index.ts";
 import { catDesc, courseDesc, courseName } from "./i18n-data.ts";
 import { refSections } from "./i18n-ref.ts";
@@ -91,7 +91,7 @@ export function jsonLd(p: PageDef, site: string, opts: SeoOptions = {}): string 
       graph.push({
         "@type": ["TechArticle", "LearningResource"], "@id": u + "#article", headline: p.title, description: p.desc, inLanguage: HTML_LANG[lang], url: u,
         mainEntityOfPage: { "@id": u + "#webpage" }, about: { "@type": "Thing", name: courseName(k) }, teaches: secs.map((s) => s.t),
-        keywords: tr([C[k].name, "довідник", "синтаксис", "приклади коду", "українською"], [courseName(k), "reference", "syntax", "code examples"]).join(", "), educationalLevel: "Beginner", learningResourceType: tr("Довідник", "Reference"),
+        keywords: tr([refMeta(k).name, "довідник", "синтаксис", "приклади коду", "українською"], [courseName(k), "reference", "syntax", "code examples"]).join(", "), educationalLevel: "Beginner", learningResourceType: tr("Довідник", "Reference"),
         isAccessibleForFree: true, image: site + "/og.png", author: { "@id": orgId }, publisher: { "@id": orgId },
         ...(opts.modified ? { dateModified: opts.modified } : {}),
       });
@@ -173,6 +173,14 @@ export function sitemap(site: string, date: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 }
 
+/** Закритий режим (staging і прев'ю гілок): жодної індексації. Вмикається в build.mjs змінною STAGING=1 або автоматично на гілці не main у Cloudflare Pages */
+export const CLOSED_ROBOTS = "# Закритий тестовий сайт: не індексувати.\nUser-agent: *\nDisallow: /\n";
+export const CLOSED_SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n';
+export const CLOSED_HEADERS = "/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n";
+/** Плашка «STAGING» у кутку, щоб тестовий сайт не переплутати з основним; клікам не заважає */
+export const STAGING_RIBBON = '<div aria-hidden="true" style="position:fixed;left:0;bottom:0;z-index:2147483647;pointer-events:none;background:#b45309;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:5px 9px;border-top-right-radius:6px">STAGING</div>';
+export const withRibbon = (html: string): string => (html.includes("</body>") ? html.replace("</body>", `${STAGING_RIBBON}</body>`) : html + STAGING_RIBBON);
+
 export function robots(site: string): string {
   const rules = ["Allow: /", ...PRIVATE_PATHS.map((x) => `Disallow: ${x}`)].join("\n");
   return `# ${BRAND}: публічні сторінки відкриті для пошуковиків і ІІ-асистентів, кабінет, уроки й API закриті.
@@ -198,7 +206,7 @@ export function seoHeaders(): string {
 
 /* ---------- Файли для ІІ: llms.txt, llms-full.txt, Markdown-довідники ---------- */
 
-const FENCE: Readonly<Record<string, string>> = { python: "python", c: "c", cpp: "cpp", pascal: "pascal", html: "html", css: "css", js: "javascript", ts: "typescript", go: "go", java: "java", php: "php", sql: "sql", git: "bash", bash: "bash" };
+const FENCE: Readonly<Record<string, string>> = { python: "python", c: "c", cpp: "cpp", pascal: "pascal", html: "html", css: "css", js: "javascript", ts: "typescript", go: "go", java: "java", php: "php", sql: "sql", git: "bash", bash: "bash", rust: "rust", csharp: "csharp", kotlin: "kotlin", swift: "swift", ruby: "ruby", dart: "dart", lua: "lua", r: "r" };
 
 const lang = (): string => Object.values(C).map((c) => c.name).join(", ");
 
@@ -211,7 +219,7 @@ const about = (site: string): string[] => [
 
 /** Довідник однієї мови у форматі Markdown. base — на скільки рівнів зсунути заголовки (для вставки в llms-full.txt) */
 export function refMarkdown(k: string, site: string, base = 0): string {
-  const c = C[k], h = (n: number): string => "#".repeat(n + base);
+  const c = refMeta(k), h = (n: number): string => "#".repeat(n + base);
   const out = [`${h(1)} ${c.name}: довідник синтаксису українською`, "", `> ${c.desc}`, "", `Сторінка: ${site}/ref/${k}`, ""];
   for (const s of REF[k] ?? []) {
     out.push(`${h(2)} ${s.t}`, "");
@@ -233,10 +241,23 @@ export function llmsTxt(site: string): string {
     line("Головна", url(site, "/"), "що це за платформа, які мови можна вивчати, часті запитання й початок навчання"),
     line("Каталог курсів", url(site, "/courses"), `${nCourses()} курсів: ${lang()}; довідник відкритий без реєстрації`),
     line("Як це працює", url(site, "/how-it-works"), by("/how-it-works").desc),
+    line("З чого почати", url(site, "/getting-started"), by("/getting-started").desc),
+    line("Маршрути навчання", url(site, "/roadmaps"), by("/roadmaps").desc),
+    line("Спробувати без входу", url(site, "/try"), by("/try").desc),
+    line("Словник початківця", url(site, "/glossary"), by("/glossary").desc),
+    line("Лабораторія", url(site, "/lab"), by("/lab").desc),
+    line("Пісочниця", url(site, "/playground"), by("/playground").desc),
+    line("Порівняння синтаксису", url(site, "/compare"), by("/compare").desc),
+    line("Тренажер друку", url(site, "/typing"), by("/typing").desc),
+    line("Інструменти", url(site, "/dev-tools"), by("/dev-tools").desc),
+    line("Вікторини й задача дня", url(site, "/quiz"), by("/quiz").desc),
+    line("Розбір помилок", url(site, "/errors"), by("/errors").desc),
+    line("Професії", url(site, "/careers"), by("/careers").desc),
+    line("Часті запитання", url(site, "/faq"), by("/faq").desc),
     line("Про проєкт", url(site, "/about"), "принципи платформи, зміст курсів і технології"),
   ];
   const dirs = Object.entries(CATS).map(([key, c]) => line(c.title, url(site, "/" + key), c.desc));
-  const refs = Object.entries(C).map(([k, c]) => line(`${c.name}: довідник`, `${site}/ref/${k}.md`, `${c.desc} Сторінка для людей: ${site}/ref/${k}`));
+  const refs = refKeys().map((k) => [k, refMeta(k)] as const).map(([k, c]) => line(`${c.name}: довідник`, `${site}/ref/${k}.md`, `${c.desc} Сторінка для людей: ${site}/ref/${k}`));
   const info = [
     line("Підтримка", url(site, "/contact"), "форма звернення до команди: помилка на сайті, ідея, побажання"),
     line("Політика конфіденційності", url(site, "/privacy"), "які дані збираються, навіщо й як їх переглянути чи видалити"),
@@ -265,10 +286,10 @@ export function llmsFullTxt(site: string): string {
   const parts = [
     `# ${BRAND}: повний опис і довідники`, "", `> ${about(site)[0]}`, "", ...about(site).slice(1), "",
     "## Часті запитання", "", ...faq.flatMap(([q, a]) => [`### ${q}`, "", a, ""]),
-    "## Курси", "", ...Object.entries(C).map(([k, c]) => `- **${c.name}** (${c.lessons} уроків): ${c.desc} Довідник: ${site}/ref/${k}`), "",
+    "## Курси", "", ...Object.entries(C).map(([k, c]) => `- **${c.name}** (${c.lessons} уроків${c.projects ? `, проєктів за ТЗ: ${c.projects}` : ""}): ${c.desc} Довідник: ${site}/ref/${k}`), "",
     "## Довідники мов", "",
   ];
-  for (const k of Object.keys(C)) parts.push(refMarkdown(k, site, 2), "");
+  for (const k of refKeys()) parts.push(refMarkdown(k, site, 2), "");
   return parts.join("\n");
 }
 
@@ -300,6 +321,6 @@ export function textFiles(site: string, opts: SeoOptions = {}): TextFile[] {
     { file: "llms-full.txt", text: llmsFullTxt(site) },
     { file: "manifest.webmanifest", text: manifest(site) },
     { file: ".well-known/security.txt", text: securityTxt(site, today) },
-    ...Object.keys(C).map((k) => ({ file: `ref/${k}.md`, text: refMarkdown(k, site) })),
+    ...refKeys().map((k) => ({ file: `ref/${k}.md`, text: refMarkdown(k, site) })),
   ];
 }

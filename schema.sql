@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS users (
   avatar_id TEXT,                    -- выбранный герой-аватар (id из src/data/idols.ts); NULL = фото из входа или герой по умолчанию
   bio TEXT,                          -- о себе, до 160 символов, без ссылок
   profile_public INTEGER DEFAULT 0,  -- 1 = профиль открыт по адресу /u/<ник>; по умолчанию закрыт
-  session_ver INTEGER DEFAULT 0      -- версия сессий: смена пароля и «выйти всюду» увеличивают её, старые cookie перестают действовать
+  session_ver INTEGER DEFAULT 0,     -- версия сессий: смена пароля и «выйти всюду» увеличивают её, старые cookie перестают действовать
+  blocked INTEGER DEFAULT 0          -- 1 = акаунт заблокований власником: сесія не діє
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_nick ON users(nick) WHERE nick IS NOT NULL;
 
@@ -133,4 +134,28 @@ CREATE TABLE IF NOT EXISTS reports (
   reason TEXT NOT NULL,              -- spam | abuse | personal | other
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (reporter_id, nick)         -- один человек жалуется на профиль один раз
+);
+
+-- Журнал дій власника в /admin
+CREATE TABLE IF NOT EXISTS admin_log (
+  id TEXT PRIMARY KEY,
+  admin_id TEXT NOT NULL,
+  action TEXT NOT NULL,
+  target TEXT NOT NULL,
+  detail TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_admin_log_time ON admin_log(created_at);
+
+-- Опрацьовані звернення підтримки
+CREATE TABLE IF NOT EXISTS support_done (
+  message_id TEXT PRIMARY KEY,
+  done_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Налаштування сайту, якими керує власник у /admin (наприклад signups_closed = '1')
+CREATE TABLE IF NOT EXISTS site_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

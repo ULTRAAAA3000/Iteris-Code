@@ -5,6 +5,10 @@ import type { ProgramProject as ProgramDraft } from "./program-types.ts";
 import { PROJECTS as GO_PROJECTS } from "./go.ts";
 import { PROJECTS as PY_PROJECTS } from "./python.ts";
 import { PROJECTS as JAVA_PROJECTS } from "./java.ts";
+import { PROJECTS as CPP_PROJECTS } from "./cpp.ts";
+import { PROJECTS as PHP_PROJECTS } from "./php.ts";
+import { PROJECTS as TS_PROJECTS } from "./ts.ts";
+import { PROJECTS as HTML_PROJECTS } from "./html.ts";
 import type { ProgramProject } from "../../src/projects/types.ts";
 
 export type { Project, Requirement } from "../../src/projects/types.ts";
@@ -40,7 +44,7 @@ const withText = (t: string, rest: string): string => `const TEXT = ${JSON.strin
 export const PROJECTS: readonly Project[] = [
   {
     id: "js-todo",
-    lesson: "js/17",
+    lesson: "js/97",
     course: "js",
     title: "Проєкт: список справ",
     premium: false,
@@ -155,10 +159,11 @@ return (a === start + 1 && b === start && c === start) || "Очікувалос�
     ],
     starter: todoStarter,
   },
+  ...HTML_PROJECTS,
 ];
 
-/** Проєкти за ТЗ із серверним запуском (Go): з harness, лише для сервера */
-export const PROGRAM_PROJECTS: readonly (ProgramProject & { harness: string })[] = ([...PY_PROJECTS, ...JAVA_PROJECTS, ...GO_PROJECTS] as readonly ProgramDraft[]).map((p) => ({ ...p, kind: "program" as const, course: p.lang, premium: false }));
+/** Проєкти за ТЗ із серверним запуском (Python, Java, Go, C++, PHP, TypeScript): з harness, лише для сервера */
+export const PROGRAM_PROJECTS: readonly (ProgramProject & { harness: string })[] = ([...PY_PROJECTS, ...JAVA_PROJECTS, ...GO_PROJECTS, ...CPP_PROJECTS, ...PHP_PROJECTS, ...TS_PROJECTS] as readonly ProgramDraft[]).map((p) => ({ ...p, kind: "program" as const, course: p.lang, premium: false }));
 /** Усі проєкти: веб (перевірки в браузері) і програмні (запуск на сервері) */
 export const ALL_PROJECTS: readonly (Project | ProgramProject)[] = [...PROJECTS, ...PROGRAM_PROJECTS];
 export const projectById = (id: string): Project | (ProgramProject & { harness: string }) | undefined => PROJECTS.find((p) => p.id === id) ?? PROGRAM_PROJECTS.find((p) => p.id === id);

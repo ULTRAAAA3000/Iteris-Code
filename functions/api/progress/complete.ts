@@ -1,4 +1,5 @@
 // POST /api/progress/complete — зберегти результат практичного завдання
+import { blockedFor, blockedResponse, courseOfLesson } from "../../../lib/course-block.ts";
 import type { Env } from "../../../lib/env.ts";
 import { allow } from "../../../lib/auth.ts";
 import { verifyProof } from "../../../lib/proof.ts";
@@ -29,6 +30,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!task || typeof body.code !== "string" || body.code.length > (projectById(task.id) ? MAX_PROJECT_CODE : MAX_CODE) || typeof body.passed !== "boolean") {
     return json({ error: "bad_request" }, 400);
   }
+  const blocked = await blockedFor(env, u, [courseOfLesson((task as { lesson?: unknown }).lesson)]);
+  if (blocked) return blockedResponse(blocked);
   // Преміум-завдання доступні лише з активною підпискою Pro (перевірка на сервері)
   if (task.premium && !isProActive(u)) return json({ error: "pro_required" }, 402);
 

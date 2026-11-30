@@ -162,9 +162,9 @@
 |---|---|---|---|---|---|
 | Go | 110 (подключён) | 110 | 0 | Go Playground, сервер | `main.go` |
 | Python | 110 (подключён 23.11.2026) | 110 | 0 | Wandbox (`remote`) | `main.py` |
-| JavaScript | 22 | 19 | 88 | Web Worker в браузере (`runtime: "js"`, тесты как в Vitest) | `solution.js` |
-| TypeScript | 12 | 12 | 98 | Wandbox | `main.ts` |
-| Java | 11 | 11 | 99 | Wandbox | `Main.java` |
+| JavaScript | 110 (подключён 27.11.2026) | 110 | 0 | Web Worker в браузере (`runtime: "js"`, тесты как в Vitest) | `solution.js` |
+| TypeScript | 110 (подключён 29.11.2026) | 110 | 0 | Wandbox | `main.ts` |
+| Java | 110 (подключён 27.11.2026) | 110 | 0 | Wandbox | `Main.java` |
 | C++ | 110 (подключён 23.11.2026) | 110 | 0 | Wandbox | `main.cpp` |
 | PHP | 10 | 9 (урок 8 без задания) | 100 | Wandbox | `main.php` |
 | Pascal | 8 | 8 | 102 | Wandbox | `main.pas` |
@@ -241,6 +241,7 @@
 | 10 | сеть и сервисы | типизированный API-клиент, ручная валидация данных на границе (без внешних библиотек) |
 | 11 | архитектура | фирменные типы (branded), размеченные объединения, внедрение зависимостей через интерфейсы |
 
+- **Имена верхнего уровня и DOM.** Запуск идёт с `--lib es2022,dom`, поэтому DOM-типы объявляют глобальные имена. В примерах и заданиях **нельзя** на верхнем уровне объявлять `name`, `status`, `length`, `open`, `close`, `print`, `event`, `parent`, `top`, `self`, `origin`, `stop`, `focus`, `find`, `history`, `location`, `screen`, `closed`, `Range`, `Node`, `Text`, `Element`, `Event`, `Option`, `Image`, `File`, `Response`, `Request`, `Headers`, `URL`: будет ошибка `Cannot redeclare block-scoped variable` или `Duplicate identifier`. Берите `userName`, `currentStatus`, `show`, `Span`. Тест курса ловит это сам, но лучше не наступать (при написании TypeScript-курса на это ушло три итерации).
 - **Тонкости.** Ошибка типа это «ошибка компиляции», и она зависит от флагов компилятора: у Wandbox настройки по умолчанию могут быть мягче, чем наш `--strict`. Поэтому в задании всегда есть проверки вывода и исходного кода, а не только «компилируется», а примеры с намеренной типовой ошибкой проверьте при **обоих** наборах флагов. Типы стираются при выполнении: никогда не проверяйте тип в `stdout`. Следите за версией TypeScript (`satisfies` 4.9, `const`-параметры типов 5.0, стандартные декораторы 5.0, `using` 5.2, выведенные предикаты типов 5.5) и за `erasableSyntaxOnly`: `enum` и `namespace` могут быть недоступны.
 
 #### Java
@@ -355,7 +356,7 @@
 
 - **Запуск:** Wandbox (`bash`); локально `bash main.sh`.
 - **Сейчас:** 8 уроков и 8 заданий, дописать 102.
-- **Статус (26.11.2026):** план всех 110 уроков лежит в `content/bash/chapters.js` (12 глав, 30 `adv`, 8 `keep`), тестовый стенд `tests/bash-course.test.mjs`, инструкция авторам [bash-course-authoring.md](bash-course-authoring.md); написаны главы 01 и 02 (17 уроков), остальные в работе. Ветка `feature-bash-course-levels`, курс на сайт пока не подключён.
+- **Статус (26.11.2026):** план всех 110 уроков лежит в `content/bash/chapters.js` (12 глав, 30 `adv`, 8 `keep`), тестовый стенд `tests/bash-course.test.mjs`, инструкция авторам [bash-course-authoring.md](bash-course-authoring.md); написаны главы 01–09 (86 уроков), остальные в работе. Ветка `feature-bash-course-levels`, курс на сайт пока не подключён.
 
 | № | Глава | Уроков | из них adv |
 |---|---|---|---|

@@ -1,11 +1,16 @@
 // Публічні сторінки сайту (доступні без входу): головна-лендинг, каталог курсів, «Як це працює», «Про проєкт», напрями й довідник мови.
 // Модуль чистий (без DOM, мережі й входу): той самий HTML малює браузер, а збірка заздалегідь створює з нього готові сторінки для пошуковиків.
-import { C, CATS, darkText, landingKeys, publicLessonTotal } from "./data.ts";
+import { C, CATS, R, darkText, landingKeys, publicLessonTotal, refKeys, refMeta } from "./data.ts";
 import { refSections } from "./i18n-ref.ts";
 import { catDesc, catTitle, courseDesc, courseName } from "./i18n-data.ts";
 import { cnt, getLang, inLang, l, setPublicMatcher, tr, type Lang } from "./i18n.ts";
 import { contactHtml } from "./contact.ts";
 import { demoHtml } from "./demo.ts";
+import { aboutNumbersHtml, aboutRoadmapHtml, catalogGoalsHtml, catalogStructureHtml, howFlowHtml, refNextHtml } from "./landing-sections.ts";
+import { homeDashboardHtml, homePlannerHtml, homeQuizHtml } from "./home-interactive.ts";
+import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
+import { labHtml, playgroundHtml, compareHtml, typingHtml, toolsHtml, quizHtml, errorsHtml, careersHtml } from "./lab-pages.ts";
+import { FAQ_PAGE, faqPageHtml, gettingStartedHtml, glossaryHtml, roadmapsHtml, tryHtml } from "./platform-pages.ts";
 import { NEWS_PATH, newsHtml, newsTitle } from "./changelog.ts";
 import { privacyHtml, privacyTitle, termsHtml, termsTitle } from "./legal.ts";
 import { esc } from "./util.ts";
@@ -32,7 +37,7 @@ export interface PageDef {
   html: (loggedIn: boolean) => string;
 }
 
-export const badge = (k: string, cls = ""): string => `<span class="badge ${cls}" style="background:${C[k].color};${darkText(k)}" aria-hidden="true">${esc(C[k].badge)}</span>`;
+export const badge = (k: string, cls = ""): string => `<span class="badge ${cls}" style="background:${refMeta(k).color};${darkText(k)}" aria-hidden="true">${esc(refMeta(k).badge)}</span>`;
 const sections = (k: string): number => refSections(k).length;
 /** Текст у довіднику: `код` у зворотних апострофах стає <code> */
 const inline = (s: string): string => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -59,8 +64,12 @@ const faq = (): readonly (readonly [string, string])[] => tr<readonly (readonly 
   ["Як перевіряються завдання?", "Автоматично, без ШІ: платформа запускає ваш код і порівнює результат із вимогами. Ви бачите вивід програми й галочки за кожним пунктом: наприклад, «пройдено 2 з 3»."],
   ["Чи потрібна реєстрація, щоб користуватись довідником?", "Ні. Довідник по кожній мові відкритий без входу. Вхід потрібен для уроків, завдань, XP і збереження прогресу на всіх пристроях."],
   ["Чи можна вчитись із телефона?", "Так. Усі сторінки перевірено на екранах від 360 пікселів, а на телефоні замість важкого редактора відкривається простий."],
-  ["Чи є проєкти за технічним завданням?", "Так. Ви отримуєте технічне завдання, складаєте невеликий продукт і бачите звіт «виконано X з N». Проєкти вже є в курсах JavaScript і Go (по три в Python, Java і Go), інші мови додаватимуться поступово."],
+  ["Чи є проєкти за технічним завданням?", "Так. Ви отримуєте технічне завдання, складаєте невеликий продукт і бачите звіт «виконано X з N». Проєкти вже є в курсах JavaScript, Python, Java, Go, C++, PHP, TypeScript і HTML, інші мови додаватимуться поступово."],
   ["Якою мовою уроки?", "Зараз усі уроки й завдання українською. Англійська версія готується: інтерфейс і публічні сторінки сайту вже доступні англійською, перемикач мови зверху."],
+  ["Що таке рівні «базовий» і «просунутий»?", "У великих курсах є два шляхи. Базовий містить усе, щоб упевнено почати. Просунутий додає глибші теми. Рівень можна змінити в будь-який момент, а номери уроків не змінюються."],
+  ["Хто бачить мій прогрес?", "Ніхто, якщо ви самі не вирішите інакше. Сторінка за вашим ніком за замовчуванням закрита, а відкрити її можна в налаштуваннях кабінету."],
+  ["Чи можна вчити кілька мов одночасно?", "Так. Прогрес і рівень зберігаються окремо для кожного курсу, тому можна перемикатись між мовами без втрат."],
+  ["Як завантажити свої дані або видалити акаунт?", "У кабінеті є кнопки «Завантажити мої дані» та «Видалити акаунт». Видалення стирає обліковий запис і весь прогрес."],
 ], [
   ["Is it really free?", "Yes. The reference is open to everyone, and lessons, tasks and your personal account are free for signed-in users. You never have to pay."],
   ["Where do I start if I have never programmed?", "After signing in, choose a language and the “Beginner” level: the platform puts you at the start of the path. Python, JavaScript or Go are good first languages."],
@@ -68,8 +77,12 @@ const faq = (): readonly (readonly [string, string])[] => tr<readonly (readonly 
   ["How are tasks checked?", "Automatically, without AI: the platform runs your code and compares the result with the requirements. You see the program output and a tick for every requirement, for example “2 of 3 passed”."],
   ["Do I need to register to use the reference?", "No. The reference for each language is open without signing in. You sign in for lessons, tasks, XP and saving progress across devices."],
   ["Can I learn from my phone?", "Yes. Every page is tested on screens from 360 pixels wide, and phones get a simple editor instead of the heavy one."],
-  ["Are there projects based on a specification?", "Yes. You get a specification, build a small product and see a “done X of N” report. Projects already exist in the JavaScript and Go courses (three each in Python, Java and Go), and other languages will be added gradually."],
+  ["Are there projects based on a specification?", "Yes. You get a specification, build a small product and see a “done X of N” report. Projects already exist in the JavaScript, Python, Java, Go, C++, PHP, TypeScript and HTML courses, and other languages will be added gradually."],
   ["What language are the lessons in?", "For now all lessons and tasks are in Ukrainian. An English version is on the way: the interface and the public pages of the site are already available in English, use the language switch at the top."],
+  ["What are the “base” and “advanced” levels?", "Big courses have two paths. The base path has everything you need to start confidently. The advanced path adds deeper topics. You can switch levels at any moment, and lesson numbers never change."],
+  ["Who can see my progress?", "Nobody, unless you decide otherwise. The page under your nickname is private by default, and you can switch it on in the account settings."],
+  ["Can I learn several languages at once?", "Yes. Progress and level are stored separately for each course, so you can switch between languages without losing anything."],
+  ["How do I download my data or delete my account?", "Your account page has “Download my data” and “Delete account” buttons. Deleting removes the account and all progress."],
 ]);
 
 export const homeHtml = (loggedIn: boolean): string => `
@@ -104,6 +117,8 @@ print("Hello,", name + "!")`)}</pre>
 
   ${demoHtml()}
 
+  ${homeStatsHtml()}
+
   <section aria-labelledby="how">
     <h2 class="section-title" id="how">${tr("Як проходить навчання", "How learning works")}</h2>
     <p class="section-sub">${tr("Чотири кроки, які повторюються від теми до теми. Від теорії до коду, який працює.", "Four steps that repeat from topic to topic. From theory to code that works.")}</p>
@@ -123,7 +138,7 @@ print("Hello,", name + "!")`)}</pre>
       <li class="lp-step">
         <span class="lp-n" aria-hidden="true">3</span>
         <h3>${tr("Проєкт за ТЗ", "A project from a spec")}</h3>
-        <p>${tr("Отримуєш технічне завдання й складаєш невеликий продукт, як у справжній роботі. Проєкти вже є в JavaScript, Python, Java і Go.", "You get a specification and build a small product, just like in real work. Projects already exist in JavaScript, Python, Java and Go.")}</p>
+        <p>${tr("Отримуєш технічне завдання й складаєш невеликий продукт, як у справжній роботі. Проєкти вже є в JavaScript, Python, Java, Go, C++, PHP, TypeScript і HTML.", "You get a specification and build a small product, just like in real work. Projects already exist in JavaScript, Python, Java, Go, C++, PHP, TypeScript and HTML.")}</p>
         <div class="lp-viz lp-spec" aria-hidden="true"><b>${tr("ТЗ: калькулятор знижок", "Spec: discount calculator")}</b><span>${tr("☐ Рахує суму", "☐ Adds up the total")}</span><span>${tr("☐ Застосовує промокод", "☐ Applies a promo code")}</span><span>${tr("☐ Показує чек", "☐ Shows a receipt")}</span></div>
       </li>
       <li class="lp-step">
@@ -134,6 +149,14 @@ print("Hello,", name + "!")`)}</pre>
       </li>
     </ol>
   </section>
+
+  ${homeWhyHtml()}
+
+  ${homeTaskHtml(cta(loggedIn))}
+
+  ${homeLevelsHtml()}
+
+  ${homeDashboardHtml()}
 
   <section aria-labelledby="path">
     <h2 class="section-title" id="path">${tr("Свій шлях, без блокувань", "Your own path, no locks")}</h2>
@@ -159,16 +182,36 @@ print("Hello,", name + "!")`)}</pre>
     </div>
   </section>
 
+  ${homeMotivationHtml()}
+
   <section aria-labelledby="langs">
     <h2 class="section-title" id="langs">${tr(`${nLanding} мов і технологій`, `${nLanding} languages and technologies`)}</h2>
     <p class="section-sub">${tr("Оберіть мову, щоб відкрити довідник. Уроки й завдання чекають у кабінеті.", "Choose a language to open its reference. Lessons and tasks are waiting in your account.")}</p>
     <div class="ruled">
-      ${Object.entries(CATS).map(([key, c]) => `
+      ${Object.entries(CATS).filter(([, c]) => c.courses.some((k) => !C[k].landingHidden)).map(([key, c]) => `
       <div class="dir">
         <div><h3><a href="${l("/" + key)}">${catTitle(key)}</a></h3><p>${catDesc(key)}</p></div>
         <div class="chips">${c.courses.filter((k) => !C[k].landingHidden).map(chip).join("")}</div>
       </div>`).join("")}
     </div>
+  </section>
+
+  ${homeRoutesHtml()}
+
+  ${homeQuizHtml()}
+
+  ${homeCompareHtml()}
+
+  ${homePlannerHtml()}
+
+  ${homeTipsHtml()}
+
+  ${homeGlossaryHtml()}
+
+  <section aria-labelledby="refonly">
+    <h2 class="section-title" id="refonly">${tr("Ще в довіднику", "Also in the reference")}</h2>
+    <p class="section-sub">${tr("Ці мови поки лише в довіднику, він відкритий без реєстрації. Уроки із завданнями з'являться згодом.", "These languages are only in the reference for now, and it is open without signing in. Lessons and tasks will follow.")}</p>
+    <div class="ruled"><div class="dir"><div><h3>${tr("Тільки довідник", "Reference only")}</h3><p>${tr(`${cnt(Object.keys(R).length, "ref")} із коротким синтаксисом і прикладами коду.`, `${cnt(Object.keys(R).length, "ref")} with short syntax notes and code examples.`)}</p></div><div class="chips">${Object.keys(R).map(chip).join("")}</div></div></div>
   </section>
 
   <section aria-labelledby="faq">
@@ -184,7 +227,7 @@ print("Hello,", name + "!")`)}</pre>
     ${cta(loggedIn)}
   </section>`;
 
-const chip = (k: string): string => `<a class="chip" href="${l("/ref/" + k)}">${badge(k, "sm")}<span><b>${courseName(k)}</b><small>${tr("довідник", "reference")} · ${cnt(C[k].lessons, "lesson")}</small></span></a>`;
+const chip = (k: string): string => `<a class="chip" href="${l("/ref/" + k)}">${badge(k, "sm")}<span><b>${courseName(k)}</b><small>${tr("довідник", "reference")}${C[k] ? ` · ${cnt(C[k].lessons, "lesson")}` : ""}</small></span></a>`;
 
 /* ---------- Каталог ---------- */
 
@@ -199,6 +242,10 @@ const catalogHtml = (loggedIn: boolean): string => `
       <div class="chips">${c.courses.map(chip).join("")}</div>
     </div>`).join("")}
   </div>
+  ${catalogGoalsHtml()}
+
+  ${catalogStructureHtml()}
+
   <section class="lp-cta"><h2>${tr("Уроки й завдання в кабінеті", "Lessons and tasks in your account")}</h2><p>${tr("Зареєструйтесь безкоштовно, оберіть мову й рівень, а платформа покаже, з чого почати.", "Sign up for free, choose a language and a level, and the platform will show you where to start.")}</p>${cta(loggedIn)}</section>`;
 
 /* ---------- Як це працює ---------- */
@@ -207,6 +254,7 @@ const howHtml = (loggedIn: boolean): string => `
   ${crumbsHtml([[tr("Як це працює", "How it works"), "/how-it-works"]])}
   <h1 class="lp-h1">${tr("Як це працює", "How it works")}</h1>
   <p class="section-sub">${tr("Від першого уроку до практики: що ви побачите на платформі й навіщо кожен елемент.", "From the first lesson to practice: what you will see on the platform and what each part is for.")}</p>
+  ${howFlowHtml()}
   <div class="lp-article prose">
     <h2>${tr("1. Довідник і кабінет", "1. The reference and your account")}</h2>
     <p>${tr("<b>Довідник</b> відкритий усім. На сторінці кожної мови зібрано основні конструкції з короткими прикладами: зручно швидко згадати синтаксис.", "<b>The reference</b> is open to everyone. Each language page collects the main constructs with short examples, which makes it easy to refresh your memory of the syntax.")}</p>
@@ -227,7 +275,7 @@ const howHtml = (loggedIn: boolean): string => `
     <h2>${tr("5. XP, рівні та серія днів", "5. XP, levels and day streaks")}</h2>
     <p>${tr("За кожен урок і завдання ви отримуєте XP. Вони не витрачаються: це показник вашого прогресу, від якого залежить рівень. Серія днів показує, скільки днів поспіль ви вчились, а календар активності зберігає, що саме ви проходили. День рахується за часом UTC.", "You earn XP for every lesson and task. It is never spent: it is a measure of your progress that determines your level. The day streak shows how many days in a row you studied, and the activity calendar records what exactly you went through. A day is counted in UTC time.")}</p>
     <h2>${tr("6. Проєкти за технічним завданням", "6. Projects from a specification")}</h2>
-    <p>${tr("Ви отримуєте ТЗ, складаєте невеликий продукт і бачите звіт «виконано X з Y». Кожну вимогу перевіряють автоматичні тести, без ШІ. Проєкти вже є в курсах JavaScript (список справ), Python, Java і Go (по три, код запускається на сервері), інші мови додаватимуться поступово.", "You get a specification, build a small product and see a “done X of Y” report. Every requirement is checked by automatic tests, without AI. Projects already exist in the JavaScript (a to-do list), Python, Java and Go courses (three each, the code runs on the server), and other languages will be added gradually.")}</p>
+    <p>${tr("Ви отримуєте ТЗ, складаєте невеликий продукт і бачите звіт «виконано X з Y». Кожну вимогу перевіряють автоматичні тести, без ШІ. Проєкти вже є в курсах JavaScript (список справ), HTML (три сторінки, перевіряються в браузері), Python, Java, Go, C++, PHP і TypeScript (по три, код запускається на сервері), інші мови додаватимуться поступово.", "You get a specification, build a small product and see a “done X of Y” report. Every requirement is checked by automatic tests, without AI. Projects already exist in the JavaScript (a to-do list), HTML (three pages, checked in the browser), Python, Java, Go, C++, PHP and TypeScript courses (three each, the code runs on the server), and other languages will be added gradually.")}</p>
   </div>
   <section class="lp-cta"><h2>${tr("Спробуйте самі", "Try it yourself")}</h2><p>${tr("Це безкоштовно. Оберіть мову й пройдіть перший урок.", "It is free. Choose a language and take the first lesson.")}</p>${cta(loggedIn)}</section>`;
 
@@ -237,6 +285,7 @@ const aboutHtml = (loggedIn: boolean): string => `
   ${crumbsHtml([[tr("Про проєкт", "About"), "/about"]])}
   <h1 class="lp-h1">${tr("Про проєкт", "About the project")}</h1>
   <p class="section-sub">${tr(`${BRAND} — безкоштовна платформа, де можна вивчити мову програмування так, щоб потім працювати.`, `${BRAND} is a free platform where you can learn a programming language well enough to work with it afterwards.`)}</p>
+  ${aboutNumbersHtml()}
   <div class="lp-article prose">
     <h2>${tr("Для чого це потрібно", "Why it exists")}</h2>
     <p>${tr("Багато курсів закінчуються на теорії й абстрактних задачах. Ми робимо навпаки: кожен урок показує, як тема виглядає в реальному проєкті, а практика наближається до справжньої роботи: отримуєш завдання й робиш невеликий продукт.", "Many courses end with theory and abstract exercises. We do the opposite: every lesson shows what the topic looks like in a real project, and the practice gets close to real work: you receive a task and build a small product.")}</p>
@@ -250,10 +299,12 @@ const aboutHtml = (loggedIn: boolean): string => `
       <li>${tr("<b>Простота.</b> Короткі пояснення, зрозумілі аналогії, код блоками.", "<b>Simplicity.</b> Short explanations, clear analogies, code in blocks.")}</li>
     </ul>
     <h2>${tr("Що всередині", "What is inside")}</h2>
-    <p>${tr(`${cnt(nLanding, "course")}: ${landingNames().join(", ")}. Разом ${cnt(nLandingLessons, "lesson")}, розбитих на глави, і довідник по кожній мові. Сайт працює на телефоні.`, `${cnt(nCourses, "course")}: ${langNames().join(", ")}. In total ${cnt(nLessons, "lesson")} split into chapters, plus a reference for every language. The site works on a phone. The lessons are in Ukrainian for now.`)}</p>
+    <p>${tr(`${cnt(nLanding, "course")}: ${landingNames().join(", ")}. Разом ${cnt(nLandingLessons, "lesson")}, розбитих на глави, і довідник по кожній мові. Сайт працює на телефоні.`, `${cnt(nLanding, "course")}: ${landingNames().join(", ")}. In total ${cnt(nLandingLessons, "lesson")} split into chapters, plus a reference for every language. The site works on a phone. The lessons are in Ukrainian for now.`)}</p>
     <h2>${tr("Технології", "Technology")}</h2>
     <p>${tr("Сайт написаний на TypeScript і працює на Cloudflare.", "The site is written in TypeScript and runs on Cloudflare.")}</p>
   </div>
+  ${aboutRoadmapHtml()}
+
   <section class="lp-cta"><h2>${tr("Почніть вчитись", "Start learning")}</h2><p>${tr("Реєстрація безкоштовна.", "Registration is free.")}</p>${cta(loggedIn)}</section>`;
 
 /* ---------- Політика й умови ---------- */
@@ -277,14 +328,14 @@ function dirHtml(key: string): string {
       return `<a class="card" href="${l("/ref/" + k)}" style="text-decoration:none;display:grid;gap:14px;border-top:10px solid ${x.color}">
         <div style="display:flex;gap:14px;align-items:center">${badge(k)}<h2 style="font-size:1.6rem">${courseName(k)}</h2></div>
         <p style="margin:0">${courseDesc(k)}</p>
-        <small style="color:var(--muted)">${tr("Довідник", "Reference")}: ${cnt(sections(k), "section")} · ${cnt(x.lessons, "lesson")} ${tr("у кабінеті", "in your account")}${x.base ? tr(` (${x.base} базових і ${x.lessons - x.base} просунутих)`, ` (${x.base} core and ${x.lessons - x.base} advanced)`) : ""}</small>
+        <small style="color:var(--muted)">${tr("Довідник", "Reference")}: ${cnt(sections(k), "section")} · ${cnt(x.lessons, "lesson")} ${tr("у кабінеті", "in your account")}${x.base ? tr(` (${x.base} базових і ${x.lessons - x.base} просунутих)`, ` (${x.base} core and ${x.lessons - x.base} advanced)`) : ""}${x.projects ? tr(` · ${cnt(x.projects, "project")} за ТЗ`, ` · ${cnt(x.projects, "project")} from a spec`) : ""}</small>
       </a>`;
     }).join("")}
   </div>`;
 }
 
 function refHtml(k: string, loggedIn: boolean): string {
-  const c = C[k], secs = refSections(k);
+  const c = refMeta(k), secs = refSections(k);
   return `
   ${crumbsHtml([[tr("Курси", "Courses"), "/courses"], [catTitle(c.cat), "/" + c.cat], [courseName(k), "/ref/" + k]])}
   <div class="course-head">${badge(k)}<div><h1>${courseName(k)}: ${tr("довідник", "reference")}</h1><p>${courseDesc(k)}</p></div></div>
@@ -293,7 +344,8 @@ function refHtml(k: string, loggedIn: boolean): string {
     ${secs.map((s, i) => `<section id="s${i}"><h2>${esc(s.t)}</h2>
       ${s.items.map((x) => `<h3>${esc(x.t)}</h3>${x.note ? `<p>${inline(x.note)}</p>` : ""}<pre class="code">${esc(x.code)}</pre>`).join("")}</section>`).join("")}
   </div>
-  <div class="callout"><b>${tr("Хочете вчитися крок за кроком?", "Want to learn step by step?")}</b> ${tr(`У кабінеті є ${cnt(c.lessons, "lesson")} по главах${c.base ? ` (${c.base} базових і ${c.lessons - c.base} просунутих, рівень можна перемикати в будь-який момент)` : ""} і завдання з перевіркою коду.`, `Your account has ${cnt(c.lessons, "lesson")} organised by chapter${c.base ? ` (${c.base} core and ${c.lessons - c.base} advanced, you can switch the level at any time)` : ""} and tasks with code checking.`)} ${loggedIn ? `<a href="/path/${k}">${tr(`Відкрити курс ${esc(courseName(k))}`, `Open the ${esc(courseName(k))} course`)}</a>` : `<button class="btn small" data-act="login">${tr("Увійти й почати", "Sign in and start")}</button>`}</div>`;
+  ${refNextHtml(k)}
+  ${!C[k] ? `<div class="callout"><b>${tr("Курс уже готується.", "A course is on the way.")}</b> ${tr("Поки що доступний довідник, а уроки із завданнями з'являться згодом.", "For now only the reference is available; lessons and tasks will follow.")}</div>` : `<div class="callout"><b>${tr("Хочете вчитися крок за кроком?", "Want to learn step by step?")}</b> ${tr(`У кабінеті є ${cnt(c.lessons ?? 0, "lesson")} по главах${c.base ? ` (${c.base} базових і ${(c.lessons ?? 0) - (c.base ?? 0)} просунутих, рівень можна перемикати в будь-який момент)` : ""} і завдання з перевіркою коду.`, `Your account has ${cnt(c.lessons ?? 0, "lesson")} organised by chapter${c.base ? ` (${c.base} core and ${(c.lessons ?? 0) - (c.base ?? 0)} advanced, you can switch the level at any time)` : ""} and tasks with code checking.`)} ${loggedIn ? `<a href="/path/${k}">${tr(`Відкрити курс ${esc(courseName(k))}`, `Open the ${esc(courseName(k))} course`)}</a>` : `<button class="btn small" data-act="login">${tr("Увійти й почати", "Sign in and start")}</button>`}</div>`}`;
 }
 
 /* ---------- Реєстр сторінок ---------- */
@@ -325,6 +377,71 @@ function buildPages(lang: Lang): PageDef[] {
       desc: T(`${BRAND}: безкоштовна платформа, де можна вивчити мову програмування так, щоб працювати. Принципи, зміст курсів і технології.`, `${BRAND}: a free platform for learning a programming language well enough to work with it. Principles, course content and technology.`),
     },
     {
+      ...base, path: "/getting-started", kind: "info", active: "start", crumbs: [[T("З чого почати", "Getting started"), "/getting-started"]], html: (li) => gettingStartedHtml(crumbsHtml([[T("З чого почати", "Getting started"), "/getting-started"]]), cta(li)),
+      title: T(`З чого почати програмувати: тест мови й план | ${BRAND}`, `Where to start coding: language quiz and plan | ${BRAND}`),
+      desc: T("Тест із трьох питань підкаже мову, планувальник порахує час, а список на перший тиждень допоможе не кинути. Безкоштовно.", "A three-question quiz suggests a language, a planner counts the time and a first-week list helps you keep going. Free."),
+    },
+    {
+      ...base, path: "/roadmaps", kind: "info", active: "roadmaps", crumbs: [[T("Маршрути", "Roadmaps"), "/roadmaps"]], html: (li) => roadmapsHtml(crumbsHtml([[T("Маршрути", "Roadmaps"), "/roadmaps"]]), cta(li)),
+      title: T(`Маршрути навчання: сайти, дані, сервери, ігри | ${BRAND}`, `Learning roadmaps: web, data, servers, games | ${BRAND}`),
+      desc: T("Чотири маршрути навчання програмуванню: що вчити по кроках, скільки це займе та як відмічати пройдене. Безкоштовно.", "Four roadmaps for learning to code: what to study step by step, how long it takes and how to tick off progress. Free."),
+    },
+    {
+      ...base, path: "/try", kind: "info", active: "try", crumbs: [[T("Спробувати", "Try it"), "/try"]], html: (li) => tryHtml(crumbsHtml([[T("Спробувати", "Try it"), "/try"]]), cta(li)),
+      title: T(`Спробувати код у браузері без входу | ${BRAND}`, `Try coding in the browser without signing in | ${BRAND}`),
+      desc: T("Напишіть код у редакторі й одразу побачте автоматичну перевірку: так виглядають завдання в курсах. Без реєстрації й встановлення.", "Write code in the editor and see automatic checking right away: this is how course tasks look. No signup and no installation."),
+    },
+    {
+      ...base, path: "/glossary", kind: "info", active: "glossary", crumbs: [[T("Словник", "Glossary"), "/glossary"]], html: (li) => glossaryHtml(crumbsHtml([[T("Словник", "Glossary"), "/glossary"]]), cta(li)),
+      title: T(`Словник початківця: терміни програмування простими словами | ${BRAND}`, `Beginner's glossary: programming terms in plain words | ${BRAND}`),
+      desc: T("Сорок термінів програмування з простими поясненнями: змінна, функція, цикл, клас, API та інші. Зі швидким пошуком.", "Forty programming terms in plain words: variable, function, loop, class, API and more. With quick search."),
+    },
+    {
+      ...base, path: "/faq", kind: "info", active: "faq", crumbs: [[T("Запитання", "FAQ"), "/faq"]], html: (li) => faqPageHtml(crumbsHtml([[T("Запитання", "FAQ"), "/faq"]]), cta(li)),
+      title: T(`Часті запитання: вартість, навчання, дані | ${BRAND}`, `Frequently asked questions: cost, learning, data | ${BRAND}`),
+      desc: T("Відповіді про вартість, перевірку коду, рівні, XP, роботу на телефоні й ваші дані. З пошуком за словами.", "Answers about cost, code checking, levels, XP, using a phone and your data. With word search."),
+    },
+    {
+      ...base, path: "/lab", kind: "info", active: "lab", crumbs: [[T("Лабораторія", "Lab"), "/lab"]], html: (li) => labHtml(crumbsHtml([[T("Лабораторія", "Lab"), "/lab"]]), cta(li)),
+      title: T(`Лабораторія: редактор, тренажери, вікторини й інструменти | ${BRAND}`, `The Lab: editor, trainers, quizzes and tools | ${BRAND}`),
+      desc: T("Місце, де можна пограти з кодом без реєстрації: пісочниця, порівняння мов, тренажер друку, вікторини, інструменти й розбір помилок.", "A place to play with code without signing up: a playground, language compare, typing trainer, quizzes, tools and an error decoder."),
+    },
+    {
+      ...base, path: "/playground", kind: "info", active: "lab", crumbs: [[T("Пісочниця", "Playground"), "/playground"]], html: (li) => playgroundHtml(crumbsHtml([[T("Пісочниця", "Playground"), "/playground"]]), cta(li)),
+      title: T(`Редактор HTML, CSS і JavaScript із живим переглядом | ${BRAND}`, `HTML, CSS and JavaScript editor with live preview | ${BRAND}`),
+      desc: T("Пишіть HTML, CSS і JavaScript та одразу бачте результат і консоль. Без реєстрації, код виконується у вашому браузері.", "Write HTML, CSS and JavaScript and see the result and console right away. No signup, code runs in your browser."),
+    },
+    {
+      ...base, path: "/compare", kind: "info", active: "lab", crumbs: [[T("Порівняння синтаксису", "Syntax compare"), "/compare"]], html: (li) => compareHtml(crumbsHtml([[T("Порівняння синтаксису", "Syntax compare"), "/compare"]]), cta(li)),
+      title: T(`Порівняння синтаксису мов: Python, JavaScript, Go, Java | ${BRAND}`, `Syntax compare: Python, JavaScript, Go, Java, C, PHP | ${BRAND}`),
+      desc: T("Те саме завдання в семи мовах: цикли, функції, масиви, винятки. Оберіть дві мови й порівняйте код поруч.", "The same task in seven languages: loops, functions, arrays, exceptions. Pick two languages and compare code side by side."),
+    },
+    {
+      ...base, path: "/typing", kind: "info", active: "lab", crumbs: [[T("Тренажер друку", "Typing trainer"), "/typing"]], html: (li) => typingHtml(crumbsHtml([[T("Тренажер друку", "Typing trainer"), "/typing"]]), cta(li)),
+      title: T(`Тренажер друку коду: швидкість і точність | ${BRAND}`, `Code typing trainer: speed and accuracy | ${BRAND}`),
+      desc: T("Друкуйте справжній код у Python, JavaScript, Go, Java, C, SQL, HTML, CSS та інших мовах і міряйте швидкість та точність.", "Type real code in Python, JavaScript, Go, Java, C, SQL, HTML, CSS and more and measure your speed and accuracy."),
+    },
+    {
+      ...base, path: "/dev-tools", kind: "info", active: "lab", crumbs: [[T("Інструменти", "Tools"), "/dev-tools"]], html: (li) => toolsHtml(crumbsHtml([[T("Інструменти", "Tools"), "/dev-tools"]]), cta(li)),
+      title: T(`Інструменти програміста: regex, Base64, JSON, кольори | ${BRAND}`, `Online developer tools: regex, Base64, JSON, colours | ${BRAND}`),
+      desc: T("Тестер регулярних виразів, системи числення, конвертер кольорів, Base64 і URL, форматувальник JSON та Unix-час. Усе у вашому браузері.", "A regex tester, number bases, colour converter, Base64 and URL, a JSON formatter and Unix time. All in your browser."),
+    },
+    {
+      ...base, path: "/quiz", kind: "info", active: "lab", crumbs: [[T("Вікторини", "Quizzes"), "/quiz"]], html: (li) => quizHtml(crumbsHtml([[T("Вікторини", "Quizzes"), "/quiz"]]), cta(li)),
+      title: T(`Вікторини з програмування й щоденна задача | ${BRAND}`, `Programming quizzes and a daily puzzle | ${BRAND}`),
+      desc: T("Вісім вікторин за мовами та щоденна задача «Що виведе код?» із серією днів. Безкоштовно, без реєстрації.", "Eight quizzes by language and a daily “What does this code print?” puzzle with a streak. Free, no signup."),
+    },
+    {
+      ...base, path: "/errors", kind: "info", active: "lab", crumbs: [[T("Розбір помилок", "Error decoder"), "/errors"]], html: (li) => errorsHtml(crumbsHtml([[T("Розбір помилок", "Error decoder"), "/errors"]]), cta(li)),
+      title: T(`Розбір помилок: що означає повідомлення і як виправити | ${BRAND}`, `Errors explained: what the message means and how to fix it | ${BRAND}`),
+      desc: T("Типові помилки Python, JavaScript, PHP, Go, Java і C: дослівний текст, причина, виправлення й приклад коду. З пошуком.", "Common Python, JavaScript, PHP, Go, Java and C errors: exact text, cause, fix and a code example. With search."),
+    },
+    {
+      ...base, path: "/careers", kind: "info", active: "lab", crumbs: [[T("Професії", "Careers"), "/careers"]], html: (li) => careersHtml(crumbsHtml([[T("Професії", "Careers"), "/careers"]]), cta(li)),
+      title: T(`Професії в ІТ: які навички потрібні і з чого почати | ${BRAND}`, `IT careers: which skills you need and where to start | ${BRAND}`),
+      desc: T("Frontend, backend, аналітик даних, розробник ігор, DevOps і fullstack: навички, щоденні задачі та курси. З самооцінкою.", "Frontend, backend, data analyst, game developer, DevOps and fullstack: skills, daily tasks and courses. With self-assessment."),
+    },
+    {
       ...base, path: "/contact", kind: "info", active: "contact", crumbs: [[T("Підтримка", "Support"), "/contact"]], html: () => contactHtml(crumbsHtml([[T("Підтримка", "Support"), "/contact"]])),
       title: T(`Підтримка: написати нам | ${BRAND}`, `Support: write to us | ${BRAND}`),
       desc: T("Напишіть у підтримку Iteris Code: ефекти й візуал, помилка в роботі сайту, ідея або побажання. Ми читаємо кожне звернення й відповімо на вашу пошту.", "Write to Iteris Code support: effects and visuals, a bug on the site, an idea or a wish. We read every message and will reply to your email."),
@@ -352,7 +469,8 @@ function buildPages(lang: Lang): PageDef[] {
       desc: trim(T(`${catTitle(key)} українською: ${catDesc(key)} Мови й технології: ${c.courses.map(courseName).join(", ")}. Довідник без реєстрації.`, `${catTitle(key)}: ${catDesc(key)} Languages and technologies: ${c.courses.map(courseName).join(", ")}. Reference without sign-up.`)),
     });
   }
-  for (const [k, c] of Object.entries(C)) {
+  for (const k of refKeys()) {
+    const c = refMeta(k);
     pages.push({
       ...base, path: "/ref/" + k, kind: "ref", active: "courses",
       crumbs: [[T("Курси", "Courses"), "/courses"], [catTitle(c.cat), "/" + c.cat], [courseName(k), "/ref/" + k]], html: (li) => refHtml(k, li),

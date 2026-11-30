@@ -1,4 +1,4 @@
-// Чернетки веб-проєктів за ТЗ (HTML): структура, «не опубліковано» і справжнє виконання рушієм проєктів у jsdom.
+// Веб-проєкти за ТЗ (HTML): структура, збіг опублікованих проєктів із чернетками і справжнє виконання рушієм проєктів у jsdom.
 // Кожна чернетка: заготовка не виконує всі вимоги, еталон виконує всі, а кожна вимога має поломку еталона, що її краснить.
 // Запуск: npm i --no-save jsdom && node tests/projects-draft-web.test.mjs
 import assert from "node:assert/strict";
@@ -55,10 +55,13 @@ await test("html: 2–3 проєкти, унікальні id, структур�
   }
 });
 
-await test("НЕ опубліковано: id чернеток немає серед завдань і проєктів, а код сайту їх не підключає", () => {
-  const ids = new Set(PROJECTS.map((p) => p.id));
-  for (const t of TASKS) assert.ok(!ids.has(t.id), t.id);
-  for (const p of PUBLISHED) assert.ok(!ids.has(p.id), p.id);
+await test("підключено: HTML-проєкти є в PROJECTS (index.ts) і збігаються з чернетками, id не збігаються із завданнями, код сайту не імпортує чернетки", () => {
+  for (const d of PROJECTS) {
+    const pub = PUBLISHED.find((p) => p.id === d.id);
+    assert.ok(pub, d.id + ": немає серед опублікованих проєктів");
+    assert.deepEqual(pub, d, d.id + ": опублікований проєкт відрізняється від чернетки (перенесіть правки в обидва файли)");
+    assert.ok(!TASKS.some((t) => t.id === d.id), d.id);
+  }
   const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === "node_modules" ? [] : walk(p)) : /\.(ts|js|mjs)$/.test(f) ? [p] : []; });
   const root = new URL("../", import.meta.url).pathname;
   for (const f of [...walk(join(root, "src")), ...walk(join(root, "lib")), ...walk(join(root, "functions")), ...walk(join(root, "content")).filter((x) => !x.includes("/content/projects-draft/")), join(root, "build.mjs")]) {

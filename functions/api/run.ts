@@ -1,5 +1,6 @@
 // POST /api/run { taskId, code } — запустити код «віддаленого» завдання (Go та інші) у пісочниці й перевірити результат. Лише для користувача, що увійшов.
 // Відповідь має ту саму форму, що й запуск JS у браузері: results + error, плюс stdout для терміналу.
+import { blockedFor, blockedResponse, courseOfLesson } from "../../lib/course-block.ts";
 import type { Env } from "../../lib/env.ts";
 import { allow } from "../../lib/auth.ts";
 import { signProof } from "../../lib/proof.ts";
@@ -25,6 +26,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   // Завдання доступні лише в акаунті. Пісочниця зовнішня й безкоштовна: обмежуємо кількість запусків на людину
   const u = await currentUser(request, env);
   if (!u) return json({ error: "unauthorized" }, 401);
+  const blocked = await blockedFor(env, u, [courseOfLesson(task.lesson)]);
+  if (blocked) return blockedResponse(blocked);
   if (!(await allow(env, "run:u:" + u.id, MAX_PER_MINUTE, 60))) return json({ error: "rate_limited" }, 429);
   if (!(await allow(env, "run-day:" + u.id, MAX_PER_DAY, 86400))) return json({ error: "rate_limited" }, 429);
   if (task.premium && !isProActive(u)) return json({ error: "pro_required" }, 402);
