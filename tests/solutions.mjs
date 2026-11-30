@@ -13,11 +13,13 @@ import { PHP } from "./solutions/php.mjs";
 import { PYTHON } from "./solutions/python.mjs";
 import { SQL } from "./solutions/sql.mjs";
 import { TS } from "./solutions/ts.mjs";
+import HTML_PROJECTS from "./solutions/html-projects.mjs";
 
 export const SOLUTIONS = { ...C_SOLUTIONS, ...GO_SOLUTIONS, ...PYTHON, ...JAVA, ...CPP, ...PHP, ...PASCAL, ...TS, ...JS, ...HTML, ...CSS, ...SQL, ...BASH };
 
 // Еталонні рішення проєктів за ТЗ (HTML, CSS і JS в одному файлі)
 export const PROJECT_SOLUTIONS = {
+  ...HTML_PROJECTS,
   "js-todo": `<!DOCTYPE html>
 <html lang="uk">
 <head>
