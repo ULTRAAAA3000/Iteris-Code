@@ -4,6 +4,8 @@ import { mountHomeExtras } from "./home-mount.ts";
 import { PLATFORM_PATHS } from "./platform-pages.ts";
 import { LAB_PATHS } from "./lab-pages.ts";
 import { mountLabExtras } from "./lab-mount.ts";
+import { STUDY_PATHS } from "./study-pages.ts";
+import { mountStudyExtras } from "./study-mount.ts";
 import { mountPlatformExtras } from "./platform-mount.ts";
 import { adminHtml, mountAdmin } from "./admin.ts";
 import { altsFor, applyChromeDom, type Alts } from "./chrome.ts";
@@ -103,7 +105,7 @@ function render(): void {
   document.querySelectorAll<HTMLElement>("#nav a").forEach((l) => (l.dataset.k === active ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current")));
   window.scrollTo(0, 0);
   if (page?.kind === "home") { initHome(); mountDemo(); mountHomeExtras(); }
-  if (page && (PLATFORM_PATHS.includes(page.path) || LAB_PATHS.includes(page.path))) { mountHomeExtras(); mountPlatformExtras(); mountLabExtras(); if (page.path === "/try") mountDemo(); }
+  if (page && (PLATFORM_PATHS.includes(page.path) || LAB_PATHS.includes(page.path) || STUDY_PATHS.includes(page.path))) { mountHomeExtras(); mountPlatformExtras(); mountLabExtras(); mountStudyExtras(); if (page.path === "/try") mountDemo(); }
   if (task) void mountWorkspace(task);
   if (project) void mountProject(project);
   if (page?.path === "/contact") mountContact(getUser());

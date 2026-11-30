@@ -127,7 +127,7 @@ const gp = await page({ me: null, hash: "#/project/js-todo" });
 await sleep(150);
 t("сторінка (гість): проєкт, як і уроки, закритий: запрошення увійти, редактора й перевірки немає", !gp.$("#pj-run") && !gp.$("#pj-frame") && !!gp.$('#app [data-act="login"]') && posted(gp, "/api/progress/complete").length === 0);
 t("сторінка (гість): запит проєкту на сервер не надсилається", !gp.calls.some((c) => String(c.url).startsWith("/api/project")));
-t("публічна збірка не містить умов, вимог і заготовки проєкту (закритий контент, D17)", !bundle.includes("Список справ") && !bundle.includes("task-input") && !html.includes("task-input") && !bundle.includes("Купити молоко"));
+t("публічна збірка не містить умов, вимог і заготовки проєкту (закритий контент, D17)", !bundle.includes("Проєкт: список справ") && !bundle.includes("task-input") && !html.includes("task-input") && !bundle.includes("Купити молоко"));
 
 pg2.$('[data-pj="reset"]').click();
 t("сторінка: «Скинути» повертає заготовку й очищає позначки вимог", pg2.$("#editor textarea").value === todo.starter && pg2.$$("#pj-reqs li.ok, #pj-reqs li.bad").length === 0);

@@ -24,11 +24,12 @@ const SITE = "https://iteris-code.pages.dev";
 const CY = /[А-Яа-яІіЇїЄєҐґ]/;
 // build.mjs додає до шаблону блок <noscript>; повторюємо це, щоб перевіряти той самий вхід, що й збірка
 const template = readFileSync(new URL("../src/index.template.html", import.meta.url), "utf8").replace("</body>", '<noscript><p style="padding:24px">Для роботи сайту потрібен JavaScript.</p></noscript></body>');
+// data-q і data-t це пошукові індекси сторінок, data-w слово для лічильника кроків (текст своєю мовою), id="t-…" це якорі термінів глосарію (за словом своєю мовою): у структурі їх не порівнюємо
 // У шапці лишаються лише ці українські слова: підпис перемикача й назва мови власною мовою
 const ALLOWED = ["Мова / Language", "Українська"];
 const visible = (h) => h.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
 const cyrOf = (h) => { let t = visible(h); for (const a of ALLOWED) t = t.split(a).join(""); return t.match(/[^<>"]{0,40}[А-Яа-яІіЇїЄєҐґ]+[^<>"]{0,30}/g) ?? []; };
-const skeleton = (h) => h.replace(/>[^<]+</g, "><").replace(/(aria-label|title|alt|placeholder|value|content|datetime)="[^"]*"/g, '$1=""').replace(/href="\/en(\/[^"]*)?"/g, (_m, p) => `href="${p ?? "/"}"`).replace(/\s+/g, " ");
+const skeleton = (h) => h.replace(/>[^<]+</g, "><").replace(/(aria-label|title|alt|placeholder|value|content|datetime|data-q|data-t|data-w)="[^"]*"/g, '$1=""').replace(/ id="t-[^"]*"/g, "").replace(/href="\/en(\/[^"]*)?"/g, (_m, p) => `href="${p ?? "/"}"`).replace(/\s+/g, " ");
 
 let passed = 0;
 const test = async (name, fn) => { setLang("uk"); await fn(); passed++; console.log("ok  -", name); };
@@ -115,7 +116,7 @@ await test("SEO: canonical, hreflang обох мов і x-default, мова до
   const home = en.find((p) => p.path === "/");
   const ld = JSON.parse(headTags(home, SITE).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const faq = ld["@graph"].find((n) => n["@type"] === "FAQPage");
-  assert.equal(faq.mainEntity.length, 8); assert.ok(faq.mainEntity[0].name.startsWith("Is it really free"));
+  assert.equal(faq.mainEntity.length, 12); assert.ok(faq.mainEntity[0].name.startsWith("Is it really free"));
 });
 
 await test("файли збірки: окремий файл на кожну сторінку кожної мови, англійські в en/", () => {

@@ -9,6 +9,7 @@ import { demoHtml } from "./demo.ts";
 import { aboutNumbersHtml, aboutRoadmapHtml, catalogGoalsHtml, catalogStructureHtml, howFlowHtml, refNextHtml } from "./landing-sections.ts";
 import { homeDashboardHtml, homePlannerHtml, homeQuizHtml } from "./home-interactive.ts";
 import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
+import { studyHtml, sortingHtml, bigoHtml, cheatsheetsHtml, flashcardsHtml, focusHtml, ideasHtml } from "./study-pages.ts";
 import { labHtml, playgroundHtml, compareHtml, typingHtml, toolsHtml, quizHtml, errorsHtml, careersHtml } from "./lab-pages.ts";
 import { FAQ_PAGE, faqPageHtml, gettingStartedHtml, glossaryHtml, roadmapsHtml, tryHtml } from "./platform-pages.ts";
 import { NEWS_PATH, newsHtml, newsTitle } from "./changelog.ts";
@@ -440,6 +441,41 @@ function buildPages(lang: Lang): PageDef[] {
       ...base, path: "/careers", kind: "info", active: "lab", crumbs: [[T("Професії", "Careers"), "/careers"]], html: (li) => careersHtml(crumbsHtml([[T("Професії", "Careers"), "/careers"]]), cta(li)),
       title: T(`Професії в ІТ: які навички потрібні і з чого почати | ${BRAND}`, `IT careers: which skills you need and where to start | ${BRAND}`),
       desc: T("Frontend, backend, аналітик даних, розробник ігор, DevOps і fullstack: навички, щоденні задачі та курси. З самооцінкою.", "Frontend, backend, data analyst, game developer, DevOps and fullstack: skills, daily tasks and courses. With self-assessment."),
+    },
+    {
+      ...base, path: "/study", kind: "info", active: "study", crumbs: [[T("Студія", "The Study"), "/study"]], html: (li) => studyHtml(crumbsHtml([[T("Студія", "The Study"), "/study"]]), cta(li)),
+      title: T(`Студія: сортування, шпаргалки, картки й таймер фокусу | ${BRAND}`, `The Study: sorting, cheat sheets, flashcards and a focus timer | ${BRAND}`),
+      desc: T("Інструменти для навчання між уроками: візуалізатор алгоритмів, шпаргалки, картки з повторенням, таймер фокусу й ідеї проєктів.", "Tools for learning between lessons: an algorithm visualizer, cheat sheets, spaced flashcards, a focus timer and project ideas."),
+    },
+    {
+      ...base, path: "/sorting", kind: "info", active: "study", crumbs: [[T("Сортування", "Sorting"), "/sorting"]], html: (li) => sortingHtml(crumbsHtml([[T("Сортування", "Sorting"), "/sorting"]]), cta(li)),
+      title: T(`Візуалізатор сортувань: бульбашкове, швидке, злиттям та інші | ${BRAND}`, `Sorting visualizer: bubble, quick, merge and more | ${BRAND}`),
+      desc: T("Дивіться, як п'ять алгоритмів сортування упорядковують масив: лічильники порівнянь, швидкість і покроковий режим, без реєстрації.", "Watch five sorting algorithms order an array: comparison counters, speed control and a step mode, no signup."),
+    },
+    {
+      ...base, path: "/bigo", kind: "info", active: "study", crumbs: [[T("Складність", "Big-O"), "/bigo"]], html: (li) => bigoHtml(crumbsHtml([[T("Складність", "Big-O"), "/bigo"]]), cta(li)),
+      title: T(`Складність алгоритмів: графік O(1), O(n), O(n²) і O(2ⁿ) | ${BRAND}`, `Algorithm complexity: a chart of O(1), O(n), O(n²) and O(2ⁿ) | ${BRAND}`),
+      desc: T("Інтерактивний графік зростання кількості кроків і таблиця для n = 10, 100 та 1000. Зрозумійте, чому один код швидкий, а інший ні.", "An interactive growth chart of step counts and a table for n = 10, 100 and 1000. See why one piece of code is fast and another is not."),
+    },
+    {
+      ...base, path: "/cheatsheets", kind: "info", active: "study", crumbs: [[T("Шпаргалки", "Cheat sheets"), "/cheatsheets"]], html: (li) => cheatsheetsHtml(crumbsHtml([[T("Шпаргалки", "Cheat sheets"), "/cheatsheets"]]), cta(li)),
+      title: T(`Шпаргалки: Git, Bash, Python, JavaScript, SQL, HTML і CSS | ${BRAND}`, `Cheat sheets: Git, Bash, Python, JavaScript, SQL, HTML and CSS | ${BRAND}`),
+      desc: T("Найпотрібніші команди й конструкції восьми тем на одній сторінці з пошуком і копіюванням рядка одним кліком, без реєстрації.", "The most needed commands and constructs of eight topics on one page with search and one-click copy, no signup."),
+    },
+    {
+      ...base, path: "/flashcards", kind: "info", active: "study", crumbs: [[T("Картки", "Flashcards"), "/flashcards"]], html: (li) => flashcardsHtml(crumbsHtml([[T("Картки", "Flashcards"), "/flashcards"]]), cta(li)),
+      title: T(`Картки для повторення: сто запитань із програмування | ${BRAND}`, `Flashcards: a hundred programming questions | ${BRAND}`),
+      desc: T("Сто карток з інтервальним повторенням за скриньками Лейтнера: знайомі повертаються рідше, складні частіше. Прогрес у вашому браузері.", "A hundred flashcards with Leitner-box spaced repetition: familiar ones return less often, hard ones more. Progress stays in your browser."),
+    },
+    {
+      ...base, path: "/focus", kind: "info", active: "study", crumbs: [[T("Фокус", "Focus"), "/focus"]], html: (li) => focusHtml(crumbsHtml([[T("Фокус", "Focus"), "/focus"]]), cta(li)),
+      title: T(`Таймер фокусу помодоро з журналом занять за тиждень | ${BRAND}`, `A Pomodoro focus timer with a weekly study log | ${BRAND}`),
+      desc: T("Помодоро-таймер для навчання: 25 хвилин роботи, 5 відпочинку. Журнал показує, скільки хвилин ви вчилися цього тижня.", "A Pomodoro timer for studying: 25 minutes of work, 5 of rest. The log shows how many minutes you studied this week."),
+    },
+    {
+      ...base, path: "/ideas", kind: "info", active: "study", crumbs: [[T("Ідеї", "Ideas"), "/ideas"]], html: (li) => ideasHtml(crumbsHtml([[T("Ідеї", "Ideas"), "/ideas"]]), cta(li)),
+      title: T(`Ідеї проєктів для початківців: 30 ідей із планом кроків | ${BRAND}`, `Project ideas for beginners: 30 ideas with a step plan | ${BRAND}`),
+      desc: T("Не знаєте, що створити? Оберіть рівень і напрям, натисніть «Випадкова» й отримайте ідею проєкту з планом кроків, без реєстрації.", "Not sure what to build? Pick a level and a topic, press Random and get a project idea with a step plan, no signup."),
     },
     {
       ...base, path: "/contact", kind: "info", active: "contact", crumbs: [[T("Підтримка", "Support"), "/contact"]], html: () => contactHtml(crumbsHtml([[T("Підтримка", "Support"), "/contact"]])),

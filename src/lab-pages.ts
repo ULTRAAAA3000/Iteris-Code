@@ -9,7 +9,7 @@ import { COMPARE, PUZZLES, TYPING } from "./lab-data-code.ts";
 import { CAREERS, ERRORS, QUIZZES } from "./lab-data-learn.ts";
 import { regexMatches, highlight, convertBase, parseColor, rgbToHsl, toHex, contrast, jsonFormat, parseStamp } from "./lab-logic.ts";
 import { cta, head } from "./platform-pages.ts";
-import { esc } from "./util.ts";
+import { esc, escA } from "./util.ts";
 
 export const LAB_PATHS: readonly string[] = ["/lab", "/playground", "/compare", "/typing", "/dev-tools", "/quiz", "/errors", "/careers"];
 /** Код у розмітці: `{{` екранується, щоб не плутатися з токенами шаблонів; на екрані й при копіюванні текст той самий */
@@ -178,7 +178,7 @@ export const errorsHtml = (crumbs: string, btn: string): string => {
     <h2 class="section-title" id="er-h">${tr("Типові помилки", "Common errors")}</h2>
     <div class="pf-search" hidden><input id="er-q" type="search" placeholder="${tr("Пошук за текстом помилки", "Search by the error text")}" aria-label="${tr("Пошук помилки", "Search errors")}"><span id="er-n" aria-live="polite"></span></div>
     <div class="hm-chips" id="er-chips" role="group" aria-label="${tr("Мова", "Language")}" hidden><button type="button" class="chip-btn" data-l="" aria-pressed="true">${tr("Усі", "All")}</button>${langs.map((k) => `<button type="button" class="chip-btn" data-l="${k}" aria-pressed="false">${esc(name(k))}</button>`).join("")}</div>
-    <div class="er-list">${ERRORS.map((e) => `<details class="er-item" data-l="${e.lang}" data-q="${esc((e.msg + " " + e.title[0] + " " + e.title[1] + " " + e.cause[0] + " " + e.cause[1]).toLowerCase())}"><summary><span class="er-tag">${esc(name(e.lang))}</span><code>${esc(e.msg)}</code><span class="er-t">${bi(e.title)}</span></summary>
+    <div class="er-list">${ERRORS.map((e) => `<details class="er-item" data-l="${e.lang}" data-q="${escA((e.msg + " " + tr(e.title[0], e.title[1]) + " " + tr(e.cause[0], e.cause[1])).toLowerCase())}"><summary><span class="er-tag">${esc(name(e.lang))}</span><code>${esc(e.msg)}</code><span class="er-t">${bi(e.title)}</span></summary>
       <div class="er-body"><p><b>${tr("Чому так", "Why")}:</b> ${bi(e.cause)}</p><p><b>${tr("Як виправити", "How to fix")}:</b> ${bi(e.fix)}</p>
         <div class="er-code"><figure><figcaption>${tr("З помилкою", "With the error")}</figcaption><pre><code>${cx(e.bad)}</code></pre></figure><figure><figcaption>${tr("Виправлено", "Fixed")}</figcaption><pre><code>${cx(e.good)}</code></pre></figure></div></div></details>`).join("")}</div>
     <p class="gl-empty" id="er-empty" hidden>${tr("Такої помилки ще немає. Напишіть нам, і ми додамо.", "No such error yet. Write to us and we will add it.")}</p>
@@ -191,7 +191,7 @@ export const errorsHtml = (crumbs: string, btn: string): string => {
 export const careersHtml = (crumbs: string, btn: string): string => `${top(crumbs, "/careers", "Професії", "Careers", "Які навички потрібні в кожній ролі. Відмічайте те, що вже вмієте: наскільки ви близькі до ролі, видно одразу.", "Which skills each role needs. Tick what you already know and see how close you are to the role.")}
   <section class="cr" aria-labelledby="cr-h"><h2 class="section-title" id="cr-h">${tr("Ролі в ІТ", "Roles in IT")}</h2>
     <div class="cr-grid">${CAREERS.map((c) => `<article class="cr-card"><h3>${bi(c.title)}</h3><p>${bi(c.summary)}</p>
-      <div class="rm-route" data-store="iteris-cr-${c.id}" data-n="${c.skills.length}" data-uk="навичок" data-en="skills"><div class="ck-meter"><div class="hq-meter" aria-hidden="true"><i class="ck-bar" style="width:0%"></i></div><span class="ck-count">${tr(`0 з ${c.skills.length} навичок`, `0 of ${c.skills.length} skills`)}</span></div>
+      <div class="rm-route" data-store="iteris-cr-${c.id}" data-n="${c.skills.length}" data-w="${tr("навичок", "skills")}"><div class="ck-meter"><div class="hq-meter" aria-hidden="true"><i class="ck-bar" style="width:0%"></i></div><span class="ck-count">${tr(`0 з ${c.skills.length} навичок`, `0 of ${c.skills.length} skills`)}</span></div>
         <ul class="cr-skills">${c.skills.map((s, i) => `<li><label><input type="checkbox" data-ck="${i}"><span>${bi(s)}</span></label></li>`).join("")}</ul></div>
       <h4>${tr("Що роблять щодня", "Day to day")}</h4><ul class="cr-daily">${c.daily.map((d) => `<li>${bi(d)}</li>`).join("")}</ul>
       <p class="lp2-links"><b>${tr("Курси", "Courses")}:</b> ${c.courses.filter((k) => C[k]).map((k) => `<a href="${l("/ref/" + k)}">${esc(courseName(k))}</a>`).join(" · ")}</p>
