@@ -19,6 +19,11 @@ export function gate(): string {
 
 export const loadingCard = (): string => `<div class="card dash-guest" aria-busy="true" aria-label="${tr("Завантаження", "Loading")}"><i class="sk h"></i><i class="sk"></i><i class="sk"></i><i class="sk s"></i></div>`;
 
+export function blockedCard(reason: string): string {
+  return `<div class="card dash-guest"><h1>${tr("Курс тимчасово закрито", "This course is temporarily closed")}</h1>
+    <p>${tr("Ми виправляємо проблему в цьому курсі й скоро його відкриємо. Ваш прогрес збережено, інші курси працюють як завжди.", "We are fixing a problem in this course and will reopen it soon. Your progress is saved and the other courses work as usual.")}</p>${reason ? `<p class="adm-note">${esc(reason)}</p>` : ""}<a class="btn primary" href="${l("/courses")}">${tr("До списку курсів", "Back to courses")}</a></div>`;
+}
+
 export function loadError(retry: string): string {
   return `<div class="card dash-guest"><h1>${tr("Не вдалося завантажити уроки", "Could not load the lessons")}</h1>
     <p>${tr("Перевірте з'єднання та спробуйте ще раз.", "Check your connection and try again.")}</p><button class="btn primary" data-act="${retry}">${tr("Спробувати ще раз", "Try again")}</button></div>`;

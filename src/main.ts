@@ -10,7 +10,7 @@ import { mountPlatformExtras } from "./platform-mount.ts";
 import { adminHtml, mountAdmin } from "./admin.ts";
 import { altsFor, applyChromeDom, type Alts } from "./chrome.ts";
 import { mountContact } from "./contact-mount.ts";
-import { cachedLesson, cachedProject, fetchLesson, fetchProject, lessonFailed, outlineLoaded, projectFailed, retryLesson, retryProject } from "./content.ts";
+import { cachedLesson, cachedProject, courseBlock, fetchLesson, fetchProject, lessonFailed, outlineLoaded, projectFailed, retryLesson, retryProject } from "./content.ts";
 import { C, projectMeta } from "./data.ts";
 import { authTitle, isAuthRoute, mountAuthPage, renderAuthPage } from "./login.ts";
 import { preferredLang, savePreferred } from "./i18n-client.ts";
@@ -32,7 +32,7 @@ import { initStage2, mountStage2 } from "./stage2.ts";
 import type { Task } from "./tasks/types.ts";
 import { ui } from "./ui.ts";
 import { store } from "./util.ts";
-import { course, gate, lesson, loadError, loadingCard, notFound } from "./views.ts";
+import { blockedCard, course, gate, lesson, loadError, loadingCard, notFound } from "./views.ts";
 import { disposeWorkspace, mountWorkspace } from "./workspace.ts";
 
 const defaultDesc = (): string => tr("Безкоштовні уроки програмування українською. Читай урок, пиши код у терміналі, отримуй перевірку й XP.", "Free programming lessons. Read a lesson, write code in the terminal, get checked and earn XP.");
@@ -69,6 +69,7 @@ function render(): void {
     else {
       const p = cachedLesson(b, n);
       if (p) { html = lesson(b, n, p); title = C[b].L[n - 1].t + " — " + BRAND; task = p.task ?? undefined; }
+      else if (courseBlock(b) !== undefined) html = blockedCard(courseBlock(b) ?? "");
       else if (lessonFailed(b, n)) html = loadError("retry-lesson");
       else { html = loadingCard(); fetchLesson(b, n); }
     }

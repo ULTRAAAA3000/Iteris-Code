@@ -1,4 +1,5 @@
 // GET /api/progress — список пройдених уроків і розв'язаних завдань; POST — відмітити / зняти відмітку (lessonIds: ["python/3"])
+import { blockedFor, blockedResponse } from "../../lib/course-block.ts";
 import type { Env } from "../../lib/env.ts";
 import { bumpStreak, currentUser, effectiveStreak, json, sameOrigin } from "../../lib/session.ts";
 
@@ -26,6 +27,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
   const ids = Array.isArray(body.lessonIds) ? [...new Set<unknown>(body.lessonIds)] : [];
   if (!ids.length || ids.length > 200 || ids.some((x) => typeof x !== "string" || !ID.test(x))) return json({ error: "bad_request" }, 400);
+
+  const blocked = await blockedFor(env, u, (ids as string[]).map((x) => x.split("/")[0]));
+  if (blocked) return blockedResponse(blocked);
 
   const list = JSON.stringify(ids);
   if (body.done === false) {
