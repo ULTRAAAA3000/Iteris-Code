@@ -50,8 +50,8 @@ export const l = (href: string): string => withLang(href);
 
 /* ---------- Лічильники з відмінками ---------- */
 
-const EN_W = { lesson: ["lesson", "lessons"], task: ["task", "tasks"], course: ["course", "courses"], ref: ["reference", "references"], section: ["section", "sections"] } as const;
-const UK_W = { lesson: ["урок", "уроки", "уроків"], task: ["завдання", "завдання", "завдань"], course: ["курс", "курси", "курсів"], ref: ["довідник", "довідники", "довідників"], section: ["розділ", "розділи", "розділів"] } as const;
+const EN_W = { lesson: ["lesson", "lessons"], task: ["task", "tasks"], course: ["course", "courses"], ref: ["reference", "references"], section: ["section", "sections"], project: ["project", "projects"] } as const;
+const UK_W = { lesson: ["урок", "уроки", "уроків"], task: ["завдання", "завдання", "завдань"], course: ["курс", "курси", "курсів"], ref: ["довідник", "довідники", "довідників"], section: ["розділ", "розділи", "розділів"], project: ["проєкт", "проєкти", "проєктів"] } as const;
 const ukPl = (n: number, one: string, few: string, many: string): string => {
   const m10 = n % 10, m100 = n % 100;
   return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;

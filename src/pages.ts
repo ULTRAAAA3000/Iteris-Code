@@ -328,7 +328,7 @@ function dirHtml(key: string): string {
       return `<a class="card" href="${l("/ref/" + k)}" style="text-decoration:none;display:grid;gap:14px;border-top:10px solid ${x.color}">
         <div style="display:flex;gap:14px;align-items:center">${badge(k)}<h2 style="font-size:1.6rem">${courseName(k)}</h2></div>
         <p style="margin:0">${courseDesc(k)}</p>
-        <small style="color:var(--muted)">${tr("Довідник", "Reference")}: ${cnt(sections(k), "section")} · ${cnt(x.lessons, "lesson")} ${tr("у кабінеті", "in your account")}${x.base ? tr(` (${x.base} базових і ${x.lessons - x.base} просунутих)`, ` (${x.base} core and ${x.lessons - x.base} advanced)`) : ""}</small>
+        <small style="color:var(--muted)">${tr("Довідник", "Reference")}: ${cnt(sections(k), "section")} · ${cnt(x.lessons, "lesson")} ${tr("у кабінеті", "in your account")}${x.base ? tr(` (${x.base} базових і ${x.lessons - x.base} просунутих)`, ` (${x.base} core and ${x.lessons - x.base} advanced)`) : ""}${x.projects ? tr(` · ${cnt(x.projects, "project")} за ТЗ`, ` · ${cnt(x.projects, "project")} from a spec`) : ""}</small>
       </a>`;
     }).join("")}
   </div>`;
