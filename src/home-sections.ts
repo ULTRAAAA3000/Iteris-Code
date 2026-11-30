@@ -51,7 +51,7 @@ export const homeWhyHtml = (): string => {
     ["book", tr("Уроки в єдиному форматі", "Lessons in one format"), tr("«Простими словами», приклад коду, «Запам'ятайте», «Як це в роботі» і самоперевірка. Один урок, одна нова ідея.", "“In plain words”, a code example, “Remember”, “How it is used at work” and a self-check. One lesson, one new idea.")],
     ["search", tr("Довідник без реєстрації", "A reference with no sign-up"), tr("Синтаксис кожної мови з короткими прикладами відкритий усім. Зручно швидко згадати, як це писати.", "The syntax of every language with short examples is open to everyone. Handy for a quick reminder of how to write something.")],
     ["phone", tr("Зручно з телефона", "Works on a phone"), tr("Сторінки перевірено на екранах від 360 пікселів, а на телефоні замість важкого редактора відкривається простий.", "Pages are tested on screens from 360 pixels wide, and phones get a simple editor instead of the heavy one.")],
-    ["clipboard", tr("Проєкти за ТЗ", "Projects from a spec"), tr("Технічне завдання, невеликий продукт і звіт «виконано X з N». Проєкти вже є в JavaScript, Python, Java і Go.", "A specification, a small product and a “done X of N” report. Projects already exist in JavaScript, Python, Java and Go.")],
+    ["clipboard", tr("Проєкти за ТЗ", "Projects from a spec"), tr("Технічне завдання, невеликий продукт і звіт «виконано X з N». Проєкти вже є в JavaScript, Python, Java, Go, C++, PHP, TypeScript і HTML.", "A specification, a small product and a “done X of N” report. Projects already exist in JavaScript, Python, Java, Go, C++, PHP, TypeScript and HTML.")],
   ];
   return `
   <section aria-labelledby="why">

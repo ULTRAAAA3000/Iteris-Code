@@ -14,7 +14,9 @@ import { runRemote } from "./runner/remote.ts";
 import { toast, ui } from "./ui.ts";
 import { esc, escA, pl, store } from "./util.ts";
 
-const PFILE = { python: "main.py", java: "Main.java", go: "main.go" } as const;
+const PFILE = { python: "main.py", java: "Main.java", go: "main.go", cpp: "main.cpp", php: "main.php", ts: "main.ts" } as const;
+// Ідентифікатор мови в редакторі Monaco (для TypeScript він не збігається з id курсу)
+const EDITOR_LANG = { python: "python", java: "java", go: "go", cpp: "cpp", php: "php", ts: "typescript" } as const;
 
 export function projectHTML(p: Project | ProgramProject): string {
   const c = C[p.course], [lk, ln] = p.lesson.split("/");
@@ -99,7 +101,7 @@ export async function mountProject(p: Project | ProgramProject): Promise<void> {
   ui.authListeners.add(refresh);
 
   const draft = store.get<string>(draftKey, p.starter);
-  const editor: CodeEditor = await createEditor(host, { value: draft, language: isProgram(p) ? p.lang : "html" });
+  const editor: CodeEditor = await createEditor(host, { value: draft, language: isProgram(p) ? EDITOR_LANG[p.lang] : "html" });
   if (active !== me || !host.isConnected) { editor.dispose(); return; }  // користувач уже перейшов на іншу сторінку
   me.dispose = () => { ui.authListeners.delete(refresh); editor.dispose(); };
   if (frame) frame.srcdoc = draft;   // одразу показуємо поточну сторінку (без перевірки)
