@@ -3,9 +3,11 @@ import type { Env } from "../../lib/env.ts";
 import { courseOutline } from "../../lib/content.ts";
 import { loadLevels } from "../../lib/levels.ts";
 import { currentUser, json } from "../../lib/session.ts";
+import { blockedCourses } from "../../lib/settings.ts";
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const u = await currentUser(request, env);
   if (!u) return json({ error: "unauthorized" }, 401);
-  return json({ ...courseOutline(), levels: await loadLevels(env, u.id) });
+  const blocked = Object.fromEntries(Object.entries(await blockedCourses(env.DB)).map(([k, v]) => [k, v.reason]));
+  return json({ ...courseOutline(), levels: await loadLevels(env, u.id), blocked });
 };

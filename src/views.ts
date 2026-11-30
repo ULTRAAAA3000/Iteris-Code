@@ -3,6 +3,7 @@ import { C, CATS, darkText, inLevel, levelTotal, projectOf } from "./data.ts";
 import { COURSE_PAGE } from "./features.ts";
 import { lessonBody, readMinutes } from "./lesson-body.ts";
 import { levelLessons, levelProgress, levelSwitch, nextInLevel, prevInLevel } from "./levels.ts";
+import { closedNotice } from "./closed.ts";
 import { badge } from "./pages.ts";
 import { done, isDone, isTaskPassed, progress } from "./progress.ts";
 import type { LessonPayload } from "./types.ts";
@@ -42,6 +43,7 @@ export function course(k: string): string {
   const todo = levelLessons(k).filter((n) => !isDone(k, n)), next = todo.find((n) => n > Math.max(0, ...(done[k] || []).filter((x) => inLevel(k, x)))) ?? todo[0] ?? 1;
   return `
   <nav class="crumbs" aria-label="Де ви"><a href="/">Головна</a> / <a href="/courses">Курси</a> / <a href="/${c.cat}">${CATS[c.cat].title}</a> / ${c.name}</nav>
+  ${closedNotice(k)}
   <div class="course-head">${badge(k)}<div><h1>${c.name}</h1><p>${c.desc}</p></div></div>
   <div class="meter">
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${p}" aria-label="Прогрес курсу"><i style="width:${pct}%"></i></div>
@@ -87,6 +89,7 @@ export function lesson(k: string, n: number, data: LessonPayload): string {
 
   return `
   ${crumbs}
+  ${closedNotice(k)}
   <div class="lesson-layout">
     <aside class="side" aria-label="Уроки курсу">
       <h4>${c.name}</h4>

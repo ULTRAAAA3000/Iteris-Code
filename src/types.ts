@@ -21,7 +21,7 @@ export interface TaskMeta { id: string; title: string; xp: number; course: strin
 /** GET /api/courses (лише після входу): структура всіх курсів і список завдань */
 /** Короткий опис проєкту за ТЗ (повний проєкт приходить з /api/project) */
 export interface ProjectMeta { id: string; title: string; xp: number; course: string; lesson: string }
-export interface Outline { courses: Record<string, OutlineLesson[]>; tasks: TaskMeta[]; projects: ProjectMeta[]; /** Обраний користувачем рівень курсів ('base' | 'adv'); немає запису: базовий */ levels?: Record<string, "base" | "adv"> }
+export interface Outline { courses: Record<string, OutlineLesson[]>; tasks: TaskMeta[]; projects: ProjectMeta[]; /** Обраний користувачем рівень курсів ('base' | 'adv'); немає запису: базовий */ levels?: Record<string, "base" | "adv">; /** Тимчасово закриті курси: ключ курсу, значення причина */ blocked?: Record<string, string> }
 /** GET /api/lesson?k=js&n=3 (лише після входу): повний урок і його завдання, якщо воно є */
 export interface LessonPayload { lesson: Lesson; task: Task | null }
 

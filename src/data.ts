@@ -36,11 +36,15 @@ for (const [k, m] of Object.entries(META)) C[k] = { ...m, L: [] };
 
 let tasks: readonly TaskMeta[] = [];
 let projects: readonly ProjectMeta[] = [];
+const closed: Record<string, string> = {};
+export const closedReason = (k: string): string | undefined => (Object.hasOwn(closed, k) ? closed[k] : undefined);
 /** Підставляє структуру курсів із /api/courses; null прибирає її (вихід із акаунта або помилка) */
 export function setOutline(o: Outline | null): void {
   for (const k of Object.keys(C)) C[k].L = o?.courses[k] ?? [];
   for (const k of Object.keys(levels)) delete levels[k];
   Object.assign(levels, o?.levels ?? {});
+  for (const k of Object.keys(closed)) delete closed[k];
+  Object.assign(closed, o?.blocked ?? {});
   tasks = o?.tasks ?? [];
   projects = o?.projects ?? [];
 }
