@@ -166,8 +166,30 @@ export function mountAuthPage(kind: Kind, token = ""): void {
     });
   }
 
+  // Пошту не підтверджено (старий акаунт або лист не дійшов): кнопка «Надіслати лист ще раз» під повідомленням
+  const offerResend = (email: string, password: string): void => {
+    if (!msg || document.getElementById("af-resend")) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = "af-resend";
+    b.className = "btn";
+    b.textContent = tr("Надіслати лист ще раз", "Send the email again");
+    b.addEventListener("click", async () => {
+      if (slot && !captcha) return say(tr("Дочекайтеся завершення перевірки на бота", "Please wait for the bot check to finish"));
+      b.disabled = true;
+      const r = await post<{ error?: string; code?: string }>("/api/auth/resend", { email, password, turnstile: captcha });
+      captcha = "";
+      if (slot) window.turnstile?.reset(wid);
+      if (r.ok) { b.remove(); return say(tr(`Ми надіслали лист на ${email}. Перейдіть за посиланням у ньому, щоб підтвердити пошту. Якщо листа немає, перевірте «Спам».`, `We sent an email to ${email}. Follow the link in it to confirm your email. If you do not see it, check “Spam”.`), true); }
+      b.disabled = false;
+      say(r.status === 0 || r.status >= 500 || !r.data ? serverFailure(r.status, r.data?.code) : errors()[r.data.error ?? ""] ?? generic());
+    });
+    msg.insertAdjacentElement("afterend", b);
+  };
+
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
+    document.getElementById("af-resend")?.remove();
     if (slot && !captcha) return say(tr("Дочекайтеся завершення перевірки на бота", "Please wait for the bot check to finish"));
     const body: Record<string, string> = Object.fromEntries(Array.from(new FormData(f), ([k, v]) => [k, String(v)]));
     if (slot) body.turnstile = captcha;
@@ -189,7 +211,9 @@ export function mountAuthPage(kind: Kind, token = ""): void {
       void f.offsetWidth;                 // перезапуск анімації, якщо помилка повторилась
       f.classList.add("shake");
       if (r.status === 0 || r.status >= 500 || !r.data) return say(serverFailure(r.status, r.data?.code));
-      return say(code === "invalid_token" && kind === "reset" ? errors().invalid_token + tr(". Запросіть нове на сторінці відновлення пароля", ". Request a new one on the password recovery page") : errors()[code] ?? generic());
+      say(code === "invalid_token" && kind === "reset" ? errors().invalid_token + tr(". Запросіть нове на сторінці відновлення пароля", ". Request a new one on the password recovery page") : errors()[code] ?? generic());
+      if (kind === "login" && code === "email_not_verified") offerResend(body.email ?? "", body.password ?? "");
+      return;
     }
     if (kind === "login" || r.data?.signedIn) return void (await completeSignIn());   // signedIn: реєстрація без листів одразу відкриває сесію
     if (kind === "reset") { toast(tr("Пароль змінено. Тепер увійдіть", "Password changed. Now sign in")); navigate("/login"); return; }
