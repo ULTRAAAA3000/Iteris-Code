@@ -1,5 +1,5 @@
 // Завантаження уроків і структури курсів із сервера. Доступно лише після входу: у публічній збірці текстів уроків немає.
-import { setOutline } from "./data.ts";
+import { markClosed, setOutline } from "./data.ts";
 import type { Project, ProgramProject } from "./projects/types.ts";
 import type { LessonPayload, Outline } from "./types.ts";
 import { ui } from "./ui.ts";
@@ -11,9 +11,6 @@ const loadingProjects = new Set<string>();
 const failed = new Set<string>();
 const loading = new Set<string>();
 let outlineOk = false;
-
-const blocks = new Map<string, string>();
-export const courseBlock = (k: string): string | undefined => blocks.get(k);
 
 const getJson = async <T>(url: string, onError?: (status: number, body: { error?: string; reason?: string } | null) => void): Promise<T | null> => {
   try {
@@ -55,7 +52,7 @@ export function fetchLesson(k: string, n: number): void {
   const id = key(k, n);
   if (lessons.has(id) || loading.has(id)) return;
   loading.add(id);
-  void getJson<LessonPayload>(`/api/lesson?k=${encodeURIComponent(k)}&n=${n}`, (status, body) => { if (status === 423 && body?.error === "course_blocked") blocks.set(k, body.reason ?? ""); }).then((p) => {
+  void getJson<LessonPayload>(`/api/lesson?k=${encodeURIComponent(k)}&n=${n}`, (status, body) => { if (status === 423 && body?.error === "course_blocked") markClosed(k, body.reason ?? ""); }).then((p) => {
     loading.delete(id);
     if (p) lessons.set(id, p); else failed.add(id);
     ui.render();

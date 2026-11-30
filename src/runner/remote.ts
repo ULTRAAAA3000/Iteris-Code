@@ -1,5 +1,6 @@
 // Клієнт «віддаленого» запуску: код завдання (Go та інші мови) надсилається на сервер, він запускає його в пісочниці
 // й сам перевіряє результат. Відповідь має ту саму форму, що й запуск JS у воркері, плюс вивід програми.
+import { showClosedDialog } from "../closed.ts";
 import type { RunOutcome } from "./client.ts";
 
 export interface RemoteOutcome extends RunOutcome {
@@ -31,7 +32,7 @@ export async function runRemote(taskId: string, code: string, timeoutMs = 25000,
   try { data = (await res.json()) as Reply; } catch { /* порожня відповідь */ }
   if (res.status === 429) return fail("Забагато запусків поспіль. Зачекайте хвилину й спробуйте знову.");
   if (res.status === 503) return fail("Сервіс запуску тимчасово недоступний. Спробуйте за хвилину.");
-  if (res.status === 423) return fail("Курс тимчасово закрито на технічні роботи. Спробуйте пізніше.");
+  if (res.status === 423) { showClosedDialog(""); return fail("Вибачте, курс тимчасово недоступний. Спробуйте пізніше."); }
   if (res.status === 402) return fail("Це завдання входить до підписки Pro");
   if (!res.ok) return fail("Не вдалося запустити код (помилка " + res.status + "). Спробуйте ще раз.");
   return { results: (data.results ?? []) as RunOutcome["results"], stdout: data.stdout ?? "", stderr: data.stderr ?? "", passed: !!data.passed, error: data.error ?? undefined, timedOut: !!data.timedOut, proof: data.proof };

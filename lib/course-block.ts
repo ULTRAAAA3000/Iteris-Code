@@ -1,5 +1,4 @@
 import type { Env, UserRow } from "./env.ts";
-import { isAdmin } from "./admin.ts";
 import { blockedCourses } from "./settings.ts";
 
 export const courseOfLesson = (lesson: unknown): string => (typeof lesson === "string" ? lesson.split("/")[0] : "");
@@ -7,7 +6,7 @@ export const courseOfLesson = (lesson: unknown): string => (typeof lesson === "s
 export async function blockedFor(env: Env, user: UserRow, courses: Iterable<string>): Promise<{ course: string; reason: string } | null> {
   const blocked = await blockedCourses(env.DB);
   for (const course of courses) {
-    if (Object.hasOwn(blocked, course) && !(await isAdmin(env, user.id))) return { course, reason: blocked[course].reason };
+    if (Object.hasOwn(blocked, course)) return { course, reason: blocked[course].reason };
   }
   return null;
 }
