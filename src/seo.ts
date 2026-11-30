@@ -253,6 +253,13 @@ export function llmsTxt(site: string): string {
     line("Вікторини й задача дня", url(site, "/quiz"), by("/quiz").desc),
     line("Розбір помилок", url(site, "/errors"), by("/errors").desc),
     line("Професії", url(site, "/careers"), by("/careers").desc),
+    line("Студія", url(site, "/study"), by("/study").desc),
+    line("Візуалізатор сортувань", url(site, "/sorting"), by("/sorting").desc),
+    line("Складність алгоритмів", url(site, "/bigo"), by("/bigo").desc),
+    line("Шпаргалки", url(site, "/cheatsheets"), by("/cheatsheets").desc),
+    line("Картки для повторення", url(site, "/flashcards"), by("/flashcards").desc),
+    line("Таймер фокусу", url(site, "/focus"), by("/focus").desc),
+    line("Ідеї проєктів", url(site, "/ideas"), by("/ideas").desc),
     line("Часті запитання", url(site, "/faq"), by("/faq").desc),
     line("Про проєкт", url(site, "/about"), "принципи платформи, зміст курсів і технології"),
   ];

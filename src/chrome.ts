@@ -6,7 +6,7 @@ import { DEFAULT_LANG, HTML_LANG, LANG_NAME, LANG_SHORT, LANGS, splitLang, withL
 export const CHROME_EN: readonly (readonly [string, string])[] = [
   ["Iteris Code — на головну", "Iteris Code — home"],
   ["Основна навігація", "Main navigation"],
-  ["Курси", "Courses"], ["Шлях", "Path"], ["Як це працює", "How it works"], ["Маршрути", "Roadmaps"], ["Лабораторія", "Lab"], ["Пісочниця", "Playground"], ["Порівняння синтаксису", "Syntax compare"], ["Інструменти", "Tools"], ["Вікторини", "Quizzes"], ["Про проєкт", "About"],
+  ["Курси", "Courses"], ["Шлях", "Path"], ["Як це працює", "How it works"], ["Маршрути", "Roadmaps"], ["Лабораторія", "Lab"], ["Студія", "Study"], ["Сортування", "Sorting"], ["Шпаргалки", "Cheat sheets"], ["Картки", "Flashcards"], ["Пісочниця", "Playground"], ["Порівняння синтаксису", "Syntax compare"], ["Інструменти", "Tools"], ["Вікторини", "Quizzes"], ["Про проєкт", "About"],
   ["Перемкнути тему", "Toggle theme"],
   ["Безкоштовна платформа для вивчення програмування українською. Довідник відкритий усім, уроки й завдання чекають у кабінеті.", "A free platform for learning to code. The reference is open to everyone, lessons and tasks are waiting in your account. Lessons are in Ukrainian for now."],
   ["13 мов", "13 languages"], ["Автоперевірка коду", "Automatic code checking"], ["XP і серія днів", "XP and day streaks"],

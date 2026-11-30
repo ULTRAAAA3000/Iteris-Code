@@ -13,7 +13,7 @@ const has = (k: string): boolean => !!C[k];
 /** Смуга переходів між сторінками платформи: поточна позначена aria-current */
 export const platformNav = (cur: string): string => {
   const items: readonly (readonly [string, string])[] = [
-    ["/getting-started", tr("З чого почати", "Getting started")], ["/roadmaps", tr("Маршрути", "Roadmaps")], ["/try", tr("Спробувати", "Try it")], ["/lab", tr("Лабораторія", "Lab")],
+    ["/getting-started", tr("З чого почати", "Getting started")], ["/roadmaps", tr("Маршрути", "Roadmaps")], ["/try", tr("Спробувати", "Try it")], ["/lab", tr("Лабораторія", "Lab")], ["/study", tr("Студія", "Study")],
     ["/glossary", tr("Словник", "Glossary")], ["/faq", tr("Запитання", "FAQ")],
   ];
   return `<nav class="pf-nav" aria-label="${tr("Розділи платформи", "Platform sections")}">${items.map(([p, t]) => `<a href="${l(p)}"${p === cur ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
