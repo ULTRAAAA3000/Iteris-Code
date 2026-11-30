@@ -57,13 +57,14 @@ h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;font-weight:700;le
 .top .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:1.05rem}
 .brand svg{flex:none}
-nav.main{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav.main a{text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:.95rem}
+nav.main{display:flex;gap:2px;margin-left:auto;flex-wrap:nowrap;min-width:0}
+nav.main a{text-decoration:none;padding:8px 9px;border-radius:8px;font-weight:600;font-size:.95rem;white-space:nowrap}
 nav.main a[hidden]{display:none}
 nav.main a:hover{background:var(--grid)}
 nav.main a[aria-current="page"]{background:var(--hl);color:var(--hl-ink)}
 .theme{border:2px solid var(--ink);background:var(--panel);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
-@media (max-width:820px){
+/* меню в один рядок має вміститись у шапку разом із довгим ніком: коли місця мало, меню йде другим рядком із прокруткою */
+@media (max-width:1100px){
   .top .wrap{flex-wrap:wrap;padding-block:8px;gap:8px 12px}
   nav.main{order:3;width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
   nav.main a{white-space:nowrap}
@@ -265,9 +266,9 @@ pre.code,.ws-term{max-width:100%;overflow-x:auto}
 @keyframes ws-pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.ws-win{animation:none}}
 /* особистий кабінет */
-.acct{display:flex;align-items:center;gap:10px;flex:none}
-.acct-user{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;max-width:180px}
-.acct-user span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct{display:flex;align-items:center;gap:10px;flex:0 10 auto;min-width:0}
+.acct-user{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;max-width:180px;min-width:0}
+.acct-user span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .avatar{display:inline-block;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);object-fit:cover;background:var(--grid);flex:none}
 .avatar.big{width:72px;height:72px}
 @media (max-width:640px){.acct-user span:last-child{display:none}}
