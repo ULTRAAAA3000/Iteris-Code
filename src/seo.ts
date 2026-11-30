@@ -286,7 +286,7 @@ export function llmsFullTxt(site: string): string {
   const parts = [
     `# ${BRAND}: повний опис і довідники`, "", `> ${about(site)[0]}`, "", ...about(site).slice(1), "",
     "## Часті запитання", "", ...faq.flatMap(([q, a]) => [`### ${q}`, "", a, ""]),
-    "## Курси", "", ...Object.entries(C).map(([k, c]) => `- **${c.name}** (${c.lessons} уроків): ${c.desc} Довідник: ${site}/ref/${k}`), "",
+    "## Курси", "", ...Object.entries(C).map(([k, c]) => `- **${c.name}** (${c.lessons} уроків${c.projects ? `, проєктів за ТЗ: ${c.projects}` : ""}): ${c.desc} Довідник: ${site}/ref/${k}`), "",
     "## Довідники мов", "",
   ];
   for (const k of refKeys()) parts.push(refMarkdown(k, site, 2), "");

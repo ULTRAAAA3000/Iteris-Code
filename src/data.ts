@@ -3,7 +3,7 @@ import type { Outline, OutlineLesson, ProjectMeta, TaskMeta } from "./types.ts";
 
 export interface Category { title: string; desc: string; courses: string[] }
 /** lessons: кількість уроків (число публічне, тексти закриті); тест content.test.mjs звіряє його з content/lessons.js */
-export interface CourseMeta { lessons: number; /** Курс не показується на головній сторінці (лишається в каталозі й кабінеті) */ landingHidden?: boolean; /** Кількість базових уроків, якщо в курсі є рівні */ base?: number; name: string; badge: string; color: string; cat: string; desc: string; req?: string; next?: string }
+export interface CourseMeta { lessons: number; /** Курс не показується на головній сторінці (лишається в каталозі й кабінеті) */ landingHidden?: boolean; /** Кількість базових уроків, якщо в курсі є рівні */ base?: number; /** Кількість проєктів за ТЗ (число публічне, тексти закриті); тест content.test.mjs звіряє його з content/projects */ projects?: number; name: string; badge: string; color: string; cat: string; desc: string; req?: string; next?: string }
 export interface Course extends CourseMeta { L: OutlineLesson[] }
 
 export const CATS: Record<string, Category> = {
@@ -14,17 +14,17 @@ export const CATS: Record<string, Category> = {
   tools: { title: "Інструменти розробника", desc: "Те, без чого не обходиться жодна команда: контроль версій і командний рядок.", courses: ["git","bash"] }
 };
 const META: Record<string, CourseMeta> = {
-  python: { lessons: 110, base: 80, name: "Python", badge: "Py", color: "#C99700", cat: "program", desc: "Проста мова для старту: від print і змінних до функцій, класів, файлів і тестів." },
+  python: { lessons: 110, base: 80, projects: 3, name: "Python", badge: "Py", color: "#C99700", cat: "program", desc: "Проста мова для старту: від print і змінних до функцій, класів, файлів і тестів." },
   c: { lessons: 110, base: 80, name: "C", badge: "C", color: "#5B6EAE", cat: "program", desc: "Мова, на якій написано операційні системи: типи, вказівники, пам'ять, структури й робота з файлами." },
-  cpp: { lessons: 110, base: 80, name: "C++", badge: "C+", color: "#00599C", cat: "program", desc: "Швидка компільована мова: типи, пам'ять, класи, стандартна бібліотека й сучасний C++." },
+  cpp: { lessons: 110, base: 80, projects: 3, name: "C++", badge: "C+", color: "#00599C", cat: "program", desc: "Швидка компільована мова: типи, пам'ять, класи, стандартна бібліотека й сучасний C++." },
   pascal: { lessons: 8, landingHidden: true, name: "Pascal", badge: "Pa", color: "#7A4DD8", cat: "program", desc: "Навчальна мова з чіткою структурою: ідеальна для перших алгоритмів." },
-  html: { lessons: 30, base: 23, name: "HTML", badge: "<>", color: "#E8531F", cat: "web", desc: "Розмітка сторінок: текст, посилання, медіа, таблиці, форми, семантика й доступність." },
+  html: { lessons: 30, base: 23, projects: 3, name: "HTML", badge: "<>", color: "#E8531F", cat: "web", desc: "Розмітка сторінок: текст, посилання, медіа, таблиці, форми, семантика й доступність." },
   css: { lessons: 40, base: 35, name: "CSS", badge: "{}", color: "#1C8FE0", cat: "web", desc: "Оформлення сторінок: селектори, блочна модель і flexbox." },
-  js: { lessons: 110, base: 80, name: "JavaScript", badge: "JS", color: "#E0B400", cat: "web", desc: "Мова браузера й сервера: від змінних і функцій до асинхронності, DOM, тестів і невеликих проєктів.", next: "ts" },
-  go: { lessons: 110, base: 80, name: "Go", badge: "Go", color: "#00ADD8", cat: "program", desc: "Проста й швидка мова від Google: типи, функції та горутини для паралельності." },
-  java: { lessons: 110, base: 80, name: "Java", badge: "Jv", color: "#E76F00", cat: "program", desc: "Мова великих застосунків: типи, класи, колекції, потоки, мережа та архітектура сервісу." },
-  ts: { lessons: 110, base: 80, name: "TypeScript", badge: "TS", color: "#3178C6", cat: "web", req: "js", desc: "JavaScript із типами: менше помилок, зрозуміліший код. Продовження курсу JavaScript." },
-  php: { lessons: 110, base: 80, landingHidden: true, name: "PHP", badge: "Ph", color: "#777BB4", cat: "server", desc: "Серверна мова вебу: змінні, масиви, функції та безпечна обробка форм." },
+  js: { lessons: 110, base: 80, projects: 1, name: "JavaScript", badge: "JS", color: "#E0B400", cat: "web", desc: "Мова браузера й сервера: від змінних і функцій до асинхронності, DOM, тестів і невеликих проєктів.", next: "ts" },
+  go: { lessons: 110, base: 80, projects: 3, name: "Go", badge: "Go", color: "#00ADD8", cat: "program", desc: "Проста й швидка мова від Google: типи, функції та горутини для паралельності." },
+  java: { lessons: 110, base: 80, projects: 3, name: "Java", badge: "Jv", color: "#E76F00", cat: "program", desc: "Мова великих застосунків: типи, класи, колекції, потоки, мережа та архітектура сервісу." },
+  ts: { lessons: 110, base: 80, projects: 3, name: "TypeScript", badge: "TS", color: "#3178C6", cat: "web", req: "js", desc: "JavaScript із типами: менше помилок, зрозуміліший код. Продовження курсу JavaScript." },
+  php: { lessons: 110, base: 80, projects: 3, landingHidden: true, name: "PHP", badge: "Ph", color: "#777BB4", cat: "server", desc: "Серверна мова вебу: змінні, масиви, функції та безпечна обробка форм." },
   git: { lessons: 10, landingHidden: true, name: "Git", badge: "Gt", color: "#F05032", cat: "tools", desc: "Контроль версій: коміти, гілки, GitHub і робота в команді." },
   bash: { lessons: 8, landingHidden: true, name: "Командний рядок", badge: "Sh", color: "#3E4A59", cat: "tools", desc: "Термінал і Bash: файли, пошук, конвеєри та перші скрипти." },
   sql: { lessons: 35, base: 30, name: "SQL", badge: "DB", color: "#1E8E4E", cat: "data", desc: "Мова запитів: від SELECT до JOIN, підзапитів, віконних функцій, індексів і транзакцій." }
