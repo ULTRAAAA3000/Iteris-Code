@@ -34,6 +34,8 @@
 
 Git 2.28 і новіші (`init -b`, `switch` 2.23, `restore` 2.23, `--force-with-lease` давно). Можливості, новіші за 2.30, позначайте версією в тексті.
 
-## 5. Перед пушем
+## 5. Підключення до сайту й перед пушем
 
-`npm run check` і `node tests/git-course.test.mjs`. Гілка `feature-git-course-levels`, коміти `Git course: chapter NN complete`. Курс не підключають до сайту, поки не написано всі глави (у PR пишіть `WIP`).
+Курс підключено: `content/git/index.js` (`GIT_LESSONS`, підключено в `content/lessons.js`), `content/tasks/git/index.ts` (`GIT_TASKS`, підключено в `content/tasks/index.ts`), `tests/solutions/git.mjs` (у `tests/solutions.mjs`), у `src/data.ts` курс Git має `lessons: 67, base: 50`. Старі 10 оглядових уроків Git із `content/lessons.js` прибрано, як це зроблено для Go і Python.
+
+Перед пушем: `npm run check`, `npm test` і `node tests/git-course.test.mjs`. Гілка `feature-git-course-levels`, коміти `Git course: …`.
