@@ -10,7 +10,7 @@ import { CARDS } from "./study-data-cards.ts";
 import { IDEAS, SHEETS } from "./study-data-ref.ts";
 import { IDEA_TOPICS } from "./study-types.ts";
 import type { Bi } from "./study-types.ts";
-import { esc } from "./util.ts";
+import { esc, escA } from "./util.ts";
 
 export const STUDY_PATHS: readonly string[] = ["/study", "/sorting", "/bigo", "/cheatsheets", "/flashcards", "/focus", "/ideas"];
 /** Код у розмітці: `{{` екранується, щоб не плутатися з токенами шаблонів; на екрані й при копіюванні текст той самий */
@@ -122,7 +122,7 @@ export const cheatsheetsHtml = (crumbs: string, btn: string): string => {
     <h2 class="section-title" id="sh-h">${tr("Шпаргалки", "Cheat sheets")}</h2>
     <div class="sh-bar" id="sh-bar" hidden><input type="search" id="sh-q" placeholder="${tr("Пошук: commit, цикл, join…", "Search: commit, loop, join…")}" aria-label="${tr("Пошук у шпаргалках", "Search the cheat sheets")}"><span class="sh-count" id="sh-count" role="status">${tr(`${total} рядків`, `${total} lines`)}</span></div>
     ${chips("sh-chips", "s", SHEETS.map((s) => [s.id, esc(tr(s.title[0].split(":")[0], s.title[1].split(":")[0]))] as const), tr("Усі", "All"))}
-    ${SHEETS.map((s) => `<section class="sh-sheet" data-s="${s.id}" aria-labelledby="sh-${s.id}"><h3 id="sh-${s.id}">${bi(s.title)}</h3><ul class="sh-list">${s.items.map((it) => `<li data-t="${esc((it.code + " " + tr(it.note[0], it.note[1])).toLowerCase())}"><code>${cx(it.code)}</code><span>${bi(it.note)}</span></li>`).join("")}</ul></section>`).join("\n    ")}
+    ${SHEETS.map((s) => `<section class="sh-sheet" data-s="${s.id}" aria-labelledby="sh-${s.id}"><h3 id="sh-${s.id}">${bi(s.title)}</h3><ul class="sh-list">${s.items.map((it) => `<li data-t="${escA((it.code + " " + tr(it.note[0], it.note[1])).toLowerCase())}"><code>${cx(it.code)}</code><span>${bi(it.note)}</span></li>`).join("")}</ul></section>`).join("\n    ")}
     <p class="sh-empty" id="sh-empty" hidden>${tr("Нічого не знайдено. Спробуйте інше слово.", "Nothing found. Try another word.")}</p>
   </section>
   ${more("/cheatsheets")}

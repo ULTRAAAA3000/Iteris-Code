@@ -5,7 +5,7 @@ import { courseName } from "./i18n-data.ts";
 import { l, tr, getLang } from "./i18n.ts";
 import { demoHtml } from "./demo.ts";
 import { homePlannerHtml, homeQuizHtml, estimate } from "./home-interactive.ts";
-import { esc } from "./util.ts";
+import { esc, escA } from "./util.ts";
 
 export const PLATFORM_PATHS: readonly string[] = ["/getting-started", "/roadmaps", "/try", "/glossary", "/faq"];
 const has = (k: string): boolean => !!C[k];
@@ -158,7 +158,7 @@ export const glossaryHtml = (crumbs: string, btn: string): string => {
   <section class="gl" id="gl-page" aria-labelledby="gl-h">
     <h2 class="section-title" id="gl-h">${tr("Терміни", "Terms")}</h2>
     <div class="pf-search" hidden><input id="gl-q" type="search" placeholder="${tr("Пошук слова", "Search a word")}" aria-label="${tr("Пошук у словнику", "Search the glossary")}"><span id="gl-n" aria-live="polite"></span></div>
-    <dl class="gl-list">${items.map((x) => `<div class="gl-item" data-q="${esc((x.term + " " + x.def).toLowerCase())}"><dt id="t-${esc(x.term.toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, "-"))}">${esc(x.term)}</dt><dd>${esc(x.def)}</dd></div>`).join("")}</dl>
+    <dl class="gl-list">${items.map((x) => `<div class="gl-item" data-q="${escA((x.term + " " + x.def).toLowerCase())}"><dt id="t-${esc(x.term.toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, "-"))}">${esc(x.term)}</dt><dd>${esc(x.def)}</dd></div>`).join("")}</dl>
     <p class="gl-empty" id="gl-empty" hidden>${tr("Такого слова ще немає. Напишіть нам, і ми додамо.", "No such word yet. Write to us and we will add it.")}</p>
   </section>
   ${cta(btn, tr("Слова стануть звичними", "The words will become familiar"), tr("У кожному уроці вони зустрічаються в коді, який можна запустити.", "Every lesson uses them in code you can run."))}`;
@@ -190,7 +190,7 @@ export const faqPageHtml = (crumbs: string, btn: string): string => `${head(crum
     <h2 class="section-title" id="fq-h">${tr("Відповіді", "Answers")}</h2>
     <div class="pf-search" hidden><input id="faq-q" type="search" placeholder="${tr("Пошук за словами", "Search by words")}" aria-label="${tr("Пошук у запитаннях", "Search the questions")}"><span id="faq-n" aria-live="polite"></span></div>
     <div class="hm-chips" id="faq-chips" role="group" aria-label="${tr("Розділ", "Group")}" hidden><button type="button" class="chip-btn" data-g="" aria-pressed="true">${tr("Усі", "All")}</button>${FAQ_GROUPS.map(([id, uk, en]) => `<button type="button" class="chip-btn" data-g="${id}" aria-pressed="false">${tr(uk, en)}</button>`).join("")}</div>
-    ${FAQ_GROUPS.map(([id, uk, en]) => `<div class="fq-group" data-g="${id}"><h3>${tr(uk, en)}</h3>${FAQ_PAGE.filter((f) => f[0] === id).map((f) => `<details class="fq-item" data-q="${esc(tr(f[1] + " " + f[2], f[3] + " " + f[4]).toLowerCase())}"><summary>${tr(f[1], f[3])}</summary><p>${tr(f[2], f[4])}</p></details>`).join("")}</div>`).join("")}
+    ${FAQ_GROUPS.map(([id, uk, en]) => `<div class="fq-group" data-g="${id}"><h3>${tr(uk, en)}</h3>${FAQ_PAGE.filter((f) => f[0] === id).map((f) => `<details class="fq-item" data-q="${escA(tr(f[1] + " " + f[2], f[3] + " " + f[4]).toLowerCase())}"><summary>${tr(f[1], f[3])}</summary><p>${tr(f[2], f[4])}</p></details>`).join("")}</div>`).join("")}
     <p class="gl-empty" id="faq-empty" hidden>${tr("Нічого не знайдено. Спробуйте інші слова або напишіть нам.", "Nothing found. Try other words or write to us.")}</p>
   </section>
   <section aria-labelledby="fq-s"><h2 class="section-title" id="fq-s">${tr("Не знайшли відповідь?", "Did not find your answer?")}</h2>
