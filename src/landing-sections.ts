@@ -119,6 +119,7 @@ export const refNextHtml = (k: string): string => {
   const facts = c ? `<ul class="hm-ticks">
         <li>${tr(`${cnt(c.lessons, "lesson")}${c.base ? `, з них ${c.base} базових` : ""}`, `${cnt(c.lessons, "lesson")}${c.base ? `, ${c.base} of them base` : ""}`)}</li>
         <li>${tr("Завдання з перевіркою коду в браузері", "Tasks with in-browser code checking")}</li>
+        ${c.projects ? `<li>${tr(`${cnt(c.projects, "project")} за технічним завданням з перевіркою кожної вимоги`, `${cnt(c.projects, "project")} from a specification, each requirement checked`)}</li>` : ""}
         <li>${tr("Безкоштовно, без встановлення чого-небудь", "Free, nothing to install")}</li>
       </ul>` : `<p>${tr("Курс із уроками для цієї мови ще готується, а довідник вже доступний.", "A lessons course for this language is on the way, and the reference is already available.")}</p>`;
   return `

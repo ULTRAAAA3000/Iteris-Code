@@ -87,13 +87,13 @@ for (const { c, lessons, tasks, solutions } of loaded) {
 }
 
 if (!only) {
-  await test("план: 110 уроків, з них 30 просунутих, 12 глав" + (chapters.length === GIT_CHAPTERS.length ? "" : " (курс ще пишеться)"), () => {
+  await test("план: 67 уроків, з них 17 просунутих, 8 глав" + (chapters.length === GIT_CHAPTERS.length ? "" : " (курс ще пишеться)"), () => {
     const all = GIT_CHAPTERS.flatMap((c) => c.lessons);
-    assert.equal(all.length, 110);
-    assert.equal(all.filter((l) => l.adv).length, 30);
-    assert.equal(GIT_CHAPTERS.length, 12);
-    assert.deepEqual(GIT_CHAPTERS.map((c) => c.lessons.length), [6, 10, 8, 10, 9, 10, 10, 10, 9, 8, 12, 8]);
-    assert.deepEqual(GIT_CHAPTERS.map((c) => c.lessons.filter((l) => l.adv).length), [0, 2, 2, 3, 3, 3, 3, 4, 3, 2, 3, 2]);
+    assert.equal(all.length, 67);
+    assert.equal(all.filter((l) => l.adv).length, 17);
+    assert.equal(GIT_CHAPTERS.length, 8);
+    assert.deepEqual(GIT_CHAPTERS.map((c) => c.lessons.length), [6, 8, 7, 11, 8, 9, 10, 8]);
+    assert.deepEqual(GIT_CHAPTERS.map((c) => c.lessons.filter((l) => l.adv).length), [0, 2, 2, 3, 2, 3, 3, 2]);
   });
 }
 

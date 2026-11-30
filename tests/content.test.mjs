@@ -8,6 +8,7 @@ import { onRequestGet as courses } from "../functions/api/courses.ts";
 import { onRequestGet as lessonApi } from "../functions/api/lesson.ts";
 import { LESSONS } from "../content/lessons.js";
 import { TASKS } from "../content/tasks/index.ts";
+import { PROGRAM_PROJECTS, PROJECTS } from "../content/projects/index.ts";
 import { REF } from "../src/data/reference/index.ts";
 import { isRemote } from "../src/tasks/types.ts";
 import { C, R, publicLessonTotal } from "../src/data.ts";
@@ -120,6 +121,12 @@ await t("довідник не копіює уроки: жоден прикла�
 });
 
 // Кількість уроків у каталозі (її показують лендинг і довідник) збігається з реальними файлами уроків
+await t("каталог: META.projects збігається з кількістю проєктів за ТЗ у content/projects (веб і серверних), курс без проєктів не має поля", () => {
+  const per = {};
+  for (const p of [...PROJECTS, ...PROGRAM_PROJECTS]) { const k = p.lesson.split("/")[0]; per[k] = (per[k] ?? 0) + 1; }
+  for (const k of Object.keys(C)) assert.equal(C[k].projects ?? 0, per[k] ?? 0, k);
+});
+
 await t("каталог: META.lessons збігається з кількістю уроків у content/lessons.js", () => {
   for (const [k, list] of Object.entries(LESSONS)) assert.equal(C[k].lessons, list.length, k);
   assert.equal(publicLessonTotal(), Object.values(LESSONS).reduce((s, l) => s + l.length, 0));
