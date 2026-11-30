@@ -10,6 +10,7 @@ import { onRequestGet as lessonApi } from "../functions/api/lesson.ts";
 import { onRequestPost as runApi } from "../functions/api/run.ts";
 import { onRequestPost as completeApi } from "../functions/api/progress/complete.ts";
 import { onRequestPost as progressApi } from "../functions/api/progress.ts";
+import { onRequestGet as coursesApi } from "../functions/api/courses.ts";
 import { onRequestGet as dataApi } from "../functions/api/admin/data.ts";
 
 const sqlite = new DatabaseSync(":memory:");
@@ -81,6 +82,14 @@ await test("закритий курс: уроки, запуск, збереже�
 await test("власник бачить закритий курс (щоб перевірити виправлення); без входу все як раніше (401)", async () => {
   assert.equal((await get(lessonApi, "/api/lesson?k=go&n=1", "adm")).status, 200);
   assert.equal((await get(lessonApi, "/api/lesson?k=go&n=1", null)).status, 401);
+});
+await test("список курсів віддає причину закриття всім, хто увійшов, і власнику теж (для плашки)", async () => {
+  for (const who of ["u1", "adm"]) {
+    const r = await get(coursesApi, "/api/courses", who);
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).blocked.go, "помилка в завданнях");
+  }
+  assert.equal((await get(coursesApi, "/api/courses", null)).status, 401);
 });
 await test("відкриття курсу повертає доступ одразу", async () => {
   await act({ action: "course_unblock", course: "go" });
