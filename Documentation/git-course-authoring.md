@@ -39,3 +39,7 @@ Git 2.28 і новіші (`init -b`, `switch` 2.23, `restore` 2.23, `--force-wit
 Курс підключено: `content/git/index.js` (`GIT_LESSONS`, підключено в `content/lessons.js`), `content/tasks/git/index.ts` (`GIT_TASKS`, підключено в `content/tasks/index.ts`), `tests/solutions/git.mjs` (у `tests/solutions.mjs`), у `src/data.ts` курс Git має `lessons: 67, base: 50`. Старі 10 оглядових уроків Git із `content/lessons.js` прибрано, як це зроблено для Go і Python.
 
 Перед пушем: `npm run check`, `npm test` і `node tests/git-course.test.mjs`. Гілка `feature-git-course-levels`, коміти `Git course: …`.
+
+## Підказки до завдань
+
+У кожного завдання Git є згорнута підказка («💡 Підказка (за бажанням)»): вона лежить окремо від умов у `content/tasks/git/hints-chNN.ts`, а `content/tasks/git/index.ts` підклеює її до завдання полем `help`. Нове завдання треба доповнити записом у відповідному `hints-chNN.ts`. Підказка пояснює, що стоїть за командою і де найчастіше помиляються, але не повторює постановку. Правила формату (2–3 абзаци по 40–700 символів, теги `<code>`, `<b>`, `<i>`) описано в [c-course-authoring.md](c-course-authoring.md), їх перевіряє `tests/hints.test.mjs`.
