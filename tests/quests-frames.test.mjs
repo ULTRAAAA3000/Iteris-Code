@@ -9,6 +9,7 @@ import { syncXp } from "../lib/xp.ts";
 import { onRequestGet as profileGet, onRequestPost as profilePost } from "../functions/api/profile.ts";
 import { onRequestGet as dashboardApi } from "../functions/api/dashboard.ts";
 import { questsOfWeek, weekEnd, weekStart } from "../src/data/quests.ts";
+import { TASKS } from "../content/tasks/index.ts";
 import { FRAMES, unlockedFrames } from "../src/data/frames.ts";
 
 const sqlite = new DatabaseSync(":memory:");
@@ -50,17 +51,19 @@ await test("тиждень починається в понеділок (UTC), �
 });
 
 await test("прогрес квестів рахує лише поточний тиждень, унікальні завдання й різні дні", async () => {
-  for (let i = 1; i <= 12; i++) lesson("u1", "go/" + i);
-  lesson("u1", "go/50", lastWeek);
-  for (let i = 1; i <= 7; i++) task("u1", "go-t" + i);
-  task("u1", "go-t1");
-  task("u1", "go-t9", 0);
+  const seen = new Set(), real = TASKS.filter((x) => !seen.has(x.lesson) && seen.add(x.lesson)).slice(0, 12);
+  assert.equal(real.length, 12);
+  for (let i = 1; i <= 30; i++) lesson("u1", "go/" + i);
+  real.forEach((x) => { lesson("u1", x.lesson); task("u1", x.id); });
+  task("u1", real[0].id);
+  task("u1", TASKS.find((x) => !seen.has(x.lesson) || true && x.id !== real[0].id && !real.includes(x)).id, 0);
+  task("u1", real[1].id, 1, lastWeek);
   const info = await questsInfo(env, "u1");
   const by = Object.fromEntries(info.quests.map((x) => [x.id, x]));
   const kinds = questsOfWeek(info.week);
   const lessonsQ = kinds.find((x) => x.kind === "lessons"), tasksQ = kinds.find((x) => x.kind === "tasks"), daysQ = kinds.find((x) => x.kind === "days");
   assert.equal(by[lessonsQ.id].progress, Math.min(lessonsQ.goal, 12));
-  assert.equal(by[tasksQ.id].progress, Math.min(tasksQ.goal, 7));
+  assert.equal(by[tasksQ.id].progress, Math.min(tasksQ.goal, 12));
   assert.equal(by[daysQ.id].progress, 1);
   assert.equal(by[daysQ.id].done, false);
   assert.equal(by[lessonsQ.id].done, true);
@@ -72,6 +75,7 @@ await test("нагорода за квест видається один раз,
   const a = await syncXp(env, userRow("u1"));
   const quests = a.gained.filter((e) => e.reason === "quest");
   assert.equal(quests.length, 2);
+  assert.equal(a.gained.filter((e) => e.reason === "lesson").length, 12, "XP за урок лише там, де розв'язано завдання, а не за 30 ручних відміток");
   const kinds = questsOfWeek(weekStart(Date.now()));
   const expected = kinds.filter((x) => x.kind !== "days").reduce((s, x) => s + x.xp, 0);
   assert.equal(quests.reduce((s, e) => s + e.amount, 0), expected);

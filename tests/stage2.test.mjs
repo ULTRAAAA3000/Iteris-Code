@@ -80,13 +80,25 @@ await test("XP: без входу 401, чужий Origin 403", async () => {
   assert.equal((await call(xpSync, req("/api/xp/sync", { method: "POST", cookie: cookieA, origin: "https://evil.example" }))).status, 403);
 });
 
-await test("XP: пройдені уроки дають по 10, неіснуючі уроки ігноруються, повтор нічого не додає", async () => {
+await test("XP: ручна відмітка уроку нічого не дає; раніше нараховане XP зберігається, повтор нічого не додає", async () => {
   for (const id of ["js/1", "js/2", "zzz/9", "js/999", "python/1"]) addLesson("ann", id);
   const r = await sync(cookieA);
-  assert.equal(r.status, 200); assert.equal(r.data.xp, 30); assert.equal(r.data.gained.length, 3);
-  assert.deepEqual(r.data.gained.map((e) => e.reason), ["lesson", "lesson", "lesson"]);
+  assert.equal(r.status, 200); assert.equal(r.data.xp, 0); assert.equal(r.data.gained.length, 0);
+  for (const id of ["js/1", "js/2", "python/1"]) sqlite.prepare("INSERT INTO xp_events (user_id, amount, reason, ref) VALUES ('ann', 10, 'lesson', ?)").run(id);
+  assert.equal((await sync(cookieA)).data.xp, 30);
   assert.equal((await sync(cookieA)).data.gained.length, 0);
   assert.equal(total("ann"), 30);
+});
+
+await test("XP за урок дається лише коли по ньому розв'язано завдання", async () => {
+  const c = await login("zed");
+  const t = TASKS.find((x) => /^[a-z]+\/\d+$/.test(x.lesson));
+  addLesson("zed", t.lesson);
+  assert.equal((await sync(c)).data.xp, 0);
+  sqlite.prepare("INSERT INTO task_submissions (id, user_id, task_id, code, is_passed) VALUES ('z1', 'zed', ?, 'x', 1)").run(t.id);
+  const r = await sync(c);
+  assert.equal(r.data.xp, 10 + t.xp);
+  assert.deepEqual(r.data.gained.map((e) => e.reason).sort(), ["lesson", "task"]);
 });
 
 await test("XP не накручується: зняття відмітки й повторна відмітка не дають нового XP, зняття не забирає XP", async () => {
@@ -129,19 +141,22 @@ await test("XP за серію: позначки 3 і 7 дають бонус о
 
 await test("підвищення рівня: leveledUp і prevLevel у відповіді", async () => {
   const c = await login("cy");
-  for (let n = 1; n <= 7; n++) addLesson("cy", "python/" + n);                  // 70 XP, рівень 2 (поріг 60)
+  const ts = TASKS.filter((x) => x.lesson.startsWith("python/")).slice(0, 7);
+  ts.forEach((x, i) => { addLesson("cy", x.lesson); sqlite.prepare("INSERT INTO task_submissions (id, user_id, task_id, code, is_passed) VALUES (?, 'cy', ?, 'x', 1)").run("cy" + i, x.id); });
   const r = await sync(c);
-  assert.deepEqual([r.data.xp, r.data.prevLevel, r.data.level, r.data.leveledUp], [70, 1, 2, true]);
-  addLesson("cy", "python/8");
+  const sum = ts.reduce((s, x) => s + 10 + x.xp, 0) + r.data.gained.filter((e) => e.reason === "quest").reduce((s, e) => s + e.amount, 0);
+  assert.deepEqual([r.data.xp, r.data.prevLevel, r.data.level, r.data.leveledUp], [sum, 1, levelInfo(sum).level, true]);
+  addLesson("cy", "python/200");
   assert.equal((await sync(c)).data.leveledUp, false);
 });
 
 await test("паралельні запити не подвоюють XP (унікальність user_id + reason + ref)", async () => {
   const c = await login("dan");
-  for (let n = 1; n <= 5; n++) addLesson("dan", "html/" + n);
+  const ts = TASKS.filter((x) => x.lesson.startsWith("html/")).slice(0, 5);
+  ts.forEach((x, i) => { addLesson("dan", x.lesson); sqlite.prepare("INSERT INTO task_submissions (id, user_id, task_id, code, is_passed) VALUES (?, 'dan', ?, 'x', 1)").run("dn" + i, x.id); });
   await Promise.all([sync(c), sync(c), sync(c)]);
-  assert.equal(total("dan"), 50);
-  assert.equal(sqlite.prepare("SELECT COUNT(*) c FROM xp_events WHERE user_id = 'dan'").get().c, 5);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) c FROM xp_events WHERE user_id = 'dan' AND reason != 'quest'").get().c, 10);
+  assert.equal(sqlite.prepare("SELECT COALESCE(SUM(amount), 0) s FROM xp_events WHERE user_id = 'dan' AND reason != 'quest'").get().s, ts.reduce((s, x) => s + 10 + x.xp, 0));
   assert.throws(() => sqlite.prepare("INSERT INTO xp_events (user_id, amount, reason, ref) VALUES ('dan', 10, 'lesson', 'html/1')").run());
 });
 
@@ -170,7 +185,7 @@ await test("кабінет: xp, онбординг і дні календаря 
   addLesson("fay", "js/1"); addLesson("fay", "js/2");
   sqlite.prepare("INSERT INTO task_submissions (id, user_id, task_id, code, is_passed) VALUES ('f1', 'fay', ?, 'x', 1), ('f2', 'fay', ?, 'x', 1), ('f3', 'fay', ?, 'x', 0)").run(t.id, t.id, t.id);
   const d = (await call(dashboard, req("/api/dashboard", { cookie: c }))).data;
-  assert.equal(d.xp, 20 + t.xp);
+  assert.equal(d.xp, t.xp + (["js/1", "js/2"].includes(t.lesson) ? 10 : 0));
   assert.equal(d.onboarding, null);
   assert.deepEqual(d.days[today].l.sort(), ["js/1", "js/2"]);
   assert.deepEqual(d.days[today].t, [t.id]);                                    // однакові розв'язки одного завдання за день не дублюються
@@ -186,7 +201,7 @@ await test("кабінет: старі дні потрапляють у кале
   addLesson("gus", "js/2", yesterday + " 23:59:59");
   const d = (await call(dashboard, req("/api/dashboard", { cookie: c }))).data;
   assert.deepEqual(Object.keys(d.days), [yesterday]);
-  assert.equal(d.xp, 20);                                                       // але XP за давній урок нараховано
+  assert.equal(d.xp, 0);                                                        // ручні відмітки XP не дають
 });
 
 console.log(`\nУсі тести Етапу 2 пройдено: ${passed}`);
