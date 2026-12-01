@@ -169,7 +169,7 @@
 | PHP | 10 | 9 (урок 8 без задания) | 100 | Wandbox | `main.php` |
 | Pascal | 8 | 8 | 102 | Wandbox | `main.pas` |
 | SQL | 35 (підключено 24.11.2026, свій план у html-css-sql-courses.md) | 35 | 0 | Wandbox (SQLite) и Python для урока про SQL в Python | `main.sql` |
-| Bash | 8 | 8 | 102 | Wandbox | `main.sh` |
+| Bash | 110 (підключено 01.12.2026) | 110 | 0 | Wandbox | `main.sh` |
 | HTML | 12 | 11 | 98 | страница с предпросмотром (`page`), проверка DOM | `index.html` |
 | CSS | 13 | 13 | 97 | страница с предпросмотром (`page`), проверка стилей | `style.css` |
 | Git | 10 | 0 | 100 | **не решено** (см. лист Git) | |
@@ -356,7 +356,7 @@
 
 - **Запуск:** Wandbox (`bash`); локально `bash main.sh`.
 - **Сейчас:** 8 уроков и 8 заданий, дописать 102.
-- **Статус (26.11.2026):** план всех 110 уроков лежит в `content/bash/chapters.js` (12 глав, 30 `adv`, 8 `keep`), тестовый стенд `tests/bash-course.test.mjs`, инструкция авторам [bash-course-authoring.md](bash-course-authoring.md); написаны главы 01–09 (86 уроков), остальные в работе. Ветка `feature-bash-course-levels`, курс на сайт пока не подключён.
+- **Статус (26.11.2026):** план всех 110 уроков лежит в `content/bash/chapters.js` (12 глав, 30 `adv`, 8 `keep`), тестовый стенд `tests/bash-course.test.mjs`, инструкция авторам [bash-course-authoring.md](bash-course-authoring.md); написаны главы 01–11 (102 урока), остальные в работе. Ветка `feature-bash-course-levels`, курс на сайт пока не подключён.
 
 | № | Глава | Уроков | из них adv |
 |---|---|---|---|

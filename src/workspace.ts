@@ -1,4 +1,5 @@
 // Екран уроку з практичним завданням: теорія ліворуч, редактор і термінал праворуч.
+import { showClosedDialog } from "./closed.ts";
 import { completeTask, getUser, invalidate } from "./auth.ts";
 import { createEditor } from "./editor.ts";
 import type { CodeEditor } from "./editor.ts";
@@ -41,7 +42,7 @@ export function workspaceHTML(v: View): string {
           <h2>Практичне завдання: ${escA(t.title)} ${badge}</h2>
           <div class="callout"><b>Навіщо це в роботі.</b> ${t.context}</div>
           ${t.brief.map((x) => `<p>${x}</p>`).join("")}
-          ${t.hint ? `<details class="task-hint"><summary>Потрібна підказка? <small>Можна розв'язати й без неї</small></summary><div class="task-hint-body">${t.hint}</div></details>` : ""}
+          ${t.help?.length ? `<details class="task-help"><summary>💡 Підказка (за бажанням)</summary>${t.help.map((x) => `<p>${x}</p>`).join("")}</details>` : ""}
           <p class="dash-muted">Нагорода: ${t.xp} XP${isTaskPassed(t.id) ? " · вже розв'язано ✓" : ""}</p>
         </section>
       </div>
@@ -180,7 +181,7 @@ export async function mountWorkspace(task: Task): Promise<void> {
     if (user) {
       const r = await completeTask(task.id, code, proof);
       if (r.status === 402) { toast("Це завдання входить до підписки Pro"); return; }
-      if (r.status === 423) { toast("Курс тимчасово закрито на технічні роботи"); return; }
+      if (r.status === 423) { showClosedDialog(""); return; }
       if (r.ok) {
         xp = r.xp ?? 0;
         msg = r.firstSolve ? `+${xp} XP · 🔥 ${r.streak} ${pl(r.streak ?? 0, "день", "дні", "днів")} поспіль` : "Ви вже розв'язували це завдання, XP не нараховується повторно.";

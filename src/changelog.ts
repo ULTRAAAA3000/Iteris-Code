@@ -18,6 +18,15 @@ export interface Release {
 
 /** Випущене, від новішого до старішого. Додаючи запис, ставте його першим */
 export const RELEASES: readonly Release[] = [
+  { date: "01.12.2026", items: [
+    "Курс «Командний рядок» (Bash) повний: 110 уроків у 12 главах, по завданню до кожного уроку з перевіркою вашого скрипта. Від перших команд до помилок і надійних скриптів, аргументів, шаблонів і восьми підсумкових проєктів.",
+    "У Bash є перемикач «Базовий / Просунутий»: 80 базових уроків і ще 30 просунутих, рівень можна змінити будь-коли.",
+    "Bash тепер на головній сторінці поруч з іншими курсами."
+  ], en: [
+    "The Command line (Bash) course is complete: 110 lessons in 12 chapters, with a task for every lesson and checking of your script. From the first commands to errors and reliable scripts, arguments, templates and eight final projects.",
+    "Bash has the “Basic / Advanced” switch: 80 basic lessons plus 30 advanced ones, and you can change the level at any time.",
+    "Bash is now on the home page next to the other courses."
+  ] },
   { date: "29.11.2026", items: [
     "Курс TypeScript тепер повний: 110 уроків у 12 главах і по завданню до кожного уроку з перевіркою вашого коду.",
     "У TypeScript є перемикач «Базовий / Просунутий»: 80 базових уроків і ще 30 просунутих, рівень можна змінити будь-коли.",

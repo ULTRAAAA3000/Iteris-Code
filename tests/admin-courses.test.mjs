@@ -10,6 +10,7 @@ import { onRequestGet as lessonApi } from "../functions/api/lesson.ts";
 import { onRequestPost as runApi } from "../functions/api/run.ts";
 import { onRequestPost as completeApi } from "../functions/api/progress/complete.ts";
 import { onRequestPost as progressApi } from "../functions/api/progress.ts";
+import { onRequestGet as statusApi } from "../functions/api/course-status.ts";
 import { onRequestGet as coursesApi } from "../functions/api/courses.ts";
 import { onRequestGet as dataApi } from "../functions/api/admin/data.ts";
 
@@ -79,8 +80,9 @@ await test("закритий курс: уроки, запуск, збереже�
   assert.equal((await post(progressApi, "/api/progress", { lessonIds: ["python/5"] }, "u1")).status, 200);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM user_progress WHERE lesson_id IN ('go/5','go/6')").get().n, 0);
 });
-await test("власник бачить закритий курс (щоб перевірити виправлення); без входу все як раніше (401)", async () => {
-  assert.equal((await get(lessonApi, "/api/lesson?k=go&n=1", "adm")).status, 200);
+await test("закритий курс не відкривається й власнику; без входу все як раніше (401); статус віддається для живої плашки", async () => {
+  assert.equal((await get(lessonApi, "/api/lesson?k=go&n=1", "adm")).status, 423);
+  assert.equal((await (await get(statusApi, "/api/course-status", null)).json()).blocked.go, "помилка в завданнях");
   assert.equal((await get(lessonApi, "/api/lesson?k=go&n=1", null)).status, 401);
 });
 await test("список курсів віддає причину закриття всім, хто увійшов, і власнику теж (для плашки)", async () => {

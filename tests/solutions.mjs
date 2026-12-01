@@ -4,6 +4,7 @@ import { BASH } from "./solutions/bash.mjs";
 import { CPP } from "./solutions/cpp.mjs";
 import { CSS } from "./solutions/css.mjs";
 import { C_SOLUTIONS } from "./solutions/c.mjs";
+import { GIT_SOLUTIONS } from "./solutions/git.mjs";
 import { GO_SOLUTIONS } from "./solutions/go.mjs";
 import { HTML } from "./solutions/html.mjs";
 import { JAVA } from "./solutions/java.mjs";
@@ -15,7 +16,7 @@ import { SQL } from "./solutions/sql.mjs";
 import { TS } from "./solutions/ts.mjs";
 import HTML_PROJECTS from "./solutions/html-projects.mjs";
 
-export const SOLUTIONS = { ...C_SOLUTIONS, ...GO_SOLUTIONS, ...PYTHON, ...JAVA, ...CPP, ...PHP, ...PASCAL, ...TS, ...JS, ...HTML, ...CSS, ...SQL, ...BASH };
+export const SOLUTIONS = { ...C_SOLUTIONS, ...GIT_SOLUTIONS, ...GO_SOLUTIONS, ...PYTHON, ...JAVA, ...CPP, ...PHP, ...PASCAL, ...TS, ...JS, ...HTML, ...CSS, ...SQL, ...BASH };
 
 // Еталонні рішення проєктів за ТЗ (HTML, CSS і JS в одному файлі)
 export const PROJECT_SOLUTIONS = {

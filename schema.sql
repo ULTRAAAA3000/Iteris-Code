@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS users (
   bio TEXT,                          -- о себе, до 160 символов, без ссылок
   profile_public INTEGER DEFAULT 0,  -- 1 = профиль открыт по адресу /u/<ник>; по умолчанию закрыт
   session_ver INTEGER DEFAULT 0,     -- версия сессий: смена пароля и «выйти всюду» увеличивают её, старые cookie перестают действовать
-  blocked INTEGER DEFAULT 0          -- 1 = акаунт заблокований власником: сесія не діє
+  blocked INTEGER DEFAULT 0,         -- 1 = акаунт заблокований власником: сесія не діє
+  frame_id TEXT                      -- вибрана рамка аватарки (id з src/data/frames.ts), NULL = без рамки
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_nick ON users(nick) WHERE nick IS NOT NULL;
 

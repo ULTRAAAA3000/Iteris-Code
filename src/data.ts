@@ -25,8 +25,8 @@ const META: Record<string, CourseMeta> = {
   java: { lessons: 110, base: 80, projects: 3, name: "Java", badge: "Jv", color: "#E76F00", cat: "program", desc: "Мова великих застосунків: типи, класи, колекції, потоки, мережа та архітектура сервісу." },
   ts: { lessons: 110, base: 80, projects: 3, name: "TypeScript", badge: "TS", color: "#3178C6", cat: "web", req: "js", desc: "JavaScript із типами: менше помилок, зрозуміліший код. Продовження курсу JavaScript." },
   php: { lessons: 110, base: 80, projects: 3, landingHidden: true, name: "PHP", badge: "Ph", color: "#777BB4", cat: "server", desc: "Серверна мова вебу: змінні, масиви, функції та безпечна обробка форм." },
-  git: { lessons: 10, landingHidden: true, name: "Git", badge: "Gt", color: "#F05032", cat: "tools", desc: "Контроль версій: коміти, гілки, GitHub і робота в команді." },
-  bash: { lessons: 8, landingHidden: true, name: "Командний рядок", badge: "Sh", color: "#3E4A59", cat: "tools", desc: "Термінал і Bash: файли, пошук, конвеєри та перші скрипти." },
+  git: { lessons: 67, base: 50, name: "Git", badge: "Gt", color: "#F05032", cat: "tools", desc: "Контроль версій: коміти, гілки, злиття, віддалені репозиторії, rebase, відновлення історії й командна робота." },
+  bash: { lessons: 110, base: 80, name: "Командний рядок", badge: "Sh", color: "#3E4A59", cat: "tools", desc: "Термінал і Bash: файли, пошук, конвеєри та перші скрипти." },
   sql: { lessons: 35, base: 30, name: "SQL", badge: "DB", color: "#1E8E4E", cat: "data", desc: "Мова запитів: від SELECT до JOIN, підзапитів, віконних функцій, індексів і транзакцій." }
 };
 
@@ -37,14 +37,18 @@ for (const [k, m] of Object.entries(META)) C[k] = { ...m, L: [] };
 let tasks: readonly TaskMeta[] = [];
 let projects: readonly ProjectMeta[] = [];
 const closed: Record<string, string> = {};
+export function setClosed(map: Record<string, string>): void {
+  for (const k of Object.keys(closed)) delete closed[k];
+  Object.assign(closed, map);
+}
+export const markClosed = (k: string, reason: string): void => { closed[k] = reason; };
 export const closedReason = (k: string): string | undefined => (Object.hasOwn(closed, k) ? closed[k] : undefined);
 /** Підставляє структуру курсів із /api/courses; null прибирає її (вихід із акаунта або помилка) */
 export function setOutline(o: Outline | null): void {
   for (const k of Object.keys(C)) C[k].L = o?.courses[k] ?? [];
   for (const k of Object.keys(levels)) delete levels[k];
   Object.assign(levels, o?.levels ?? {});
-  for (const k of Object.keys(closed)) delete closed[k];
-  Object.assign(closed, o?.blocked ?? {});
+  setClosed(o?.blocked ?? {});
   tasks = o?.tasks ?? [];
   projects = o?.projects ?? [];
 }

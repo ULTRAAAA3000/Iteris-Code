@@ -1,7 +1,8 @@
-import { BASH_TASKS } from "./bash.ts";
+import { BASH_TASKS } from "./bash/index.ts";
 import { C_TASKS } from "./c/index.ts";
 import { CPP_TASKS } from "./cpp/index.ts";
 import { CSS_TASKS } from "./css/index.ts";
+import { GIT_TASKS } from "./git/index.ts";
 import { GO_TASKS } from "./go/index.ts";
 import { HTML_TASKS } from "./html/index.ts";
 import { JAVA_TASKS } from "./java/index.ts";
@@ -17,6 +18,7 @@ export type { Task };
 
 export const TASKS: readonly Task[] = [
   ...C_TASKS,
+  ...GIT_TASKS,
   ...GO_TASKS,
   ...PYTHON_TASKS,
   ...JAVA_TASKS,

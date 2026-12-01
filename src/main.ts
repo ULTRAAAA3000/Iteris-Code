@@ -10,8 +10,9 @@ import { mountPlatformExtras } from "./platform-mount.ts";
 import { adminHtml, mountAdmin } from "./admin.ts";
 import { altsFor, applyChromeDom, type Alts } from "./chrome.ts";
 import { mountContact } from "./contact-mount.ts";
-import { cachedLesson, cachedProject, courseBlock, fetchLesson, fetchProject, lessonFailed, outlineLoaded, projectFailed, retryLesson, retryProject } from "./content.ts";
-import { C, projectMeta } from "./data.ts";
+import { cachedLesson, cachedProject, fetchLesson, fetchProject, lessonFailed, outlineLoaded, projectFailed, retryLesson, retryProject } from "./content.ts";
+import { closedNotice, guardClosedCourse, showClosedDialog } from "./closed.ts";
+import { C, closedReason, projectMeta, setClosed } from "./data.ts";
 import { authTitle, isAuthRoute, mountAuthPage, renderAuthPage } from "./login.ts";
 import { preferredLang, savePreferred } from "./i18n-client.ts";
 import { setLang, splitLang, tr, withLang, type Lang } from "./i18n.ts";
@@ -68,8 +69,8 @@ function render(): void {
     else if (!C[b].L[n - 1]) html = notFound();
     else {
       const p = cachedLesson(b, n);
-      if (p) { html = lesson(b, n, p); title = C[b].L[n - 1].t + " — " + BRAND; task = p.task ?? undefined; }
-      else if (courseBlock(b) !== undefined) html = blockedCard(courseBlock(b) ?? "");
+      if (closedReason(b) !== undefined) html = blockedCard(closedReason(b) ?? "");
+      else if (p) { html = lesson(b, n, p); title = C[b].L[n - 1].t + " — " + BRAND; task = p.task ?? undefined; }
       else if (lessonFailed(b, n)) html = loadError("retry-lesson");
       else { html = loadingCard(); fetchLesson(b, n); }
     }
@@ -116,6 +117,37 @@ function render(): void {
   applyFontStep();
 }
 ui.render = render;
+
+document.addEventListener("click", guardClosedCourse, true);
+
+let closedSnap = "";
+async function pollClosed(): Promise<void> {
+  if (document.hidden || !getUser()) return;
+  try {
+    const r = await fetch("/api/course-status", { credentials: "same-origin", cache: "no-store" });
+    if (!r.ok) return;
+    const map = ((await r.json()) as { blocked?: Record<string, string> }).blocked ?? {};
+    const snap = JSON.stringify(Object.entries(map).sort());
+    if (snap === closedSnap) return;
+    const first = closedSnap === "";
+    closedSnap = snap;
+    setClosed(map);
+    const [a, b] = segments();
+    if (a === "lesson" || a === "project") {
+      app.querySelectorAll(".blk-note").forEach((n) => n.remove());
+      const reason = a === "lesson" ? closedReason(b) : undefined;
+      if (reason !== undefined) { app.insertAdjacentHTML("afterbegin", closedNotice(b)); if (!first) showClosedDialog(reason); }
+    } else if (a === "path" || a === "course" || a === "dashboard" || a === "courses") {
+      const y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+      if (!first && (a === "path" || a === "course") && closedReason(b) !== undefined) showClosedDialog(closedReason(b) ?? "");
+    }
+  } catch {}
+}
+setInterval(() => void pollClosed(), 15000);
+document.addEventListener("visibilitychange", () => void pollClosed());
+window.addEventListener("focus", () => void pollClosed());
 hooks.onToggle = syncLesson;
 initStage2();
 
