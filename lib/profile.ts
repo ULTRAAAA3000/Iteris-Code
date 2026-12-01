@@ -1,7 +1,7 @@
 // Публічний профіль: правила нікнейма й біо, збір відкритих даних про користувача.
 // Публічно показуються лише нікнейм, герой-аватарка, біо, рівень, серія й навчальний прогрес. Ім'я, пошта й фото з входу не показуються ніколи.
 import type { Env } from "./env.ts";
-import { LESSONS } from "../content/lessons.js";
+import { lessonCount } from "./lessons.ts";
 import { idolById } from "../src/data/idols.ts";
 import { levelInfo, STREAK_MILESTONES } from "../src/xp.ts";
 import { frameById, unlockedFrames } from "../src/data/frames.ts";
@@ -84,8 +84,7 @@ export async function buildProfile(env: Pick<Env, "DB">, u: ProfileRow): Promise
   let done = 0;
   for (const r of lessons) {
     const [k, n] = String(r.v).split("/");
-    const list = Object.prototype.hasOwnProperty.call(LESSONS, k) ? LESSONS[k] : undefined;
-    if (!list || !/^[1-9]\d{0,2}$/.test(n) || +n > list.length) continue;   // лише існуючі уроки
+    if (!/^[1-9]\d{0,2}$/.test(n) || +n > lessonCount(k)) continue;   // лише існуючі уроки
     perCourse.set(k, (perCourse.get(k) ?? 0) + 1);
     done++;
   }
@@ -95,7 +94,7 @@ export async function buildProfile(env: Pick<Env, "DB">, u: ProfileRow): Promise
   const level = levelInfo(xp).level, streak = effectiveStreak({ streak_count: u.streak_count, last_active_at: u.last_active_at });
   // найкраща серія: поточна або найбільша досягнута віха (віхи нараховуються назавжди)
   const streakBest = Math.max(streak, ...streaks.map((r) => (STREAK_MILESTONES.includes(+r.v) ? +r.v : 0)));
-  const coursesDone = [...perCourse].filter(([k, n]) => n >= LESSONS[k].length).length;
+  const coursesDone = [...perCourse].filter(([k, n]) => n >= lessonCount(k)).length;
   const frames = unlockedFrames({ lessons: done, level, streakBest, coursesDone, quests: Number(quests[0]?.v ?? 0) });
   return {
     nick: u.nick,
@@ -109,7 +108,7 @@ export async function buildProfile(env: Pick<Env, "DB">, u: ProfileRow): Promise
     streak,
     lessons: done,
     tasks: tasks.length,
-    courses: [...perCourse].map(([key, n]) => ({ key, done: n, total: LESSONS[key].length })).sort((a, b) => b.done / b.total - a.done / a.total || b.done - a.done),
+    courses: [...perCourse].map(([key, n]) => ({ key, done: n, total: lessonCount(key) })).sort((a, b) => b.done / b.total - a.done / a.total || b.done - a.done),
     activity,
     badges: earnedAchievements({ lessons: done, tasks: tasks.length, level, streakBest, coursesDone }),
   };

@@ -56,6 +56,8 @@ npx wrangler d1 execute iteris-code --remote --file=schema.sql
 
 После этого сделайте новый деплой. Кнопка «Увійти» в шапке должна открывать окно Google.
 
+**Лимит бандла Functions (25 МиБ).** Cloudflare Pages не принимает Functions тяжелее 25 МиБ (в логе: `Generated Pages Functions bundle size ... is over the limit`). Тексты уроков и задания лежат в серверном коде, а esbuild внутри wrangler экранирует кириллицу как `\uXXXX` (6 байт вместо 2), поэтому «сырые» тексты быстро упираются в лимит (так упал деплой после подключения курса Bash). Поэтому `pack-lessons.mjs` при `npm run build` (и перед `npm test`, `npm run check`) упаковывает уроки в `lib/lessons-packed.gen.ts` (gzip + base64, файл в `.gitignore`), а `lib/lessons.ts` распаковывает курс при первом обращении. Сейчас бандл ≈ 11 МиБ; `tests/lessons-pack.test.mjs` падает, если он вырастет выше 20 МиБ. Задания (`content/tasks`) пока лежат в бандле как есть: если снова станет тесно, их можно упаковать тем же способом.
+
 ## 4. Оплата Pro (Lemon Squeezy)
 Подписка $5/месяц оформляется через [Lemon Squeezy](https://www.lemonsqueezy.com/) (он выступает продавцом и сам собирает налоги). Начните с **Test mode**.
 
