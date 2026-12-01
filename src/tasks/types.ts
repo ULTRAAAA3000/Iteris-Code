@@ -34,6 +34,8 @@ interface TaskBase {
   context: string;
   /** Постановка задачі: абзаци */
   brief: string[];
+  /** Необов'язкова підказка: абзаци (теги як у brief). Показується згорнутою, відкривається за кліком; без готового коду рішення */
+  help?: readonly string[];
   starter: string;
   premium: boolean;
   xp: number;

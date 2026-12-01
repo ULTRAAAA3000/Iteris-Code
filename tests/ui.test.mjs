@@ -122,6 +122,12 @@ let ws = await page({ me: user, dash, hash: "#/lesson/js/10" });
 t("урок із завданням: є кнопка «Повідомити про помилку» з темою і сторінкою", ws.html().includes("/contact?topic=bug&amp;from=%2Flesson%2Fjs%2F10"));
 t("завдання: одна колонка, спершу теорія, нижче постановка і редактор із заготовкою", ws.html().includes('class="ws"') && ws.html().includes("Навіщо це в роботі") && ws.$(".ws-left").compareDocumentPosition(ws.$("#task")) & 4 && !ws.$(".ws-left").contains(ws.$("#task")) && ws.$("#task").contains(ws.$("#editor")) && ws.$(".ws-plain").value.includes("user.address.city"));
 t("безкоштовне завдання: без пейволу, кнопка запуску активна", !ws.$(".paywall") && ws.$("#ws-run").disabled === false);
+const cws = await page({ me: user, dash, hash: "#/lesson/c/1" });
+await sleep(60);
+t("завдання C: підказка згорнута за замовчуванням і відкривається за кліком", !!cws.$("details.task-help") && !cws.$("details.task-help").open && cws.$("details.task-help summary").textContent.includes("Підказка") && cws.$$("details.task-help p").length >= 2);
+cws.$("details.task-help summary").click();
+t("завдання C: після кліку підказка відкрита", cws.$("details.task-help").open === true);
+
 await ws.run();
 t("запуск із заготовкою: тести падають, XP не дається", ws.term().includes("✗") && ws.term().includes("Пройдено 1 з 5") && !ws.$(".ws-win"));
 ws.type(SOLUTIONS["js-safe-city"]);

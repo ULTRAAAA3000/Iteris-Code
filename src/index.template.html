@@ -248,6 +248,12 @@ pre.code,.ws-term{max-width:100%;overflow-x:auto}
 .ws-task{scroll-margin-top:90px}
 .ws-task .task-brief{margin-top:0;padding-top:0;border-top:0}
 .ws-task .task-brief h2{margin-top:0}
+.task-help{margin:14px 0;border:2px dashed var(--line);border-radius:12px;background:var(--panel)}
+.task-help summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none}
+.task-help summary::-webkit-details-marker{display:none}
+.task-help summary:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:10px}
+.task-help[open] summary{border-bottom:2px dashed var(--line)}
+.task-help p{margin:10px 14px}
 .ws-task .prose{max-width:none}
 .ws-right{display:grid;gap:10px;margin-top:20px}
 .ws>.pager{margin-top:8px}
