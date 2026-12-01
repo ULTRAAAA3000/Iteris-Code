@@ -8,6 +8,7 @@ import { toast, ui } from "./ui.ts";
 import { escA, pl } from "./util.ts";
 import { avatarRing } from "./dashviz.ts";
 import { ACHIEVEMENTS, achIcon } from "./data/achievements.ts";
+import { FRAMES, frameClass } from "./data/frames.ts";
 import { levelInfo } from "./xp.ts";
 
 export const BIO_MAX = 160;
@@ -87,7 +88,7 @@ export function profileView(p: PublicProfile, note = "", own = false): string {
   return `<div class="pf">
     ${note}
     <section class="card pf-head">
-      ${avatarRing(idolImg(idol.id, "big"), p.xp)}
+      ${avatarRing(idolImg(idol.id, ("big " + frameClass(p.frame)).trim()), p.xp)}
       <div class="pf-who">
         <h1>@${escA(p.nick)}</h1>
         <p class="pf-meta"><span class="pf-lvl">Рівень ${i.level}</span>${p.since ? `<span>${escA(sinceText(p.since))}</span>` : ""}<span>Аватар: ${escA(idol.name)}</span></p>
@@ -163,6 +164,9 @@ export function renderSettings(): string {
     `<label class="pf-idol"><input type="radio" name="avatar" value="${escA(id)}"${cur === id ? " checked" : ""}><span class="pf-ava" style="--c:${escA(color)}">${inner}</span><b>${escA(name)}</b></label>`;
   const idols = IDOLS.map((i) => choice(i.id, i.name, idolImg(i.id), i.color)).join("");
   const photo = hasPhoto ? choice("", "Фото входу", `<img class="avatar" src="${escA(u.avatarUrl)}" alt="" referrerpolicy="no-referrer" width="72" height="72">`, "#C8D3EA") : "";
+  const frameChoice = (id: string, name: string, hint: string, on: boolean): string =>
+    `<label class="pf-idol${on ? "" : " locked"}"><input type="radio" name="frame" value="${escA(id)}"${(s.frameId ?? "") === id ? " checked" : ""}${on ? "" : " disabled"}><span class="pf-ava"><span class="avatar big pf-fr ${id ? "fr-" + escA(id) : ""}"></span></span><b>${escA(name)}</b><small class="dash-muted">${on ? "" : "🔒 "}${escA(hint)}</small></label>`;
+  const frames = frameChoice("", "Без рамки", "", true) + FRAMES.map((f) => frameChoice(f.id, f.title, f.desc, s.frames.includes(f.id))).join("");
   const nickBlock = s.nick
     ? `<p class="pf-nick-on"><b>@${escA(s.nick)}</b> <span class="dash-muted">Нікнейм не змінюється</span></p>
        <p class="pf-link"><a href="/u/${escA(s.nick)}">${escA(site)}/u/${escA(s.nick)}</a> <button class="btn small" type="button" data-act="copy-profile" data-url="${escA(site)}/u/${escA(s.nick)}">Скопіювати</button></p>`
@@ -180,6 +184,9 @@ export function renderSettings(): string {
       <h2>Аватарка</h2>
       <p class="dash-muted">Оберіть героя платформи. Свої картинки завантажувати не можна.</p>
       <div class="pf-grid" role="radiogroup" aria-label="Аватарка">${idols}${photo}</div>
+      <h2>Рамка аватарки</h2>
+      <p class="dash-muted">Рамки відкриваються за рівні, серії, пройдені курси й квести тижня.</p>
+      <div class="pf-grid" role="radiogroup" aria-label="Рамка аватарки">${frames}</div>
       <h2>Про себе</h2>
       <label class="sr-only" for="pf-bio">Про себе</label>
       <textarea id="pf-bio" name="bio" rows="3" maxlength="${BIO_MAX}" placeholder="Коротко про себе: що вчите і навіщо">${escA(s.bio)}</textarea>
@@ -228,6 +235,8 @@ export function mountSettings(): void {
     const picked = form.querySelector<HTMLInputElement>("input[name=avatar]:checked");
     const body: Record<string, unknown> = { bio: (bio?.value ?? "").trim(), public: !!(form.elements.namedItem("public") as HTMLInputElement | null)?.checked };
     if (picked) body.avatarId = picked.value || null;
+    const fr = form.querySelector<HTMLInputElement>("input[name=frame]:checked");
+    if (fr) body.frameId = fr.value || null;
     msg.textContent = "";
     btn.disabled = true;
     const r = await post<{ profile?: ProfileSettings; error?: string }>("/api/profile", body);
@@ -235,7 +244,7 @@ export function mountSettings(): void {
     if (!r.ok || !r.data?.profile) { msg.textContent = msgOf(r.data?.error); return; }
     mine = r.data.profile;
     pub = null;   // сторінка профілю при наступному відкритті завантажиться заново
-    patchUser({ avatarId: mine.avatarId });
+    patchUser({ avatarId: mine.avatarId, frameId: mine.frameId });
     toast("Профіль збережено");
   });
 }
