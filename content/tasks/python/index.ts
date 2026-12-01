@@ -11,8 +11,9 @@ import { TASKS_09 } from "./ch09.ts";
 import { TASKS_10 } from "./ch10.ts";
 import { TASKS_11 } from "./ch11.ts";
 import { TASKS_12 } from "./ch12.ts";
+import { PYTHON_HINTS } from "./hints.ts";
 
-export const PYTHON_TASKS: readonly RemoteTask[] = [
+const WITHOUT_HINTS: readonly RemoteTask[] = [
   ...TASKS_01,
   ...TASKS_02,
   ...TASKS_03,
@@ -26,3 +27,6 @@ export const PYTHON_TASKS: readonly RemoteTask[] = [
   ...TASKS_11,
   ...TASKS_12,
 ];
+
+// Підказки лежать окремим файлом (hints.ts), щоб не чіпати файли глав: до кожного завдання додається поле hint
+export const PYTHON_TASKS: readonly RemoteTask[] = WITHOUT_HINTS.map((t) => (PYTHON_HINTS[t.id] ? { ...t, hint: PYTHON_HINTS[t.id] } : t));

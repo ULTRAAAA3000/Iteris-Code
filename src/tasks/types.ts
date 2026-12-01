@@ -34,6 +34,8 @@ interface TaskBase {
   context: string;
   /** Постановка задачі: абзаци */
   brief: string[];
+  /** Необов'язкова підказка до завдання (HTML, наша константа): схована під кнопкою й відкривається лише за кліком; веде до ідеї, а не дає готове рішення */
+  hint?: string;
   starter: string;
   premium: boolean;
   xp: number;

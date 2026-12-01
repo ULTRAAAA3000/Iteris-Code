@@ -248,6 +248,17 @@ pre.code,.ws-term{max-width:100%;overflow-x:auto}
 .ws-task .task-brief{margin-top:0;padding-top:0;border-top:0}
 .ws-task .task-brief h2{margin-top:0}
 .ws-task .prose{max-width:none}
+/* необов'язкова підказка до завдання: схована, відкривається кліком */
+.task-hint{margin:14px 0 0;border:2px dashed var(--ink);border-radius:10px;background:var(--grid)}
+.task-hint summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.task-hint summary::-webkit-details-marker{display:none}
+.task-hint summary::before{content:"▸";display:inline-block;transition:transform .15s}
+.task-hint[open] summary::before{transform:rotate(90deg)}
+.task-hint summary small{font-weight:400;color:var(--muted)}
+.task-hint summary:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:8px}
+.task-hint[open] summary{border-bottom:2px dashed var(--ink)}
+.task-hint-body{padding:12px 14px}
+@media (prefers-reduced-motion:reduce){.task-hint summary::before{transition:none}}
 .ws-right{display:grid;gap:10px;margin-top:20px}
 .ws>.pager{margin-top:8px}
 .ws-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
