@@ -78,6 +78,8 @@ export interface DashboardData {
   onboarding?: { level: "beginner" | "intermediate" | "advanced"; courses: string[] } | null;
   days?: Record<string, { l: string[]; t: string[] }>;
   fact?: DailyFact | null;
+  /** Рейтинг тижня за XP: п'ятірка відкритих профілів і місце самого користувача */
+  board?: { top: { rank: number; nick: string; avatarId: string | null; frame: string | null; xp: number; me: boolean }[]; myXp: number; myRank: number | null; players: number };
   /** Квести поточного тижня (пн–нд, UTC) і скільки квестів виконано за весь час */
   quests?: { week: string; ends: string; quests: { id: string; title: string; goal: number; xp: number; progress: number; done: boolean }[]; completed: number };
   /** Денна ціль: заплановано й зроблено кроків сьогодні */
