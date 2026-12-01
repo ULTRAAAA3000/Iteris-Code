@@ -1,14 +1,16 @@
-// Підказки до завдань курсів C і TypeScript: у кожного завдання є згорнута підказка з 2–3 абзаців, текст охайний, розмітка воркспейсу правильна.
+// Підказки до завдань курсів C, TypeScript, Go і Java: у кожного завдання є згорнута підказка з 2–3 абзаців, текст охайний, розмітка воркспейсу правильна.
 // Запуск: node tests/hints.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { C_TASKS } from "../content/tasks/c/index.ts";
 import { TS_TASKS } from "../content/tasks/ts/index.ts";
+import { GO_TASKS } from "../content/tasks/go/index.ts";
+import { JAVA_TASKS } from "../content/tasks/java/index.ts";
 
 let passed = 0;
 const test = async (name, fn) => { await fn(); passed++; console.log("ok  -", name); };
 
-const courses = [["c", C_TASKS], ["ts", TS_TASKS]];
+const courses = [["c", C_TASKS], ["ts", TS_TASKS], ["go", GO_TASKS], ["java", JAVA_TASKS]];
 
 for (const [lang, tasks] of courses) {
   const files = [];
