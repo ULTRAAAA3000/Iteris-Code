@@ -127,6 +127,9 @@ await sleep(60);
 t("завдання C: підказка згорнута за замовчуванням і відкривається за кліком", !!cws.$("details.task-help") && !cws.$("details.task-help").open && cws.$("details.task-help summary").textContent.includes("Підказка") && cws.$$("details.task-help p").length >= 2);
 cws.$("details.task-help summary").click();
 t("завдання C: після кліку підказка відкрита", cws.$("details.task-help").open === true);
+const ppws = await page({ me: user, dash, hash: "#/lesson/cpp/1" });
+await sleep(60);
+t("завдання C++: підказка згорнута за замовчуванням і відкривається за кліком", !!ppws.$("details.task-help") && !ppws.$("details.task-help").open && ppws.$$("details.task-help p").length >= 2 && (ppws.$("details.task-help summary").click(), ppws.$("details.task-help").open === true));
 
 await ws.run();
 t("запуск із заготовкою: тести падають, XP не дається", ws.term().includes("✗") && ws.term().includes("Пройдено 1 з 5") && !ws.$(".ws-win"));
