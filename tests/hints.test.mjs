@@ -1,4 +1,4 @@
-// Підказки до завдань курсів C, C++, TypeScript, Go, Java, Git, JavaScript і HTML: у кожного завдання є згорнута підказка з 2–3 абзаців, текст охайний, розмітка воркспейсу правильна.
+// Підказки до завдань курсів C, C++, TypeScript, Go, Java, Git, JavaScript, HTML і CSS: у кожного завдання є згорнута підказка з 2–3 абзаців, текст охайний, розмітка воркспейсу правильна.
 // Запуск: node tests/hints.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -10,11 +10,12 @@ import { JAVA_TASKS } from "../content/tasks/java/index.ts";
 import { GIT_TASKS } from "../content/tasks/git/index.ts";
 import { JS_TASKS } from "../content/tasks/js/index.ts";
 import { HTML_TASKS } from "../content/tasks/html/index.ts";
+import { CSS_TASKS } from "../content/tasks/css/index.ts";
 
 let passed = 0;
 const test = async (name, fn) => { await fn(); passed++; console.log("ok  -", name); };
 
-const courses = [["c", C_TASKS], ["cpp", CPP_TASKS], ["ts", TS_TASKS], ["go", GO_TASKS], ["java", JAVA_TASKS], ["git", GIT_TASKS], ["js", JS_TASKS], ["html", HTML_TASKS]];
+const courses = [["c", C_TASKS], ["cpp", CPP_TASKS], ["ts", TS_TASKS], ["go", GO_TASKS], ["java", JAVA_TASKS], ["git", GIT_TASKS], ["js", JS_TASKS], ["html", HTML_TASKS], ["css", CSS_TASKS]];
 
 for (const [lang, tasks] of courses) {
   const files = [];
