@@ -1,4 +1,5 @@
-// Підказки (поле help) до завдань Python: є в усіх 110, лежать у файлах своїх глав, безпечна розмітка, не містять готового рішення, доходять до браузера.
+// Підказки (поле help) до завдань Python: те, чого немає в спільному tests/hints.test.mjs (довжина, розмітка, 2–3 абзаци там уже перевіряються):
+// файл глави містить рівно завдання своєї глави, підказка не повторює умову й не містить рядків еталона, а також доходить до браузера.
 // Запуск: node tests/python-hints.test.mjs
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
@@ -20,23 +21,6 @@ await t("кожне з 110 завдань Python має підказку (help),
   assert.equal(PYTHON_TASKS.length, 110);
   for (const x of PYTHON_TASKS) assert.ok(Array.isArray(x.help) && x.help.length >= 1 && x.help.length <= 3, x.id + ": потрібно 1–3 абзаци підказки");
   for (const [ch, map, tasks] of files) assert.deepEqual(Object.keys(map).sort(), tasks.map((x) => x.id).sort(), "hints-ch" + ch + ": ключі не збігаються із завданнями глави");
-});
-
-await t("довжина: кожен абзац 40–700 символів, уся підказка не коротша за 120 (не порожня відмовка й не стіна тексту)", () => {
-  for (const x of PYTHON_TASKS) {
-    for (const para of x.help) assert.ok(para.trim().length >= 40 && para.length <= 700, `${x.id}: абзац ${para.length} символів`);
-    assert.ok(plain(x.help).length >= 120, x.id + ": підказка закоротка");
-  }
-});
-
-await t("розмітка безпечна: лише парні <code>, <b>, <i>; голих < > & немає (їх пишемо як &lt; &gt; &amp;)", () => {
-  for (const x of PYTHON_TASKS) for (const para of x.help) {
-    for (const tag of ["code", "b", "i"]) assert.equal((para.match(new RegExp(`<${tag}>`, "g")) ?? []).length, (para.match(new RegExp(`</${tag}>`, "g")) ?? []).length, `${x.id}: непарні <${tag}>`);
-    const rest = para.replace(/<\/?(code|b|i)>/g, "");
-    assert.ok(!/[<>]/.test(rest), x.id + ": зайвий тег або голий < >");
-    assert.ok(!/&(?!lt;|gt;|amp;)/.test(rest), x.id + ": голий &");
-    assert.ok(!/\n/.test(para) && !/```/.test(para), x.id + ": блок коду в підказці");
-  }
 });
 
 await t("підказка не дублює умову: жодне речення з brief не повторено дослівно", () => {

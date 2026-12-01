@@ -11,8 +11,36 @@ import { TASKS_09 } from "./ch09.ts";
 import { TASKS_10 } from "./ch10.ts";
 import { TASKS_11 } from "./ch11.ts";
 import { TASKS_12 } from "./ch12.ts";
+import { HINTS_01 } from "./hints-ch01.ts";
+import { HINTS_02 } from "./hints-ch02.ts";
+import { HINTS_03 } from "./hints-ch03.ts";
+import { HINTS_04 } from "./hints-ch04.ts";
+import { HINTS_05 } from "./hints-ch05.ts";
+import { HINTS_06 } from "./hints-ch06.ts";
+import { HINTS_07 } from "./hints-ch07.ts";
+import { HINTS_08 } from "./hints-ch08.ts";
+import { HINTS_09 } from "./hints-ch09.ts";
+import { HINTS_10 } from "./hints-ch10.ts";
+import { HINTS_11 } from "./hints-ch11.ts";
+import { HINTS_12 } from "./hints-ch12.ts";
 
-export const JAVA_TASKS: readonly RemoteTask[] = [
+// Необов'язкові підказки за id завдання: окремі файли hints-chNN.ts, щоб не змішувати їх з умовами й перевірками
+const HINTS: Record<string, readonly string[]> = {
+  ...HINTS_01,
+  ...HINTS_02,
+  ...HINTS_03,
+  ...HINTS_04,
+  ...HINTS_05,
+  ...HINTS_06,
+  ...HINTS_07,
+  ...HINTS_08,
+  ...HINTS_09,
+  ...HINTS_10,
+  ...HINTS_11,
+  ...HINTS_12,
+};
+
+const ALL: readonly RemoteTask[] = [
   ...TASKS_01,
   ...TASKS_02,
   ...TASKS_03,
@@ -26,3 +54,5 @@ export const JAVA_TASKS: readonly RemoteTask[] = [
   ...TASKS_11,
   ...TASKS_12,
 ];
+
+export const JAVA_TASKS: readonly RemoteTask[] = ALL.map((t) => (HINTS[t.id] ? { ...t, help: HINTS[t.id] } : t));

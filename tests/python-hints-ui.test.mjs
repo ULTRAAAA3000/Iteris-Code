@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { contentReply } from "./content-mock.mjs";
 import { PYTHON_TASKS } from "../content/tasks/python/index.ts";
+import { TASKS } from "../content/tasks/index.ts";
 
 let JSDOM;
 try { ({ JSDOM } = await import("jsdom")); } catch { console.log("Потрібен jsdom: npm i --no-save jsdom"); process.exit(1); }
@@ -54,8 +55,12 @@ py.$("[data-ws=run]").click();
 await sleep(150);
 t("після запуску коду підказка лишається відкритою (панель не перемальовується)", py.$(".task-help")?.open === true && !!py.$("#ws-term")?.textContent.includes("Slug"));
 
-const go = await page("go/1");
-t("в інших курсів (Go) блоку підказки немає, нічого не змінилося", !go.$(".task-help") && !!go.$(".ws-tab"));
+// Контрольний урок: будь-який безкоштовний курс, де підказок ще немає (вибираємо з даних, щоб тест не ламався, коли підказки з'являються в наступних курсах)
+const bare = TASKS.find((x) => !x.premium && !x.help?.length);
+if (bare) {
+  const other = await page(bare.lesson);
+  t(`курс без підказок (${bare.lesson}): блоку підказки немає, нічого не змінилося`, !other.$(".task-help") && !!other.$(".ws-tab"));
+} else console.log("skip - усі курси вже мають підказки, контрольного уроку без підказок немає");
 
 console.log(`\nПройдено перевірок інтерфейсу підказок: ${ok}`);
 // Фоновий опитувач закритих курсів у застосунку (setInterval у main.ts) тримає jsdom живим, тож завершуємо процес явно, зберігаючи код виходу
