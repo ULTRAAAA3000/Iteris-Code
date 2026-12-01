@@ -21,11 +21,13 @@ export const RELEASES: readonly Release[] = [
   { date: "01.12.2026", items: [
     "Курс «Командний рядок» (Bash) повний: 110 уроків у 12 главах, по завданню до кожного уроку з перевіркою вашого скрипта. Від перших команд до помилок і надійних скриптів, аргументів, шаблонів і восьми підсумкових проєктів.",
     "У Bash є перемикач «Базовий / Просунутий»: 80 базових уроків і ще 30 просунутих, рівень можна змінити будь-коли.",
-    "Bash тепер на головній сторінці поруч з іншими курсами."
+    "Bash тепер на головній сторінці поруч з іншими курсами.",
+    "У кожному з 110 завдань JavaScript з'явилась згорнута підказка «💡 Підказка (за бажанням)»: відкривайте її, лише якщо застрягли, а якщо хочете розв'язати самі, просто не натискайте."
   ], en: [
     "The Command line (Bash) course is complete: 110 lessons in 12 chapters, with a task for every lesson and checking of your script. From the first commands to errors and reliable scripts, arguments, templates and eight final projects.",
     "Bash has the “Basic / Advanced” switch: 80 basic lessons plus 30 advanced ones, and you can change the level at any time.",
-    "Bash is now on the home page next to the other courses."
+    "Bash is now on the home page next to the other courses.",
+    "Each of the 110 JavaScript tasks now has a collapsed “💡 Hint (optional)”: open it only if you are stuck, and if you want to solve it yourself, just don't click it."
   ] },
   { date: "29.11.2026", items: [
     "Курс TypeScript тепер повний: 110 уроків у 12 главах і по завданню до кожного уроку з перевіркою вашого коду.",

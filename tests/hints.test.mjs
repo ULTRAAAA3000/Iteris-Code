@@ -1,18 +1,23 @@
-// Підказки до завдань курсів C, TypeScript, Go, Java, Python і Git: у кожного завдання є згорнута підказка з 2–3 абзаців, текст охайний, розмітка воркспейсу правильна.
+// Підказки до завдань усіх курсів, де вони є: у кожного завдання є згорнута підказка з 2–3 абзаців, текст охайний, розмітка воркспейсу правильна.
+// Курси знаходяться з даних (усі, де хоча б в одного завдання є help), тож новий курс додавати в цей файл не треба: раніше кожна гілка з підказками правила тут один список і конфліктувала з іншими.
 // Запуск: node tests/hints.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { C_TASKS } from "../content/tasks/c/index.ts";
-import { TS_TASKS } from "../content/tasks/ts/index.ts";
-import { GO_TASKS } from "../content/tasks/go/index.ts";
-import { JAVA_TASKS } from "../content/tasks/java/index.ts";
-import { PYTHON_TASKS } from "../content/tasks/python/index.ts";
-import { GIT_TASKS } from "../content/tasks/git/index.ts";
+import { TASKS } from "../content/tasks/index.ts";
 
 let passed = 0;
 const test = async (name, fn) => { await fn(); passed++; console.log("ok  -", name); };
 
-const courses = [["c", C_TASKS], ["ts", TS_TASKS], ["go", GO_TASKS], ["java", JAVA_TASKS], ["python", PYTHON_TASKS], ["git", GIT_TASKS]];
+// Курси, у яких підказки вже є й не можуть зникнути (страховка від випадкового видалення); нові курси з підказками додавати сюди не обов'язково
+const REQUIRED = ["c", "cpp", "ts", "go", "java", "python", "git", "js", "html"];
+const byCourse = new Map();
+for (const t of TASKS) { if (!byCourse.has(t.course)) byCourse.set(t.course, []); byCourse.get(t.course).push(t); }
+const courses = [...byCourse].filter(([, list]) => list.some((t) => t.help?.length));
+
+await test("курси з підказками знайдено з даних, і жоден із відомих курсів їх не втратив", () => {
+  const found = new Set(courses.map(([lang]) => lang));
+  for (const lang of REQUIRED) assert.ok(found.has(lang), `курс ${lang} більше не має підказок`);
+});
 
 for (const [lang, tasks] of courses) {
   const files = [];
