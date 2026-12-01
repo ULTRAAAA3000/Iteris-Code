@@ -42,6 +42,7 @@ export function workspaceHTML(v: View): string {
           <h2>Практичне завдання: ${escA(t.title)} ${badge}</h2>
           <div class="callout"><b>Навіщо це в роботі.</b> ${t.context}</div>
           ${t.brief.map((x) => `<p>${x}</p>`).join("")}
+          ${t.help?.length ? `<details class="task-help"><summary>💡 Підказка (за бажанням)</summary>${t.help.map((x) => `<p>${x}</p>`).join("")}</details>` : ""}
           <p class="dash-muted">Нагорода: ${t.xp} XP${isTaskPassed(t.id) ? " · вже розв'язано ✓" : ""}</p>
         </section>
       </div>
