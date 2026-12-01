@@ -1,7 +1,7 @@
 // GET /api/progress — список пройдених уроків і розв'язаних завдань; POST — відмітити / зняти відмітку (lessonIds: ["python/3"])
 import { blockedFor, blockedResponse } from "../../lib/course-block.ts";
 import type { Env } from "../../lib/env.ts";
-import { bumpStreak, currentUser, effectiveStreak, json, sameOrigin } from "../../lib/session.ts";
+import { currentUser, effectiveStreak, json, sameOrigin } from "../../lib/session.ts";
 
 const ID = /^[a-z]{2,12}\/[1-9]\d{0,2}$/;
 
@@ -41,7 +41,5 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   // Первинна синхронізація локального прогресу (sync) не вважається новою активністю
   if (body.sync === true) return json({ ok: true, streak: effectiveStreak(u) });
 
-  const streak = bumpStreak(u);
-  await env.DB.prepare("UPDATE users SET streak_count = ?1, last_active_at = CURRENT_TIMESTAMP WHERE id = ?2").bind(streak, u.id).run();
-  return json({ ok: true, streak, streakToday: true });
+  return json({ ok: true, streak: effectiveStreak(u) });
 };

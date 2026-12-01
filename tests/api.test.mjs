@@ -129,9 +129,9 @@ await test("прогрес: валідація, відмітка, зняття �
   assert.equal((await P({ lessonIds: [] })).status, 400);
   assert.equal((await P({ lessonIds: ["python/1"] }, { origin: "https://evil.example" })).status, 403);
   let r = await P({ lessonIds: ["python/1"], done: true });
-  assert.equal(r.data.streak, 1);
+  assert.equal(r.data.streak, 0, "ручна відмітка уроку серію не продовжує");
   r = await P({ lessonIds: ["python/2", "python/1"], done: true });
-  assert.equal(r.data.streak, 1, "у той самий день стрік не росте");
+  assert.equal(r.data.streak, 0);
   assert.deepEqual((await call(progressGet, req("/api/progress", { cookie }))).data.lessonIds.sort(), ["python/1", "python/2"]);
   await P({ lessonIds: ["python/2"], done: false });
   assert.deepEqual((await call(progressGet, req("/api/progress", { cookie }))).data.lessonIds, ["python/1"]);
@@ -162,7 +162,7 @@ await test("дашборд: уроки, остання активність, к�
   assert.equal(r.data.recentSubmissions.length, 2);
   const today = new Date().toISOString().slice(0, 10);
   assert.equal(r.data.activity[today], 4 + 2);
-  assert.equal(r.data.user.streak, 1);
+  assert.equal(r.data.user.streak, 0);
 });
 await test("завдання: авторизація, валідація, перевірка Pro на сервері", async () => {
   const C = (body, o = {}) => call(complete, req("/api/progress/complete", { method: "POST", body, cookie, ...o }));
