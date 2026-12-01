@@ -119,13 +119,14 @@ export const publicUser = (u: UserRow): PublicUser => ({
   streakToday: streakExtendedToday(u),
   nick: u.nick ?? null,
   avatarId: u.avatar_id ?? null,
+  frameId: u.frame_id ?? null,
 });
 
 export async function currentUser(request: Request, env: Env): Promise<UserRow | null> {
   const s = await readSessionData(request, env);
   if (!s) return null;
   const row = await env.DB.prepare(
-    "SELECT id, email, name, avatar_url, is_pro, pro_until, streak_count, last_active_at, nick, avatar_id, session_ver, blocked FROM users WHERE id = ?1"
+    "SELECT id, email, name, avatar_url, is_pro, pro_until, streak_count, last_active_at, nick, avatar_id, frame_id, session_ver, blocked FROM users WHERE id = ?1"
   ).bind(s.uid).first<UserRow & { session_ver?: number | null; blocked?: number | null }>();
   if (!row || row.blocked === 1 || (row.session_ver ?? 0) !== s.v) return null;   // сесію відкликано (змінено пароль або «вийти всюди»)
   return row;

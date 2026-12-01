@@ -1,5 +1,6 @@
 // Візуалізації кабінету: кільця прогресу, радар навичок, графік активності, нагороди за серію, вітання.
 // Лише HTML-рядки без залежності від DOM і auth.ts (щоб не створювати цикл імпортів). Анімації описані в stage2.css.
+import type { DashboardData } from "./types.ts";
 import { escA, pl } from "./util.ts";
 import { levelInfo, STREAK_BONUS, STREAK_MILESTONES } from "./xp.ts";
 
@@ -86,4 +87,13 @@ export function medalsCard(streak: number): string {
   return `<section class="card medals-card"><h3>Нагороди за серію</h3>
     <ol class="medals" aria-label="Нагороди за серію занять">${items}</ol>
     <p class="dash-muted">Отримано ${got} з ${STREAK_MILESTONES.length}. Серія росте щодня, коли ви проходите урок або завдання.</p></section>`;
+}
+
+export function questsCard(q: NonNullable<DashboardData["quests"]>): string {
+  const rows = q.quests.map((x) => `<li class="quest${x.done ? " done" : ""}"><div class="quest-top"><b>${escA(x.title)}</b><span class="quest-xp">${x.done ? "✓ " : ""}+${x.xp} XP</span></div>
+    <div class="quest-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${x.goal}" aria-valuenow="${x.progress}"><i style="width:${Math.round((x.progress / x.goal) * 100)}%"></i></div><small>${x.progress} з ${x.goal}</small></li>`).join("");
+  const left = Math.max(0, Math.ceil((Date.parse(q.ends) - Date.now()) / 86400000));
+  return `<section class="card quests-card"><h3>Квести тижня</h3>
+    <ul class="quests">${rows}</ul>
+    <p class="dash-muted">Новий набір через ${left} ${pl(left, "день", "дні", "днів")}. Виконано квестів: ${q.completed}. За квести відкриваються <a href="/profile">рамки аватарки</a>.</p></section>`;
 }

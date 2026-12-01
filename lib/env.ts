@@ -50,6 +50,7 @@ export interface UserRow {
   /** Публічний профіль (етап 4): нікнейм, вибраний герой-аватарка */
   nick?: string | null;
   avatar_id?: string | null;
+  frame_id?: string | null;
 }
 
 export interface PublicUser {
@@ -65,4 +66,5 @@ export interface PublicUser {
   /** Нікнейм публічного профілю (задається один раз) і вибраний герой-аватарка */
   nick?: string | null;
   avatarId?: string | null;
+  frameId?: string | null;
 }

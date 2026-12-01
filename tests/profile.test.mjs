@@ -81,7 +81,7 @@ await test("API налаштувань: гість отримує 401, чужи�
 });
 await test("новий користувач: ніка немає, профіль закритий, героя немає", async () => {
   const r = await call(getProfile, req("/api/profile", { cookie: c1 }));
-  assert.deepEqual(r.data, { nick: null, avatarId: null, bio: "", public: false });
+  assert.deepEqual(r.data, { nick: null, avatarId: null, frameId: null, frames: [], bio: "", public: false });
 });
 await test("відкрити профіль без ніка не можна", async () => {
   const r = await call(postProfile, req("/api/profile", { method: "POST", cookie: c1, body: { public: true } }));

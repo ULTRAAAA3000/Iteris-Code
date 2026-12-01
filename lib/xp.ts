@@ -5,9 +5,10 @@ import type { Env, UserRow } from "./env.ts";
 import { effectiveStreak } from "./session.ts";
 import { LESSONS } from "../content/lessons.js";
 import { practiceById } from "./practice.ts";
+import { questEvents, questsInfo } from "./quests.ts";
 import { isLevel, LESSON_XP, STREAK_BONUS, STREAK_MILESTONES, type Level } from "../src/xp.ts";
 
-export interface XpEvent { amount: number; reason: "lesson" | "task" | "streak"; ref: string }
+export interface XpEvent { amount: number; reason: "lesson" | "task" | "streak" | "quest"; ref: string }
 
 export const lessonExists = (id: string): boolean => {
   const [k, n] = id.split("/");
@@ -37,6 +38,7 @@ export async function syncXp(env: Pick<Env, "DB">, u: Pick<UserRow, "id" | "stre
   const streak = effectiveStreak(u);
   for (const m of STREAK_MILESTONES) if (streak >= m) want.push({ amount: STREAK_BONUS[m], reason: "streak", ref: String(m) });
 
+  want.push(...questEvents(await questsInfo(env, u.id)));
   const gained = want.filter((e) => !owned.has(e.reason + ":" + e.ref));
   if (gained.length) {
     await env.DB.prepare("INSERT OR IGNORE INTO xp_events (user_id, amount, reason, ref) SELECT ?1, json_extract(value, '$.amount'), json_extract(value, '$.reason'), json_extract(value, '$.ref') FROM json_each(?2)")

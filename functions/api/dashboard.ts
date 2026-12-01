@@ -3,6 +3,7 @@ import type { Env } from "../../lib/env.ts";
 import { factFor } from "../../lib/facts.ts";
 import { goalInfo } from "../../lib/goal.ts";
 import { currentUser, json, publicUser } from "../../lib/session.ts";
+import { questsInfo } from "../../lib/quests.ts";
 import { loadOnboarding, syncXp } from "../../lib/xp.ts";
 
 interface Row { [k: string]: string | number }
@@ -43,6 +44,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     recentSubmissions: subs.map((r) => ({ taskId: String(r.task_id), passed: !!r.is_passed, at: String(r.created_at) })),
     activity,
     xp: xp.total,
+    quests: await questsInfo(env, u.id),
     onboarding,
     goal,   // денна ціль: скільки кроків заплановано й зроблено сьогодні
     days,

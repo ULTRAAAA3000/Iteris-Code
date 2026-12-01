@@ -38,12 +38,15 @@ export interface PublicUser {
   /** Нікнейм публічного профілю (задається один раз) і вибраний герой-аватарка */
   nick?: string | null;
   avatarId?: string | null;
+  frameId?: string | null;
 }
 
 /** GET /api/u?nick=…: відкриті дані профілю (дзеркало lib/profile.ts) */
 export interface PublicProfile {
   nick: string;
   avatarId: string | null;
+  frame: string | null;
+  frames: string[];
   bio: string;
   since: string | null;
   xp: number;
@@ -57,7 +60,7 @@ export interface PublicProfile {
 }
 
 /** GET /api/profile: свої налаштування профілю */
-export interface ProfileSettings { nick: string | null; avatarId: string | null; bio: string; public: boolean }
+export interface ProfileSettings { nick: string | null; avatarId: string | null; frameId: string | null; frames: string[]; bio: string; public: boolean }
 
 /** Плашка «Цікавий факт»: новий запис раз на 5 годин, про напрямок, який обрала людина */
 export interface DailyFact { id: string; lang: string; kind: "fact" | "tip"; text: string; nextAt: string }
@@ -75,6 +78,8 @@ export interface DashboardData {
   onboarding?: { level: "beginner" | "intermediate" | "advanced"; courses: string[] } | null;
   days?: Record<string, { l: string[]; t: string[] }>;
   fact?: DailyFact | null;
+  /** Квести поточного тижня (пн–нд, UTC) і скільки квестів виконано за весь час */
+  quests?: { week: string; ends: string; quests: { id: string; title: string; goal: number; xp: number; progress: number; done: boolean }[]; completed: number };
   /** Денна ціль: заплановано й зроблено кроків сьогодні */
   goal?: GoalInfo;
 }
