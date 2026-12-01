@@ -1,4 +1,4 @@
-import { BASH_TASKS } from "./bash.ts";
+import { BASH_TASKS } from "./bash/index.ts";
 import { C_TASKS } from "./c/index.ts";
 import { CPP_TASKS } from "./cpp/index.ts";
 import { CSS_TASKS } from "./css/index.ts";
