@@ -131,6 +131,10 @@ const ppws = await page({ me: user, dash, hash: "#/lesson/cpp/1" });
 await sleep(60);
 t("завдання C++: підказка згорнута за замовчуванням і відкривається за кліком", !!ppws.$("details.task-help") && !ppws.$("details.task-help").open && ppws.$$("details.task-help p").length >= 2 && (ppws.$("details.task-help summary").click(), ppws.$("details.task-help").open === true));
 
+const hws = await page({ me: user, dash, hash: "#/lesson/html/1" });
+await sleep(60);
+t("завдання HTML: підказка згорнута за замовчуванням і містить теги як текст", !!hws.$("details.task-help") && !hws.$("details.task-help").open && hws.$$("details.task-help p").length >= 2 && hws.$("details.task-help code").textContent.startsWith("<"));
+
 await ws.run();
 t("запуск із заготовкою: тести падають, XP не дається", ws.term().includes("✗") && ws.term().includes("Пройдено 1 з 5") && !ws.$(".ws-win"));
 ws.type(SOLUTIONS["js-safe-city"]);
