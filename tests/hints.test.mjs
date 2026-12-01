@@ -1,18 +1,19 @@
-// Підказки до завдань курсів C і TypeScript: у кожного завдання є згорнута підказка з 2–3 абзаців, текст охайний, розмітка воркспейсу правильна.
+// Підказки до завдань курсів C, TypeScript і HTML: у кожного завдання є згорнута підказка з 2–3 абзаців, текст охайний, розмітка воркспейсу правильна.
 // Запуск: node tests/hints.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { C_TASKS } from "../content/tasks/c/index.ts";
 import { TS_TASKS } from "../content/tasks/ts/index.ts";
+import { HTML_TASKS } from "../content/tasks/html/index.ts";
 
 let passed = 0;
 const test = async (name, fn) => { await fn(); passed++; console.log("ok  -", name); };
 
-const courses = [["c", C_TASKS], ["ts", TS_TASKS]];
+const courses = [["c", C_TASKS, 12], ["ts", TS_TASKS, 12], ["html", HTML_TASKS, 8]];
 
-for (const [lang, tasks] of courses) {
+for (const [lang, tasks, chapters] of courses) {
   const files = [];
-  for (let n = 1; n <= 12; n++) {
+  for (let n = 1; n <= chapters; n++) {
     const ch = String(n).padStart(2, "0");
     files.push([ch, (await import(`../content/tasks/${lang}/hints-ch${ch}.ts`))[`HINTS_${ch}`]]);
   }
