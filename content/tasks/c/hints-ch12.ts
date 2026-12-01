@@ -7,7 +7,7 @@ export const HINTS_12: Record<string, readonly string[]> = {
   ],
   "c-project-calculator": [
     "Граматика будується шарами: <code>factor</code> розбирає число, унарний мінус або вираз у дужках, <code>term</code> повторює <code>factor</code> через <code>*</code> і <code>/</code>, а <code>expr</code> повторює <code>term</code> через <code>+</code> і <code>-</code>. Цикл у кожному шарі робить операції ліво-асоціативними.",
-    "Усередині дужок викликайте <code>expr</code> знову й перед цим збільште <code>p->depth</code>: якщо воно перевищило <code>MAX_DEPTH</code>, повідомте <code>ERR_DEPTH</code>. Після закриття дужок глибину зменшіть. Нестачу закривної дужки позначайте <code>ERR_PAREN</code>.",
+    "Усередині дужок викликайте <code>expr</code> знову й перед цим збільште <code>p-&gt;depth</code>: якщо воно перевищило <code>MAX_DEPTH</code>, повідомте <code>ERR_DEPTH</code>. Після закриття дужок глибину зменшіть. Нестачу закривної дужки позначайте <code>ERR_PAREN</code>.",
     "Результат кожного <code>*</code>, <code>+</code> і <code>-</code> пропускайте через <code>checked</code>, щоб діапазон не вийшов за межу. Перед діленням перевірте дільник на нуль (<code>ERR_DIV0</code>). Зайвий токен після виразу чи порожній вираз — <code>ERR_SYNTAX</code>.",
   ],
   "c-project-arena": [
