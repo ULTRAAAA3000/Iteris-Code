@@ -3,7 +3,7 @@
 // а зняття й повторна відмітка уроку нічого не накручують.
 import type { Env, UserRow } from "./env.ts";
 import { effectiveStreak } from "./session.ts";
-import { LESSONS } from "../content/lessons.js";
+import { courseExists, lessonCount } from "./lessons.ts";
 import { practiceById } from "./practice.ts";
 import { questEvents, questsInfo } from "./quests.ts";
 import { isLevel, LESSON_XP, STREAK_BONUS, STREAK_MILESTONES, type Level } from "../src/xp.ts";
@@ -12,10 +12,9 @@ export interface XpEvent { amount: number; reason: "lesson" | "task" | "streak" 
 
 export const lessonExists = (id: string): boolean => {
   const [k, n] = id.split("/");
-  const list = Object.prototype.hasOwnProperty.call(LESSONS, k) ? LESSONS[k] : undefined;
-  return !!list && /^[1-9]\d{0,2}$/.test(n) && +n <= list.length;
+  return /^[1-9]\d{0,2}$/.test(n) && +n <= lessonCount(k);
 };
-export const courseExists = (k: string): boolean => Object.prototype.hasOwnProperty.call(LESSONS, k);
+export { courseExists };
 
 export async function xpTotal(env: Pick<Env, "DB">, userId: string): Promise<number> {
   const r = await env.DB.prepare("SELECT COALESCE(SUM(amount), 0) AS s FROM xp_events WHERE user_id = ?1").bind(userId).first<{ s: number }>();

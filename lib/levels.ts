@@ -1,12 +1,12 @@
 // Рівень проходження курсу: «base» (лише базові уроки) або «adv» (усі, з просунутими). Рівні мають курси, де є уроки з adv: true (поки Go).
 // Немає рядка в БД: базовий. Урок завжди доступний за прямим посиланням, рівень лише визначає, що показують списки, шлях і прогрес.
-import { LESSONS } from "../content/lessons.js";
+import { lessonMeta } from "./lessons.ts";
 import type { Env } from "./env.ts";
 
 export type CourseLevel = "base" | "adv";
 export const isLevel = (v: unknown): v is CourseLevel => v === "base" || v === "adv";
 /** Чи є в курсі просунуті уроки, тобто чи має сенс перемикач */
-export const hasLevels = (course: string): boolean => Object.prototype.hasOwnProperty.call(LESSONS, course) && LESSONS[course].some((l: { adv?: boolean }) => l.adv);
+export const hasLevels = (course: string): boolean => !!lessonMeta(course)?.some((l) => l.adv);
 
 export async function loadLevels(env: Pick<Env, "DB">, userId: string): Promise<Record<string, CourseLevel>> {
   const { results } = await env.DB.prepare("SELECT course, level FROM user_course_levels WHERE user_id = ?1").bind(userId).all<{ course: string; level: string }>();
