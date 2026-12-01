@@ -3,6 +3,7 @@ import type { Env } from "../../lib/env.ts";
 import { factFor } from "../../lib/facts.ts";
 import { goalInfo } from "../../lib/goal.ts";
 import { currentUser, json, publicUser } from "../../lib/session.ts";
+import { weeklyBoard } from "../../lib/leaderboard.ts";
 import { questsInfo } from "../../lib/quests.ts";
 import { loadOnboarding, syncXp } from "../../lib/xp.ts";
 
@@ -45,6 +46,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     activity,
     xp: xp.total,
     quests: await questsInfo(env, u.id),
+    board: await weeklyBoard(env, u.id),
     onboarding,
     goal,   // денна ціль: скільки кроків заплановано й зроблено сьогодні
     days,

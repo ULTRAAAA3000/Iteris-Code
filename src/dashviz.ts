@@ -1,5 +1,7 @@
 // Візуалізації кабінету: кільця прогресу, радар навичок, графік активності, нагороди за серію, вітання.
 // Лише HTML-рядки без залежності від DOM і auth.ts (щоб не створювати цикл імпортів). Анімації описані в stage2.css.
+import { frameClass } from "./data/frames.ts";
+import { idolImg } from "./profile.ts";
 import type { DashboardData } from "./types.ts";
 import { escA, pl } from "./util.ts";
 import { levelInfo, STREAK_BONUS, STREAK_MILESTONES } from "./xp.ts";
@@ -96,4 +98,12 @@ export function questsCard(q: NonNullable<DashboardData["quests"]>): string {
   return `<section class="card quests-card"><h3>Квести тижня</h3>
     <ul class="quests">${rows}</ul>
     <p class="dash-muted">Новий набір через ${left} ${pl(left, "день", "дні", "днів")}. Виконано квестів: ${q.completed}. За квести відкриваються <a href="/profile">рамки аватарки</a>.</p></section>`;
+}
+
+export function boardCard(b: NonNullable<DashboardData["board"]>): string {
+  const rows = b.top.map((r) => `<li class="board-row${r.me ? " me" : ""}"><b class="board-rank">${r.rank}</b>${idolImg(r.avatarId, ("board-ava " + frameClass(r.frame)).trim())}<a href="/u/${escA(r.nick)}">@${escA(r.nick)}</a><span>${r.xp} XP</span></li>`).join("");
+  const mine = b.myRank ? `Ви: ${b.myRank}-е місце з ${b.players}, ${b.myXp} XP цього тижня.` : "Ви ще не заробили XP цього тижня: пройдіть урок, і ви з'явитесь у рейтингу.";
+  return `<section class="card board-card"><h3>Рейтинг тижня</h3>
+    ${rows ? `<ol class="board">${rows}</ol>` : `<p class="dash-muted">Поки що в рейтингу нікого немає.</p>`}
+    <p class="dash-muted">${mine} У списку лише відкриті профілі: <a href="/profile">відкрити свій</a>. Рейтинг оновлюється щопонеділка.</p></section>`;
 }

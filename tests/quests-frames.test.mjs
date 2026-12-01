@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 
 import { createSession } from "../lib/session.ts";
 import { ensureSchema } from "../lib/schema.ts";
+import { weeklyBoard } from "../lib/leaderboard.ts";
 import { questsInfo } from "../lib/quests.ts";
 import { syncXp } from "../lib/xp.ts";
 import { onRequestGet as profileGet, onRequestPost as profilePost } from "../functions/api/profile.ts";
@@ -112,6 +113,22 @@ await test("профіль: рамку можна обрати лише відк
   assert.equal((await post(profilePost, "/api/profile", { frameId: "copper" }, "u2")).status, 403);
   const off = await post(profilePost, "/api/profile", { frameId: null }, "u1");
   assert.equal((await off.json()).profile.frameId, null);
+});
+
+await test("рейтинг тижня: лише відкриті профілі в списку, місце рахується серед усіх, минулий тиждень не береться", async () => {
+  sqlite.prepare("INSERT INTO users (id, email, name, nick, profile_public) VALUES ('p1','p1@x.example','P','pub_one',1),('p2','p2@x.example','P','closed_two',0),('p3','p3@x.example','P','pub_three',1)").run();
+  const xp = (u, n, at = now) => sqlite.prepare("INSERT INTO xp_events (user_id, amount, reason, ref, created_at) VALUES (?1,?2,'lesson',?3,?4)").run(u, n, crypto.randomUUID(), at);
+  xp("p1", 500); xp("p2", 900); xp("p3", 100); xp("p3", 9999, lastWeek);
+  const b = await weeklyBoard(env, "u2");
+  assert.deepEqual(b.top.map((r) => r.nick), ["pub_one", "pub_three"]);
+  assert.ok(!JSON.stringify(b).includes("closed_two"));
+  assert.equal(b.myRank, null);
+  const me = await weeklyBoard(env, "p3");
+  assert.equal(me.myXp, 100);
+  assert.equal(me.myRank, me.players);
+  assert.equal(me.top.find((r) => r.nick === "pub_three").me, true);
+  const d = await (await get(dashboardApi, "/api/dashboard", "u1")).json();
+  assert.ok(Array.isArray(d.board.top) && d.board.players >= 3);
 });
 
 console.log(`\nУсі перевірки квестів і рамок пройдено: ${passed}`);
