@@ -31,7 +31,7 @@
 | `bash-ssh-config` | 54 (глава 06) |
 | `bash-processes-signals` | 74 (глава 08) |
 
-Старий `content/tasks/bash.ts` і `tests/solutions/bash.mjs` не чіпайте, доки курс не підключають до сайту (крок 7 процесу): тоді їх замінюють новими файлами, а `BASH_TASKS` у `content/tasks/index.ts` — на `BASH_TASKS` з `content/tasks/bash/index.ts`.
+Курс підключено до сайту 01.12.2026: старий `content/tasks/bash.ts` видалено, `tests/solutions/bash.mjs` збирає еталони з `bash-chNN.mjs`, а `BASH_TASKS` у `content/tasks/index.ts` береться з `content/tasks/bash/index.ts`.
 
 ## 3. Версія й середовище
 
@@ -78,4 +78,4 @@ echo "значення: \${HOME:-немає}"`,
 
 ## 9. Перед пушем
 
-`npm run check` і `node tests/bash-course.test.mjs`. Гілка `feature-bash-course-levels`, коміти `Bash course: chapter NN complete` (допустимі проміжні `chapter NN lessons A–B`). Курс не підключають до сайту, поки не написано всі глави (у PR пишіть `WIP`).
+`npm run check` і `node tests/bash-course.test.mjs`. Гілка `feature-bash-course-levels`, коміти `Bash course: chapter NN complete` (допустимі проміжні `chapter NN lessons A–B`). Курс підключено до сайту.
