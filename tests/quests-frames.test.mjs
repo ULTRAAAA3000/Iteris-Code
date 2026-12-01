@@ -1,0 +1,117 @@
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+
+import { createSession } from "../lib/session.ts";
+import { ensureSchema } from "../lib/schema.ts";
+import { questsInfo } from "../lib/quests.ts";
+import { syncXp } from "../lib/xp.ts";
+import { onRequestGet as profileGet, onRequestPost as profilePost } from "../functions/api/profile.ts";
+import { onRequestGet as dashboardApi } from "../functions/api/dashboard.ts";
+import { questsOfWeek, weekEnd, weekStart } from "../src/data/quests.ts";
+import { FRAMES, unlockedFrames } from "../src/data/frames.ts";
+
+const sqlite = new DatabaseSync(":memory:");
+const stmt = (q) => ({
+  q, p: [],
+  bind(...a) { this.p = a; return this; },
+  async first() { return sqlite.prepare(q).get(...this.p) ?? null; },
+  async all() { return { results: sqlite.prepare(q).all(...this.p) }; },
+  async run() { const r = sqlite.prepare(q).run(...this.p); return { success: true, meta: { changes: Number(r.changes) } }; },
+});
+const DB = { prepare: stmt, async batch(list) { const out = []; for (const s of list) out.push(/^\s*select/i.test(s.q) ? await s.all() : await s.run()); return out; } };
+const env = { DB, SESSION_SECRET: "s".repeat(40) };
+await ensureSchema(env);
+
+let passed = 0;
+const test = async (name, fn) => { await fn(); passed++; console.log("ok  -", name); };
+sqlite.prepare("INSERT INTO users (id, email, name) VALUES ('u1','anna@x.example','A'),('u2','bob@x.example','B')").run();
+const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+const lastWeek = new Date(Date.now() - 8 * 86400000).toISOString().slice(0, 19).replace("T", " ");
+const lesson = (u, id, at = now) => sqlite.prepare("INSERT INTO user_progress (user_id, lesson_id, completed_at) VALUES (?1,?2,?3)").run(u, id, at);
+const task = (u, id, ok = 1, at = now) => sqlite.prepare("INSERT INTO task_submissions (id, user_id, task_id, code, is_passed, created_at) VALUES (?1,?2,?3,'x',?4,?5)").run(crypto.randomUUID(), u, id, ok, at);
+const cookie = async (id) => "session=" + (await createSession(env, id));
+const origin = "https://iteris-code.pages.dev";
+const get = async (fn, path, id) => fn({ request: new Request(origin + path, { headers: { Cookie: await cookie(id) } }), env });
+const post = async (fn, path, body, id) => fn({ request: new Request(origin + path, { method: "POST", headers: { Origin: origin, "Content-Type": "application/json", Cookie: await cookie(id) }, body: JSON.stringify(body) }), env });
+const userRow = (id) => sqlite.prepare("SELECT id, streak_count, last_active_at FROM users WHERE id = ?1").get(id);
+
+await test("тиждень починається в понеділок (UTC), набір із трьох квестів стабільний і різних типів", () => {
+  assert.equal(weekStart(Date.parse("2026-12-01T10:00:00Z")), "2026-11-30");
+  assert.equal(weekStart(Date.parse("2026-11-30T00:00:00Z")), "2026-11-30");
+  assert.equal(weekStart(Date.parse("2026-12-06T23:59:59Z")), "2026-11-30");
+  assert.equal(weekStart(Date.parse("2026-12-07T00:00:00Z")), "2026-12-07");
+  assert.equal(weekEnd("2026-11-30"), "2026-12-07");
+  const q = questsOfWeek("2026-11-30");
+  assert.equal(q.length, 3);
+  assert.deepEqual(q.map((x) => x.kind).sort(), ["days", "lessons", "tasks"]);
+  assert.deepEqual(questsOfWeek("2026-11-30"), q);
+  assert.notDeepEqual(questsOfWeek("2026-12-07"), q);
+});
+
+await test("прогрес квестів рахує лише поточний тиждень, унікальні завдання й різні дні", async () => {
+  for (let i = 1; i <= 12; i++) lesson("u1", "go/" + i);
+  lesson("u1", "go/50", lastWeek);
+  for (let i = 1; i <= 7; i++) task("u1", "go-t" + i);
+  task("u1", "go-t1");
+  task("u1", "go-t9", 0);
+  const info = await questsInfo(env, "u1");
+  const by = Object.fromEntries(info.quests.map((x) => [x.id, x]));
+  const kinds = questsOfWeek(info.week);
+  const lessonsQ = kinds.find((x) => x.kind === "lessons"), tasksQ = kinds.find((x) => x.kind === "tasks"), daysQ = kinds.find((x) => x.kind === "days");
+  assert.equal(by[lessonsQ.id].progress, Math.min(lessonsQ.goal, 12));
+  assert.equal(by[tasksQ.id].progress, Math.min(tasksQ.goal, 7));
+  assert.equal(by[daysQ.id].progress, 1);
+  assert.equal(by[daysQ.id].done, false);
+  assert.equal(by[lessonsQ.id].done, true);
+  assert.equal(by[tasksQ.id].done, true);
+  assert.equal((await questsInfo(env, "u2")).quests.every((x) => x.progress === 0), true);
+});
+
+await test("нагорода за квест видається один раз, повторна синхронізація XP нічого не додає", async () => {
+  const a = await syncXp(env, userRow("u1"));
+  const quests = a.gained.filter((e) => e.reason === "quest");
+  assert.equal(quests.length, 2);
+  const kinds = questsOfWeek(weekStart(Date.now()));
+  const expected = kinds.filter((x) => x.kind !== "days").reduce((s, x) => s + x.xp, 0);
+  assert.equal(quests.reduce((s, e) => s + e.amount, 0), expected);
+  const b = await syncXp(env, userRow("u1"));
+  assert.equal(b.gained.length, 0);
+  assert.equal((await questsInfo(env, "u1")).completed, 2);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM xp_events WHERE user_id = 'u1' AND reason = 'quest'").get().n, 2);
+});
+
+await test("кабінет віддає квести тижня", async () => {
+  const r = await get(dashboardApi, "/api/dashboard", "u1");
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.equal(d.quests.quests.length, 3);
+  assert.equal(d.quests.completed, 2);
+  assert.equal(d.quests.week, weekStart(Date.now()));
+});
+
+await test("рамки: правила відкриття за статистикою", () => {
+  const none = { lessons: 0, level: 1, streakBest: 0, coursesDone: 0, quests: 0 };
+  assert.deepEqual(unlockedFrames(none), []);
+  assert.deepEqual(unlockedFrames({ ...none, lessons: 1 }), ["copper"]);
+  assert.equal(unlockedFrames({ lessons: 99, level: 99, streakBest: 99, coursesDone: 1, quests: 99 }).length, FRAMES.length);
+  assert.ok(unlockedFrames({ ...none, quests: 3 }).includes("neon"));
+  assert.ok(!unlockedFrames({ ...none, quests: 2 }).includes("neon"));
+});
+
+await test("профіль: рамку можна обрати лише відкриту, чужі й вигадані id відхиляються", async () => {
+  const g = await (await get(profileGet, "/api/profile", "u1")).json();
+  assert.ok(g.frames.includes("copper"));
+  assert.ok(!g.frames.includes("legend"));
+  assert.equal(g.frameId, null);
+  assert.equal((await post(profilePost, "/api/profile", { frameId: "legend" }, "u1")).status, 403);
+  assert.equal((await post(profilePost, "/api/profile", { frameId: "nope" }, "u1")).status, 400);
+  assert.equal((await post(profilePost, "/api/profile", { frameId: "__proto__" }, "u1")).status, 400);
+  const ok = await post(profilePost, "/api/profile", { frameId: "copper" }, "u1");
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).profile.frameId, "copper");
+  assert.equal((await post(profilePost, "/api/profile", { frameId: "copper" }, "u2")).status, 403);
+  const off = await post(profilePost, "/api/profile", { frameId: null }, "u1");
+  assert.equal((await off.json()).profile.frameId, null);
+});
+
+console.log(`\nУсі перевірки квестів і рамок пройдено: ${passed}`);

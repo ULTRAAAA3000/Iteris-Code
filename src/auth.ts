@@ -8,7 +8,8 @@ import { navigate, pathOf } from "./router.ts";
 import { tr } from "./i18n.ts";
 import type { DashboardData, PublicUser } from "./types.ts";
 import { calendarCard, factCard, goalCard, levelCard, pathCard, streakCard, streakRiskCard } from "./cabinet.ts";
-import { activityCard, avatarRing, greeting, heroChips, heroFx, medalsCard, radarCard, ring } from "./dashviz.ts";
+import { frameClass } from "./data/frames.ts";
+import { activityCard, avatarRing, greeting, heroChips, heroFx, medalsCard, questsCard, radarCard, ring } from "./dashviz.ts";
 import { onboardingHtml, setOnboarding } from "./onboarding.ts";
 import { escA, pl } from "./util.ts";
 
@@ -47,6 +48,14 @@ export const post = <T = unknown>(path: string, body: unknown = {}) =>
   api<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 const avatar = (u: PublicUser, big = false): string =>
+  framed(u.frameId, plainAvatar(u, big));
+
+const framed = (frame: string | null | undefined, html: string): string => {
+  const c = frameClass(frame);
+  return c ? html.replace('class="avatar', `class="avatar ${c}`) : html;
+};
+
+const plainAvatar = (u: PublicUser, big = false): string =>
   idolById(u.avatarId)
     ? `<img class="avatar idol${big ? " big" : ""}" src="${idolSrc(u.avatarId as string)}" alt="" width="${big ? 72 : 34}" height="${big ? 72 : 34}" style="background:${(idolById(u.avatarId) as { color: string }).color}">`
     : safeImg(u.avatarUrl)
@@ -316,6 +325,7 @@ function full(d: DashboardData): string {
         ${activityCard(d.activity)}
         ${radarCard(radarItems)}
         ${medalsCard(u.streak)}
+        ${d.quests ? questsCard(d.quests) : ""}
       </div>
       <section><h2 class="section-title">Карта навичок</h2><div class="skills">${skills}</div></section>
       ${calendarCard(d)}
