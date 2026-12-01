@@ -22,7 +22,7 @@ export const HINTS_04: Record<string, readonly string[]> = {
   ],
   "c-vec-push": [
     "Якщо <code>len == cap</code>, обчисліть нову ємність: 2, якщо вектор порожній, інакше вдвічі більше. Подвоєння робить додавання дешевим у середньому.",
-    "Результат <code>realloc</code> спершу покладіть у тимчасовий вказівник: якщо він <code>NULL</code>, старий блок усе ще ваш, і можна повернути 0. Лише якщо все добре, присвойте його в <code>v->data</code> і оновіть <code>v->cap</code>.",
+    "Результат <code>realloc</code> спершу покладіть у тимчасовий вказівник: якщо він <code>NULL</code>, старий блок усе ще ваш, і можна повернути 0. Лише якщо все добре, присвойте його в <code>v-&gt;data</code> і оновіть <code>v-&gt;cap</code>.",
   ],
   "c-join-words": [
     "Спочатку порахуйте загальну довжину: сума довжин слів (<code>strlen</code>) плюс <code>n - 1</code> роздільників (для порожнього масиву нуль) плюс байт під <code>'\\0'</code>. Тільки тоді викликайте <code>malloc</code>.",
@@ -37,7 +37,7 @@ export const HINTS_04: Record<string, readonly string[]> = {
     "У <code>ticket_text</code> виділіть через <code>malloc</code> кілька байтів з запасом (текст на кшталт <code>T-007</code> короткий), перевірте на <code>NULL</code> і запишіть у блок через <code>snprintf</code> із форматом <code>T-%03d</code>.",
   ],
   "c-qsort-people": [
-    "<code>qsort</code> передає порівнювачу <code>const void *</code>, тому спочатку приведіть їх до <code>const Person *</code>. Далі працюйте з полями через <code>-></code>.",
+    "<code>qsort</code> передає порівнювачу <code>const void *</code>, тому спочатку приведіть їх до <code>const Person *</code>. Далі працюйте з полями через <code>-&gt;</code>.",
     "Порівнювач має повернути від'ємне, нуль або додатне число. Для віку від старшого до молодшого поверніть «менше», якщо перший молодший, а не різницю: так уникаєте переповнення. Якщо вік однаковий, повертайте <code>strcmp</code> імен.",
   ],
   "c-generic-swap": [
@@ -54,6 +54,6 @@ export const HINTS_04: Record<string, readonly string[]> = {
   ],
   "c-debug-log": [
     "<code>stdout</code> і <code>stderr</code> — різні потоки: результат програми має йти в перший, а налагодження в другий. Замініть у макросі <code>printf</code> на <code>fprintf</code> із потоком <code>stderr</code>.",
-    "Оболонка <code>do { ... } while (0)</code> робить макрос безпечним в <code>if</code> без фігурних дужок. <code>assert(n >= 0)</code> потребує <code>#include &lt;assert.h&gt;</code> і ставиться на початку функції.",
+    "Оболонка <code>do { ... } while (0)</code> робить макрос безпечним в <code>if</code> без фігурних дужок. <code>assert(n &gt;= 0)</code> потребує <code>#include &lt;assert.h&gt;</code> і ставиться на початку функції.",
   ],
 };

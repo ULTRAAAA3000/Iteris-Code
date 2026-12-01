@@ -5,6 +5,9 @@ import { execSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 
+// Упаковані тексти уроків для серверного коду (lib/lessons.ts): без них не збереться ні Functions, ні тести
+await import("./pack-lessons.mjs");
+
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
 // Домен сайту й піддомен кабінету (кабінет відкривається на dashboard.<домен>). Змінні необовʼязкові: ROOT_DOMAIN, DASH_SUBDOMAIN
