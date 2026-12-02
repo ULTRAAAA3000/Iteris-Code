@@ -7,7 +7,7 @@ import { toast, ui } from "./ui.ts";
 import { navigate, pathOf } from "./router.ts";
 import { tr } from "./i18n.ts";
 import type { DashboardData, PublicUser } from "./types.ts";
-import { calendarCard, factCard, goalCard, levelCard, pathCard, streakCard, streakRiskCard } from "./cabinet.ts";
+import { calendarCard, factCard, goalCard, levelCard, pathCard, projectsCard, streakCard, streakRiskCard } from "./cabinet.ts";
 import { frameClass } from "./data/frames.ts";
 import { activityCard, avatarRing, greeting, heroChips, heroFx, medalsCard, questsCard, radarCard, ring } from "./dashviz.ts";
 import { baseStats, chestCard, goalsCard, quizCard, weekCard } from "./return-ui.ts";
@@ -337,7 +337,7 @@ function full(d: DashboardData): string {
           ${dc(14, `<section><h2 class="section-title">Карта навичок</h2><div class="skills">${skills}</div></section>`)}
           ${dc(15, calendarCard(d))}
           ${dc(16, `<div class="dash-pair"><section class="card"><h3>Останні відповіді</h3>${subs}</section>
-            <section class="card"><h3>Наскрізні проєкти</h3><p class="dash-muted">Mini-SaaS і API-сервіси з'являться тут разом із посиланням, яким можна поділитися.</p><button class="btn small" disabled>Скоро</button></section></div>`)}
+            ${projectsCard(d, passed)}</div>`)}
         </div>
       </div></div>`;
 }

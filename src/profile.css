@@ -221,3 +221,16 @@ main.wrap:has(>.dash){width:min(1280px,100% - 48px)}
 @keyframes rt-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes rt-grow{from{transform:scaleY(0)}}
 @media (prefers-reduced-motion:reduce){.chest-btn .chest-e,.chest-got.pop,.week-bars li i{animation:none}.chest-btn,.quiz-opt{transition:none}}
+/* Кабінет: картка наскрізних проєктів */
+.proj-sum{margin:0 0 8px;font-size:1.05rem}
+.proj-card .bar{margin-bottom:14px}
+.proj-list{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.proj-mini{display:flex;gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;transition:transform .12s,background .12s}
+.proj-mini:hover{transform:translateY(-2px);background:var(--grid)}
+.proj-mini:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.proj-mini .pp-ico{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--hl);color:#14213D;font-size:1rem}
+.proj-mini .pp-txt{display:grid;min-width:0}
+.proj-mini b{overflow-wrap:anywhere}
+.proj-mini small{color:var(--muted)}
+.proj-hint{margin:0;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){.proj-mini{transition:none}}
