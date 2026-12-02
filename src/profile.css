@@ -157,3 +157,67 @@ main.wrap:has(>.dash){width:min(1280px,100% - 48px)}
 @media (max-width:640px){main.wrap:has(>.dash){width:min(1280px,100% - 32px)}.dash-main .skills{grid-template-columns:minmax(0,1fr)}.dash-continue{padding:22px 20px}}
 .dash-cols{min-width:0;width:100%}
 @media (max-width:1040px){.dc{width:100%;max-width:100%}}
+
+/* Кабінет: блоки «повернення»: скриня дня, виклик дня, ваш тиждень, найближчі цілі */
+.chest-card .chest-stage{display:grid;gap:8px;justify-items:center;text-align:center;margin:6px 0 14px}
+.chest-btn{display:grid;justify-items:center;gap:4px;width:100%;padding:16px 12px;border:2px solid var(--ink);border-radius:14px;background:linear-gradient(135deg,#FFE45C,#FFB020);color:#14213D;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.chest-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+.chest-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.chest-btn:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.chest-btn .chest-e{font-size:2.4rem;line-height:1;animation:rt-wobble 2.6s ease-in-out infinite}
+.chest-got{display:grid;justify-items:center;gap:2px;width:100%;padding:14px 10px;border:2px solid var(--ink);border-radius:14px;background:var(--grid)}
+.chest-got .chest-e{font-size:2.6rem;line-height:1}
+.chest-got b{font-family:var(--display);font-size:.95rem}
+.chest-got small{color:var(--muted)}
+.chest-got.pop{animation:rt-pop .6s cubic-bezier(.2,1.5,.4,1)}
+.r-rare{--rc:#2F5BEA}.r-epic{--rc:#8B4DE0}.r-legend{--rc:#E08A00}.r-common{--rc:var(--line)}
+.chest-got.r-rare,.chest-got.r-epic,.chest-got.r-legend{border-color:var(--rc);box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 25%,transparent)}
+.chest-got.r-legend{background:linear-gradient(135deg,#FFF3C4,#FFD772);color:#14213D}.chest-got.r-legend small{color:#5a4300}
+.chest-next{margin:0;font-size:.85rem}
+.coll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.coll-i{display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-size:1.25rem}
+.coll-i.off{border-style:dashed;color:var(--muted);opacity:.55;font-size:1rem}
+.coll-i.r-rare,.coll-i.r-epic,.coll-i.r-legend{border-color:var(--rc)}
+.coll-i.r-legend{background:linear-gradient(135deg,#FFF3C4,#FFD772)}
+.coll-sum{margin:0;font-size:.85rem}
+.quiz-card h3{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.quiz-lang{padding:2px 10px;border:2px solid var(--ink);border-radius:99px;background:var(--fc,var(--hl));color:#14213D;font:700 .75rem var(--body)}
+.quiz-q{margin:6px 0 14px;font-size:1.1rem;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.quiz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:0 0 12px;padding:0;list-style:none}
+.quiz-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,background .12s}
+.quiz-opt i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--grid);font:700 .8rem var(--body);font-style:normal}
+.quiz-opt span{min-width:0;overflow-wrap:anywhere}
+.quiz-opt:not(:disabled):hover{transform:translateY(-2px);background:var(--grid)}
+.quiz-opt:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.quiz-opt:disabled{cursor:default}
+.quiz-opt.ok{background:color-mix(in srgb,var(--ok) 22%,var(--panel));border-color:var(--ok)}
+.quiz-opt.bad{background:color-mix(in srgb,var(--margin) 18%,var(--panel));border-color:var(--margin)}
+.quiz-opt.dim{opacity:.55}
+.quiz-opt.ok i{background:var(--ok);color:#fff}.quiz-opt.bad i{background:var(--margin);color:#fff}
+.quiz-why{margin:0 0 6px;padding:10px 12px;border-left:4px solid var(--pen);border-radius:6px;background:var(--grid)}
+.quiz-why.ok{border-color:var(--ok)}.quiz-why.bad{border-color:var(--margin)}
+.quiz-next,.quiz-sum{margin:4px 0 0;font-size:.85rem}
+.week-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.week-n{font:800 2rem var(--display);line-height:1}
+.week-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:130px;margin:0 0 10px;padding:0;list-style:none}
+.week-bars li{position:relative;display:grid;grid-template-rows:1fr auto auto;justify-items:center;height:100%;gap:2px;font-size:.75rem;color:var(--muted)}
+.week-bars li i{align-self:end;width:100%;max-width:34px;height:max(var(--h),6px);border:2px solid var(--line);border-radius:8px 8px 3px 3px;background:var(--grid);transform-origin:bottom;animation:rt-grow .6s ease-out calc(var(--i) * 60ms) backwards}
+.week-bars li.on i{border-color:var(--ink);background:var(--hl)}
+.week-bars li.today span{color:var(--ink);font-weight:800}
+.week-bars li b{min-height:1em;color:var(--ink)}
+.week-msg{margin:0 0 6px;font-weight:700}
+.rank-row{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.rank-e{display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--ink);border-radius:12px;background:var(--hl);font-size:1.3rem}
+.ngs{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.ng{display:flex;gap:10px;align-items:flex-start}
+.ng-e{flex:none;font-size:1.4rem;line-height:1.2}
+.ng-b{flex:1;min-width:0}
+.ng-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ng-top span{color:var(--muted);font-size:.85rem}
+.ng-bar{height:10px;margin:5px 0 3px;border:2px solid var(--ink);border-radius:99px;background:var(--panel);overflow:hidden}
+.ng-bar i{display:block;height:100%;background:var(--pen)}
+.ng small{color:var(--muted)}
+@keyframes rt-wobble{0%,100%{transform:rotate(0)}8%{transform:rotate(-8deg)}16%{transform:rotate(8deg)}24%{transform:rotate(0)}}
+@keyframes rt-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes rt-grow{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.chest-btn .chest-e,.chest-got.pop,.week-bars li i{animation:none}.chest-btn,.quiz-opt{transition:none}}
