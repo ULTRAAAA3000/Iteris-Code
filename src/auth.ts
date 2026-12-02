@@ -304,34 +304,36 @@ function full(d: DashboardData): string {
   const plan = u.isPro
     ? `<p class="plan-row"><span class="plan pro">Pro</span> <span class="dash-muted">${u.proUntil ? "до " + escA(fmtDate(u.proUntil)) : ""}</span> <button class="btn small" data-act="manage">Керування підпискою</button></p>`
     : "";
+  // Компонування кабінету: ліворуч вузька колонка статусу (ціль, серія, рівень, квести, нагороди), у центрі головне: «Продовжити», підсумки, активність, навички.
+  // На вузьких екранах колонки зливаються в одну, а порядок задає --o (спершу «Продовжити», потім ціль і серія).
+  const dc = (o: number, h: string): string => (h ? `<div class="dc" style="--o:${o}">${h}</div>` : "");
   return `<div class="dash">
       ${streakRiskCard(u.streak, d.activity, f ? `/lesson/${f[0]}/${f[1]}` : "/courses", !!u.streakToday)}
       <section class="card dash-head dash-hero">${heroFx()}${avatarRing(avatar(u, true), d.xp ?? 0)}
         <div class="grow"><span class="hero-hi">${greeting()}</span><h1>${escA(u.name || "Користувач")}</h1><p>${escA(u.email)}</p>${plan}${heroChips(d.xp ?? 0, u.streak, set.size)}</div>
         <div class="hero-actions"><a class="btn small" href="/profile">Мій профіль</a><button class="btn small" data-act="logout">Вийти</button></div></section>
-      ${factCard(d)}
-      <div class="dash-grid">
-        <section class="card">${focus}</section>
-        ${goalCard(d)}
-        ${levelCard(d)}
-        ${streakCard(u.streak, d.activity, !!u.streakToday)}
-        <section class="card"><h3>Підсумки</h3><div class="stats3">
-          <div><i class="srg">${ring(lessonsPct)}</i><strong>${set.size}</strong><span>${pl(set.size, "урок", "уроки", "уроків")}</span></div>
-          <div><i class="srg">${ring(tasksPct, "ok")}</i><strong>${d.tasksPassed}</strong><span>${pl(d.tasksPassed, "завдання", "завдання", "завдань")}</span></div>
-          <div><i class="srg">${ring(lessonsPct, "vio")}</i><strong>${lessonsPct}%</strong><span>теорії</span></div></div></section>
-        ${pathCard(d, set)}
-      </div>
-      <div class="dash-grid viz-grid">
-        ${activityCard(d.activity)}
-        ${radarCard(radarItems)}
-        ${medalsCard(u.streak)}
-        ${d.quests ? questsCard(d.quests) : ""}
-      </div>
-      <section><h2 class="section-title">Карта навичок</h2><div class="skills">${skills}</div></section>
-      ${calendarCard(d)}
-      <div class="dash-grid">
-        <section class="card"><h3>Останні відповіді</h3>${subs}</section>
-        <section class="card"><h3>Наскрізні проєкти</h3><p class="dash-muted">Mini-SaaS і API-сервіси з'являться тут разом із посиланням, яким можна поділитися.</p><button class="btn small" disabled>Скоро</button></section>
+      <div class="dash-cols">
+        <aside class="dash-side" aria-label="Мій стан">
+          ${dc(2, goalCard(d))}
+          ${dc(3, streakCard(u.streak, d.activity, !!u.streakToday))}
+          ${dc(4, levelCard(d))}
+          ${dc(8, d.quests ? questsCard(d.quests) : "")}
+          ${dc(9, medalsCard(u.streak))}
+        </aside>
+        <div class="dash-main">
+          ${dc(1, `<section class="card dash-continue">${focus}</section>`)}
+          ${dc(5, factCard(d))}
+          ${dc(6, `<div class="dash-pair"><section class="card"><h3>Підсумки</h3><div class="stats3">
+            <div><i class="srg">${ring(lessonsPct)}</i><strong>${set.size}</strong><span>${pl(set.size, "урок", "уроки", "уроків")}</span></div>
+            <div><i class="srg">${ring(tasksPct, "ok")}</i><strong>${d.tasksPassed}</strong><span>${pl(d.tasksPassed, "завдання", "завдання", "завдань")}</span></div>
+            <div><i class="srg">${ring(lessonsPct, "vio")}</i><strong>${lessonsPct}%</strong><span>теорії</span></div></div></section>
+            ${pathCard(d, set)}</div>`)}
+          ${dc(7, `<div class="dash-pair">${activityCard(d.activity)}${radarCard(radarItems)}</div>`)}
+          ${dc(10, `<section><h2 class="section-title">Карта навичок</h2><div class="skills">${skills}</div></section>`)}
+          ${dc(11, calendarCard(d))}
+          ${dc(12, `<div class="dash-pair"><section class="card"><h3>Останні відповіді</h3>${subs}</section>
+            <section class="card"><h3>Наскрізні проєкти</h3><p class="dash-muted">Mini-SaaS і API-сервіси з'являться тут разом із посиланням, яким можна поділитися.</p><button class="btn small" disabled>Скоро</button></section></div>`)}
+        </div>
       </div></div>`;
 }
 
