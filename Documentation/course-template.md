@@ -751,3 +751,7 @@ Documentation/go-course-authoring.md, Documentation/task-runtime.md, и обра
 | **go/57** «panic і recover» (06, база) | необработанное исключение, traceback, коды возврата, `SystemExit` | необработанные отклонения промисов и событие `error` | необработанные исключения и `UncaughtExceptionHandler` | `std::terminate`, `noexcept`, аварийное завершение | `set_exception_handler`, `set_error_handler`, фатальные ошибки | необработанные исключения, `RunError`, `ExitCode` |
 
 Если для слота нет настоящего аналога (нет потоков в Pascal, нет интерфейсов в Bash), **заменяйте тему слота ближайшей полезной**, сохраняя размер и роль главы (правило 2 раздела 2).
+
+## Підказки до завдань JavaScript
+
+У кожного завдання JavaScript є згорнута підказка: `content/tasks/js/hints-chNN.ts` (за id завдання, 2–3 абзаци), `content/tasks/js/index.ts` підклеює її полем `help`. Правила формату див. у [c-course-authoring.md](c-course-authoring.md), перевіряє `tests/hints.test.mjs`. Нове завдання JS треба доповнити записом у відповідному `hints-chNN.ts`.

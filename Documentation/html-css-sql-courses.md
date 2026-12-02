@@ -123,3 +123,7 @@
 | HTML | так | **30 з 30 (глави 01–08), підключено** | 30 | `HTML_STRICT=1 node tests/html-course.test.mjs` (87 перевірок, разом із перевіркою підключення) |
 | CSS | так | 0 з 40 | | після HTML |
 | SQL | так | **35 з 35 (глави 01–10), підключено** | 35 | `SQL_STRICT=1 node tests/sql-course.test.mjs` (23 перевірки, 210 запусків на справжньому sqlite3, разом із перевіркою підключення); чернетки проєктів SQL лежать окремо |
+
+## Підказки до завдань SQL
+
+У кожного завдання SQL (35) є згорнута підказка: `content/tasks/sql/hints-chNN.ts` (за id завдання, 2–3 абзаци), `content/tasks/sql/index.ts` підклеює її полем `help`. Формат описано в [c-course-authoring.md](c-course-authoring.md), перевіряє `tests/hints.test.mjs`. Нове завдання SQL доповнюють записом у відповідному `hints-chNN.ts`.
