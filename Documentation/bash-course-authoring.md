@@ -79,3 +79,7 @@ echo "значення: \${HOME:-немає}"`,
 ## 9. Перед пушем
 
 `npm run check` і `node tests/bash-course.test.mjs`. Гілка `feature-bash-course-levels`, коміти `Bash course: chapter NN complete` (допустимі проміжні `chapter NN lessons A–B`). Курс підключено до сайту.
+
+## Підказки до завдань
+
+У кожного завдання Bash є згорнута підказка («💡 Підказка (за бажанням)»): вона лежить окремо від умов у `content/tasks/bash/hints-chNN.ts`, а `content/tasks/bash/index.ts` підклеює її до завдання полем `help`. Нове завдання треба доповнити записом у відповідному `hints-chNN.ts`. Підказка пояснює, яку команду чи розкриття згадати і де найчастіше помиляються, але не дублює `hint` перевірок і не містить готового рішення. Правила формату (2–3 абзаци по 40–700 символів, теги `<code>`, `<b>`, `<i>`) описано в [c-course-authoring.md](c-course-authoring.md), їх перевіряє `tests/hints.test.mjs`.
