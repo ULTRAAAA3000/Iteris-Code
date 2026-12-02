@@ -2,7 +2,7 @@
 // Усе зберігається в таблиці support_messages; якщо налаштовано пошту і SUPPORT_EMAIL, копія летить власнику (Reply-To це пошта автора).
 import type { Env } from "../../lib/env.ts";
 import { allow, cleanName, clientIp, normEmail, readBody } from "../../lib/auth.ts";
-import { mailConfigured, sendMail } from "../../lib/mail.ts";
+import { mailConfigured, sendMail, supportMail } from "../../lib/mail.ts";
 import { currentUser, json, sameOrigin } from "../../lib/session.ts";
 import { verifyTurnstile } from "../../lib/turnstile.ts";
 import { isTopic, MSG_MAX, MSG_MIN, TOPICS } from "../../src/support.ts";
@@ -37,8 +37,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   if (mailConfigured(env) && env.SUPPORT_EMAIL) {
     const m = JSON.parse(meta) as Record<string, string>;
-    const text = `Тема: ${TOPICS[b.topic]}\nВід: ${name ?? "—"} <${email}>${u ? ` (акаунт ${u.id})` : " (гість)"}\nСторінка: ${m.page || "—"}\nВікно: ${m.vp || "—"}, рух: ${m.motion}\nБраузер: ${m.ua || "—"}\n\n${message}`;
-    if (await sendMail(env, env.SUPPORT_EMAIL, `[Iteris Code] ${TOPICS[b.topic]}`, text, email)) {
+    const m2 = supportMail(TOPICS[b.topic], [["Від", `${name ?? "—"} <${email}>${u ? ` (акаунт ${u.id})` : " (гість)"}`], ["Сторінка", m.page || "—"], ["Вікно", `${m.vp || "—"}, рух: ${m.motion}`], ["Браузер", m.ua || "—"]], message);
+    if (await sendMail(env, env.SUPPORT_EMAIL, m2.subject, m2.text, email, m2.html)) {
       await env.DB.prepare("UPDATE support_messages SET emailed = 1 WHERE id = ?1").bind(id).run();
     }
   }

@@ -19,7 +19,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const u = await env.DB.prepare("SELECT id FROM users WHERE lower(email) = ?1").bind(email).first<{ id: string }>();
   if (u) {
     const m = resetMail(new URL(request.url).origin + "/#/reset/" + (await issueToken(env, u.id, "reset")));
-    await sendMail(env, email, m.subject, m.text);
+    await sendMail(env, email, m.subject, m.text, undefined, m.html);
   }
   return json({ ok: true });
 };

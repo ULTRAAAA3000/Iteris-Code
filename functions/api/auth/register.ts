@@ -50,6 +50,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const link = new URL(request.url).origin + "/#/verify/" + (await issueToken(env, uid, "verify"));
   const m = verifyMail(link);
-  if (!(await sendMail(env, email, m.subject, m.text))) return json({ error: "mail_failed" }, 502);
+  if (!(await sendMail(env, email, m.subject, m.text, undefined, m.html))) return json({ error: "mail_failed" }, 502);
   return json({ ok: true });
 };

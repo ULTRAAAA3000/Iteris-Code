@@ -24,7 +24,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const ok = await verifyPassword(b.password, u?.password_hash ?? (await dummyHash()));
   if (u && u.password_hash && ok && !u.email_verified) {
     const m = verifyMail(new URL(request.url).origin + "/#/verify/" + (await issueToken(env, u.id, "verify")));
-    if (!(await sendMail(env, email, m.subject, m.text))) return json({ error: "mail_failed" }, 502);
+    if (!(await sendMail(env, email, m.subject, m.text, undefined, m.html))) return json({ error: "mail_failed" }, 502);
   }
   return json({ ok: true });
 };
