@@ -59,7 +59,7 @@ await sleep(120);
 t("кабінет: плашка «Цікавий факт» є, з назвою напрямку й текстом факту", !!a.$(".fact-card") && a.$(".fact-kind").textContent === "Цікавий факт" && a.$(".fact-lang").textContent === "Python" && a.$(".fact-text").textContent.includes("помножити на число"));
 t("кабінет: текст у зворотних лапках показано як код, без самих лапок", a.$(".fact-text code")?.textContent === "'ha' * 3" && !a.$(".fact-text").textContent.includes("`"));
 t("кабінет: показано, за скільки з'явиться наступний факт", /Наступний за 3 год 30 хв|Наступний за 3 год 29 хв/.test(a.$(".fact-foot").textContent));
-t("кабінет: плашка стоїть одразу під вітанням, перед сіткою карток", a.$(".dash-hero").nextElementSibling === a.$(".fact-card") && a.$(".fact-card").nextElementSibling.classList.contains("dash-grid"));
+t("кабінет: плашка стоїть у центральній колонці одразу під карткою «Продовжити», вітання над колонками", a.$(".dash-hero").nextElementSibling.classList.contains("dash-cols") && !!a.$(".dash-main .fact-card") && a.$(".fact-card").parentElement.previousElementSibling.querySelector(".dash-continue") !== null);
 t("кабінет: колір плашки береться від курсу", a.$(".fact-card").getAttribute("style").includes("--fc:"));
 
 a.$("[data-fact-ok]").click();
