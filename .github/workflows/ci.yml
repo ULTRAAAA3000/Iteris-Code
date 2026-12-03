@@ -16,6 +16,10 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      # jsdom потрібен UI-тестам (i18n, кабінет, форми), але його немає в package-lock.json: ставимо без запису в залежності,
+      # доки його не додано в devDependencies разом із lock-файлом (npm i -D jsdom локально)
+      - run: npm i --no-save --no-audit --no-fund jsdom@26.1.0
       - run: npm run build
       - run: npx tsc -p tsconfig.json
       - run: npm test
+      - run: npm run test:ui
