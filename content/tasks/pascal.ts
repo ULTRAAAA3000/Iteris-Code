@@ -2,11 +2,12 @@
 // Еталони: tests/solutions/pascal.mjs. Без readln: клавіатури в пісочниці немає, дані задаються в коді.
 // Довжину рядків із кирилицею не перевіряємо (у стандартному режимі FPC це байти), тому рядкові вправи на латиниці.
 import type { RemoteTask } from "../../src/tasks/types.ts";
+import { HINTS_01 } from "./pascal/hints-ch01.ts";
 
 const raw = String.raw;
 const base = { course: "pascal", runtime: "remote", lang: "pascal", file: "main.pas", editorLang: "pascal", premium: false } as const;
 
-export const PASCAL_TASKS: readonly RemoteTask[] = [
+const ALL: readonly RemoteTask[] = [
   {
     ...base, id: "pascal-hello-fpc", lesson: "pascal/1", xp: 15,
     title: "Перевірка Free Pascal: перша програма",
@@ -253,3 +254,6 @@ end.
     ],
   },
 ];
+
+// Підказки злиті за id: завдання лишаються як були, до кожного додається згорнута підказка
+export const PASCAL_TASKS: readonly RemoteTask[] = ALL.map((t) => (HINTS_01[t.id] ? { ...t, help: HINTS_01[t.id] } : t));
