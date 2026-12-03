@@ -99,3 +99,6 @@ const post = onb.calls.find((c) => c.method === "POST" && c.url === "/api/onboar
 t("онбординг: обрана ціль передається на сервер разом з вибором", post?.body?.dailyGoal === 3 && Array.isArray(post.body.courses) && post.body.courses.length === 1);
 
 console.log(`\nПройдено перевірок денної цілі (інтерфейс): ${ok}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);

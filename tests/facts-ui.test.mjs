@@ -98,3 +98,6 @@ const sample = [FACTS.python.f[4], FACTS.go.f[5], FACTS.general.t[0]];
 t("факти не потрапляють у публічну збірку (закритий контент)", sample.every((x) => !bundle2.includes(x.slice(0, 40))) && !bundle2.includes("Дзен Python"));
 
 console.log(`\nПройдено перевірок плашки фактів (інтерфейс): ${ok}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);

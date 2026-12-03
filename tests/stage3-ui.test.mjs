@@ -151,3 +151,6 @@ const maxTaskXp = Math.max(...TASKS.map((x) => x.xp)), maxXp = Math.max(maxTaskX
 t(`кабінет: у підказці про XP максимум враховує проєкти (до +${maxXp} XP, а завдання окремо лише до +${maxTaskXp})`, maxXp > maxTaskXp && lvl.$(".lvl-hint").textContent.includes(`до +${maxXp} XP`));
 
 console.log(`\nПройдено перевірок Етапу 3 (інтерфейс): ${ok}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);

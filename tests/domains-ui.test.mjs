@@ -79,3 +79,6 @@ t("pages.dev: логотип веде на «/» без решітки", p.left.
 t("у <head> є мгновенний перехід: /dashboard на основному домені й чужі сторінки на кабінетному", rawHtml.includes('d="dashboard."+r') && rawHtml.includes('r="iteris-code.org"') && /location\.replace\("https:\/\/"\+r\+location\.pathname/.test(rawHtml));
 
 console.log(`\nПройдено перевірок (піддомени): ${ok}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);

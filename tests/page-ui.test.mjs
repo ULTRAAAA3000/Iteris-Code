@@ -72,3 +72,6 @@ await sleep(50);
 t("«Скинути» повертає заготовку і в редактор, і в перегляд", reset.$(".ws-plain").value.includes("Привіт, веб!") && reset.$("#ws-preview").contentDocument.body.textContent.includes("Привіт, веб!"));
 
 console.log(`\nПройдено перевірок сторінок (інтерфейс): ${ok}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);

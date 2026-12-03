@@ -79,3 +79,6 @@ for (const course of ["html", "css"]) {
   }
 }
 console.log(`\nУсі перевірки сторінок пройдено: ${passed}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);
