@@ -87,6 +87,7 @@ export function pathCard(d: DashboardData, set: Set<string>): string {
     <p><a class="btn primary small" href="/path/${k}">Відкрити шлях</a> <a class="btn small" href="/start">Змінити</a></p></section>`;
 }
 
+const cap = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 /** «Наскрізні проєкти»: скільки виконано, а далі три найближчі за ТЗ. Спершу з курсів, які обрала людина; пройдені в кінець */
 export function projectsCard(d: DashboardData, passed: ReadonlySet<string>): string {
   const all = allProjects().filter((p) => C[p.course]);
@@ -94,7 +95,7 @@ export function projectsCard(d: DashboardData, passed: ReadonlySet<string>): str
   const mine = new Set(d.onboarding?.courses ?? []), done = all.filter((p) => passed.has(p.id)).length;
   const rank = (p: (typeof all)[number]): number => (passed.has(p.id) ? 2 : 0) + (mine.size && !mine.has(p.course) ? 1 : 0);
   const next = all.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p).filter((p) => !passed.has(p.id)).slice(0, 3);
-  const rows = next.map((p) => `<li><a class="proj-mini" href="/project/${escA(p.id)}"><span class="pp-ico" aria-hidden="true">★</span><span class="pp-txt"><b>${escA(p.title.replace(/^Проєкт:\s*/, ""))}</b><small>${escA(C[p.course].name)} · до ${p.xp} XP</small></span></a></li>`).join("");
+  const rows = next.map((p) => `<li><a class="proj-mini" href="/project/${escA(p.id)}"><span class="pp-ico" aria-hidden="true">★</span><span class="pp-txt"><b>${escA(cap(p.title.replace(/^Проєкт:\s*/, "")))}</b><small>${escA(C[p.course].name)} · до ${p.xp} XP</small></span></a></li>`).join("");
   return `<section class="card proj-card"><h3>Наскрізні проєкти</h3>
     <p class="proj-sum"><b>${done}</b> з ${all.length} ${pl(all.length, "проєкту", "проєктів", "проєктів")} виконано</p>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${done}" aria-label="Виконано проєктів"><i style="width:${Math.round((done / all.length) * 100)}%"></i></div>
