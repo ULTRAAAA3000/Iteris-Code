@@ -141,8 +141,8 @@ function countUp(el: HTMLElement): void {
 const FACT_SEEN = "ic-fact-seen";
 
 /** Текст у зворотних лапках показуємо як код */
-const withCode = (s: string): string => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
-const eta = (ms: number): string => {
+export const withCode = (s: string): string => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+export const eta = (ms: number): string => {
   const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60);
   return h ? `${h} год ${m % 60 ? (m % 60) + " хв" : ""}`.trim() : `${m} хв`;
 };

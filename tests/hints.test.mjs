@@ -9,7 +9,7 @@ let passed = 0;
 const test = async (name, fn) => { await fn(); passed++; console.log("ok  -", name); };
 
 // Курси, у яких підказки вже є й не можуть зникнути (страховка від випадкового видалення); нові курси з підказками додавати сюди не обов'язково
-const REQUIRED = ["c", "cpp", "ts", "go", "java", "python", "git", "js", "html", "sql"];
+const REQUIRED = ["c", "cpp", "ts", "go", "java", "python", "git", "js", "html", "sql", "css", "bash", "php"];
 const byCourse = new Map();
 for (const t of TASKS) { if (!byCourse.has(t.course)) byCourse.set(t.course, []); byCourse.get(t.course).push(t); }
 const courses = [...byCourse].filter(([, list]) => list.some((t) => t.help?.length));

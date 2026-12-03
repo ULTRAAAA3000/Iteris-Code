@@ -10,6 +10,7 @@ import type { DashboardData, PublicUser } from "./types.ts";
 import { calendarCard, factCard, goalCard, levelCard, pathCard, streakCard, streakRiskCard } from "./cabinet.ts";
 import { frameClass } from "./data/frames.ts";
 import { activityCard, avatarRing, greeting, heroChips, heroFx, medalsCard, questsCard, radarCard, ring } from "./dashviz.ts";
+import { baseStats, chestCard, goalsCard, quizCard, weekCard } from "./return-ui.ts";
 import { onboardingHtml, setOnboarding } from "./onboarding.ts";
 import { escA, pl } from "./util.ts";
 
@@ -291,6 +292,7 @@ function full(d: DashboardData): string {
   }).join("");
   const lvlTotal = Object.keys(C).reduce((a, k) => a + levelTotal(k), 0), lvlDone = [...set].filter((id) => inLevel(id.split("/")[0], +id.split("/")[1])).length;
   const lessonsPct = Math.round((lvlDone / (lvlTotal || 1)) * 100);
+  const started = Object.keys(C).filter((k) => doneIn(k) > 0).length, finished = Object.keys(C).filter((k) => levelTotal(k) > 0 && doneIn(k) >= levelTotal(k)).length;
   const tasksPct = allTasks().length ? Math.round((d.tasksPassed / allTasks().length) * 100) : 0;
   const radarItems = GROUPS.map((g) => {
     const ks = g.courses.filter((k) => C[k]);
@@ -314,24 +316,27 @@ function full(d: DashboardData): string {
         <div class="hero-actions"><a class="btn small" href="/profile">Мій профіль</a><button class="btn small" data-act="logout">Вийти</button></div></section>
       <div class="dash-cols">
         <aside class="dash-side" aria-label="Мій стан">
-          ${dc(2, goalCard(d))}
-          ${dc(3, streakCard(u.streak, d.activity, !!u.streakToday))}
-          ${dc(4, levelCard(d))}
-          ${dc(8, d.quests ? questsCard(d.quests) : "")}
-          ${dc(9, medalsCard(u.streak))}
+          ${dc(2, chestCard(u.id))}
+          ${dc(3, goalCard(d))}
+          ${dc(4, streakCard(u.streak, d.activity, !!u.streakToday))}
+          ${dc(6, levelCard(d))}
+          ${dc(12, d.quests ? questsCard(d.quests) : "")}
+          ${dc(13, medalsCard(u.streak))}
         </aside>
         <div class="dash-main">
           ${dc(1, `<section class="card dash-continue">${focus}</section>`)}
-          ${dc(5, factCard(d))}
-          ${dc(6, `<div class="dash-pair"><section class="card"><h3>Підсумки</h3><div class="stats3">
+          ${dc(7, factCard(d))}
+          ${dc(5, quizCard(u.id))}
+          ${dc(8, `<div class="dash-pair"><section class="card"><h3>Підсумки</h3><div class="stats3">
             <div><i class="srg">${ring(lessonsPct)}</i><strong>${set.size}</strong><span>${pl(set.size, "урок", "уроки", "уроків")}</span></div>
             <div><i class="srg">${ring(tasksPct, "ok")}</i><strong>${d.tasksPassed}</strong><span>${pl(d.tasksPassed, "завдання", "завдання", "завдань")}</span></div>
             <div><i class="srg">${ring(lessonsPct, "vio")}</i><strong>${lessonsPct}%</strong><span>теорії</span></div></div></section>
             ${pathCard(d, set)}</div>`)}
-          ${dc(7, `<div class="dash-pair">${activityCard(d.activity)}${radarCard(radarItems)}</div>`)}
-          ${dc(10, `<section><h2 class="section-title">Карта навичок</h2><div class="skills">${skills}</div></section>`)}
-          ${dc(11, calendarCard(d))}
-          ${dc(12, `<div class="dash-pair"><section class="card"><h3>Останні відповіді</h3>${subs}</section>
+          ${dc(9, `<div class="dash-pair">${activityCard(d.activity)}${radarCard(radarItems)}</div>`)}
+          ${dc(10, `<div class="dash-pair">${weekCard(d.activity)}${goalsCard(baseStats(d, lvlDone, started, finished), u.id)}</div>`)}
+          ${dc(14, `<section><h2 class="section-title">Карта навичок</h2><div class="skills">${skills}</div></section>`)}
+          ${dc(15, calendarCard(d))}
+          ${dc(16, `<div class="dash-pair"><section class="card"><h3>Останні відповіді</h3>${subs}</section>
             <section class="card"><h3>Наскрізні проєкти</h3><p class="dash-muted">Mini-SaaS і API-сервіси з'являться тут разом із посиланням, яким можна поділитися.</p><button class="btn small" disabled>Скоро</button></section></div>`)}
         </div>
       </div></div>`;

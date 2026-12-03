@@ -1,6 +1,7 @@
 // Етап 2, клей між модулями й API: підключення кабінету, онбордингу, шляху та ефектів XP («+XP», підвищення рівня).
 import { api, getUser, invalidate, post } from "./auth.ts";
 import { mountCabinet } from "./cabinet.ts";
+import { mountReturn } from "./return-ui.ts";
 import { getOnboarding, mountOnboarding, setOnboarding } from "./onboarding.ts";
 import { mountPath } from "./path.ts";
 import { ui } from "./ui.ts";
@@ -85,7 +86,7 @@ function mountGoalPick(): void {
 
 /** Викликається після кожного рендеру сторінки */
 export function mountStage2(a: string | undefined): void {
-  if (a === "dashboard") { mountCabinet(); mountGoalPick(); }
+  if (a === "dashboard") { mountCabinet(); mountGoalPick(); const uid = getUser()?.id; if (uid) mountReturn(uid); }
   if (a === "path") mountPath();
   if (document.getElementById("onb")) mountOnboarding(saveOnboarding);
   // Шлях і форма зміни рівня потребують збереженого вибору: завантажуємо його один раз і перемальовуємо сторінку

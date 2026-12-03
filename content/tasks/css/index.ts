@@ -10,9 +10,34 @@ import { TASKS_08 } from "./ch08.ts";
 import { TASKS_09 } from "./ch09.ts";
 import { TASKS_10 } from "./ch10.ts";
 import { TASKS_11 } from "./ch11.ts";
+import { HINTS_01 } from "./hints-ch01.ts";
+import { HINTS_02 } from "./hints-ch02.ts";
+import { HINTS_03 } from "./hints-ch03.ts";
+import { HINTS_04 } from "./hints-ch04.ts";
+import { HINTS_05 } from "./hints-ch05.ts";
+import { HINTS_06 } from "./hints-ch06.ts";
+import { HINTS_07 } from "./hints-ch07.ts";
+import { HINTS_08 } from "./hints-ch08.ts";
+import { HINTS_09 } from "./hints-ch09.ts";
+import { HINTS_10 } from "./hints-ch10.ts";
+import { HINTS_11 } from "./hints-ch11.ts";
 
-// Завдання курсу CSS: по одному на урок (40), розмітка готова, користувач пише style.css. Еталони: tests/solutions/css-chNN.mjs
-export const CSS_TASKS: readonly PageTask[] = [
+// Необов'язкові підказки за id завдання: окремі файли hints-chNN.ts, щоб не змішувати їх з умовами й перевірками
+const HINTS: Record<string, readonly string[]> = {
+  ...HINTS_01,
+  ...HINTS_02,
+  ...HINTS_03,
+  ...HINTS_04,
+  ...HINTS_05,
+  ...HINTS_06,
+  ...HINTS_07,
+  ...HINTS_08,
+  ...HINTS_09,
+  ...HINTS_10,
+  ...HINTS_11,
+};
+
+const ALL: readonly PageTask[] = [
   ...TASKS_01,
   ...TASKS_02,
   ...TASKS_03,
@@ -25,3 +50,6 @@ export const CSS_TASKS: readonly PageTask[] = [
   ...TASKS_10,
   ...TASKS_11,
 ];
+
+// Завдання курсу CSS: по одному на урок (40), розмітка готова, користувач пише style.css. Еталони: tests/solutions/css-chNN.mjs; підказки до кожного завдання в hints-chNN.ts
+export const CSS_TASKS: readonly PageTask[] = ALL.map((t) => (HINTS[t.id] ? { ...t, help: HINTS[t.id] } : t));
