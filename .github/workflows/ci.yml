@@ -34,3 +34,4 @@ jobs:
           done
           exit $fail
       - run: npm test
+        if: ${{ !cancelled() }}
