@@ -121,7 +121,7 @@ export function calendarCard(d: DashboardData): string {
   return `<section class="card cal-card"><h3>Календар активності: ${total}</h3>
     <ul class="cal-sum"><li style="--i:0"><b class="cnt" data-to="${activeDays}">${activeDays}</b> ${pl(activeDays, "активний день", "активні дні", "активних днів")}</li><li style="--i:1">Найкращий день: <b class="cnt" data-to="${best}">${best}</b></li><li style="--i:2">Найдовша серія в календарі: <b class="cnt" data-to="${longest}">${longest}</b></li></ul>
     <div class="heat-wrap"><div class="heat-months" aria-hidden="true">${months}</div><div class="heat" data-days="${escA(JSON.stringify(d.days ?? {}))}">${cells}</div></div>
-    <p class="legend dash-muted">Менше <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Більше · натисніть на день, щоб побачити подробиці</p>
+    <p class="legend dash-muted"><span class="lg-sc">Менше <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Більше</span><span class="lg-tip">натисніть на день, щоб побачити подробиці</span></p>
     <div class="day-detail" id="day-detail" aria-live="polite"><p class="dash-muted">Оберіть день, щоб побачити, що ви пройшли.</p></div></section>`;
 }
 
