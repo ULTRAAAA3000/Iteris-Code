@@ -52,7 +52,7 @@ const risk = await page({ me: user, dash: dash() });
 t("серія є, сьогодні нічого: вгорі кабінету з'являється підказка", !!risk.$(".risk-banner") && risk.$(".risk-banner").textContent.includes("Серія 3 дні сьогодні під загрозою"));
 t("підказка називає час, до якого треба встигнути, і скільки лишилось", /до \d{2}:\d{2}/.test(risk.$(".risk-banner").textContent) && /лишилось/.test(risk.$(".risk-banner").textContent));
 t("підказка веде до наступного кроку навчання", /^\/lesson\/js\/\d+$/.test(risk.$(".risk-banner a")?.getAttribute("href") ?? ""));
-t("підказка стоїть першою, над вітанням і рештою карток", risk.$(".dash").firstElementChild === risk.$(".risk-banner") && !!(risk.$(".risk-banner").compareDocumentPosition(risk.$(".dash-grid")) & 4));
+t("підказка стоїть першою, над вітанням і рештою карток", risk.$(".dash").firstElementChild === risk.$(".risk-banner") && !!(risk.$(".risk-banner").compareDocumentPosition(risk.$(".dash-cols")) & 4));
 t("картка серії теж попереджає про дедлайн", risk.$(".streak-card").textContent.includes("Серія під загрозою"));
 
 const safe = await page({ me: user, dash: dash({ activity: { [today]: 1 } }) });
