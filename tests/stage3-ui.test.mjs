@@ -41,6 +41,7 @@ async function page(opts = {}) {
     return reply(404, {});
   };
   try { Object.defineProperty(w, "crypto", { value: globalThis.crypto, configurable: true }); } catch {}
+  if (!w.CSS) w.CSS = { escape: (v) => String(v).replace(/[^\w-]/g, (c) => "\\" + c) }; // jsdom не має CSS.escape
   w.eval(bundle);
   await sleep(90);
   const $ = (s) => w.document.querySelector(s), $$ = (s) => Array.from(w.document.querySelectorAll(s));
