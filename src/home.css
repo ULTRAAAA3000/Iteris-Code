@@ -147,8 +147,8 @@ a.hm-cmp-row:hover{background:var(--grid)}
 .hq-res li.best a{background:var(--ok);color:#fff}
 .hq-res small{color:var(--muted)}
 .hq-plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-.hq-f{display:grid;gap:8px;font-weight:700}
-.hq-f select{padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);font:600 1rem var(--display)}
+.hq-f{display:grid;gap:8px;font-weight:700;min-width:0}
+.hq-f select{width:100%;max-width:100%;min-width:0;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);font:600 1rem var(--display)}
 .hq-f input[type=range]{width:100%;accent-color:var(--pen)}
 .hq-out{grid-column:1/-1;display:grid;gap:8px;padding:14px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--paper)}
 .hq-out b{font:800 clamp(1.1rem,3vw,1.5rem) var(--display)}
@@ -178,7 +178,7 @@ a.hm-cmp-row:hover{background:var(--grid)}
 .chip-btn{padding:7px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--panel);color:var(--ink);font:700 .92rem var(--display);cursor:pointer}
 .chip-btn[aria-pressed=true]{background:var(--hl);color:var(--hl-ink);box-shadow:3px 3px 0 var(--ink)}
 .hm-cmp-row[hidden]{display:none}
-@media (max-width:760px){.hq-plan{grid-template-columns:1fr}.hd-top{grid-template-columns:auto 1fr}.hd-streak{grid-column:1/-1;text-align:left}.hd-body{grid-template-columns:auto auto;justify-content:space-around}.hd-week{grid-column:1/-1}}
+@media (max-width:760px){.hq-plan{grid-template-columns:minmax(0,1fr)}.hd-top{grid-template-columns:auto 1fr}.hd-streak{grid-column:1/-1;text-align:left}.hd-body{grid-template-columns:auto auto;justify-content:space-around}.hd-week{grid-column:1/-1}}
 
 /* Головна на всю ширину: смуги від краю до краю, а вміст усередині тримається в широкій колонці. Селектор :has(>.hero) діє лише на головній */
 main.wrap:has(>.hero){width:100%;max-width:none;padding-block:0 0}
