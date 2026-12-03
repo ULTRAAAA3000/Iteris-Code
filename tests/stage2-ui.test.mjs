@@ -210,3 +210,6 @@ for (const h of ["#/path", "#/path/js", "#/start"]) {
 }
 
 console.log(`\nПройдено перевірок Етапу 2 (інтерфейс): ${ok}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);

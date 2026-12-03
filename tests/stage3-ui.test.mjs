@@ -41,6 +41,7 @@ async function page(opts = {}) {
     return reply(404, {});
   };
   try { Object.defineProperty(w, "crypto", { value: globalThis.crypto, configurable: true }); } catch {}
+  if (!w.CSS) w.CSS = { escape: (v) => String(v).replace(/[^\w-]/g, (c) => "\\" + c) }; // jsdom не має CSS.escape
   w.eval(bundle);
   await sleep(90);
   const $ = (s) => w.document.querySelector(s), $$ = (s) => Array.from(w.document.querySelectorAll(s));
@@ -151,3 +152,6 @@ const maxTaskXp = Math.max(...TASKS.map((x) => x.xp)), maxXp = Math.max(maxTaskX
 t(`кабінет: у підказці про XP максимум враховує проєкти (до +${maxXp} XP, а завдання окремо лише до +${maxTaskXp})`, maxXp > maxTaskXp && lvl.$(".lvl-hint").textContent.includes(`до +${maxXp} XP`));
 
 console.log(`\nПройдено перевірок Етапу 3 (інтерфейс): ${ok}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);

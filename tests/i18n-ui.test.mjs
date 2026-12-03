@@ -103,3 +103,6 @@ const course = await page("/en/ref/python");
 t("довідник Python англійською: розділи, код, заклик увійти", course.text("#app h1") === "Python: reference" && course.text("#app").includes("Output and input") && course.$('#app [data-act="login"]')?.textContent === "Sign in and start");
 
 console.log(`\nПройдено перевірок англійської версії (інтерфейс): ${ok}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);

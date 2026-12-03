@@ -128,3 +128,6 @@ const home = await page({ url: "/" });
 t("футер головної: лінк на /contact", !!home.$('footer a[href="/contact"]'));
 
 console.log(`\nПройдено перевірок підтримки (інтерфейс): ${ok}`);
+
+// Фоновий опитувач у застосунку (setInterval) тримає jsdom живим: завершуємо явно, зберігаючи код помилки
+process.exit(process.exitCode ?? 0);

@@ -37,7 +37,9 @@ function styleDiff(el: Element, style: Record<string, string>, win: Window): str
   const cs = win.getComputedStyle(el);
   const bad: string[] = [];
   for (const [prop, want] of Object.entries(style)) {
-    const got = cs.getPropertyValue(prop);
+    let got = cs.getPropertyValue(prop);
+    // Браузер віддає обчислений line-height у px, а jsdom лишає безрозмірне число: рахуємо так само, щоб перевірка не залежала від рушія
+    if (prop === "line-height" && /^\d*\.?\d+$/.test(got)) { const fs = parseFloat(cs.getPropertyValue("font-size")); if (fs) got = `${+(parseFloat(got) * fs).toFixed(2)}px`; }
     if (normCss(prop, got) !== normCss(prop, want)) bad.push(`${prop}: потрібно ${want}, зараз ${got === "" ? "не задано" : got}`);
   }
   return bad;

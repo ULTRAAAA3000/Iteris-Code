@@ -16,6 +16,22 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      # jsdom потрібен UI-тестам (i18n, кабінет, форми), але його немає в package-lock.json: ставимо без запису в залежності,
+      # доки його не додано в devDependencies разом із lock-файлом (npm i -D jsdom локально)
+      - run: npm i --no-save --no-audit --no-fund jsdom@26.1.0
       - run: npm run build
       - run: npx tsc -p tsconfig.json
+      # UI-тести (jsdom) запускаємо першими й по одному: усі впалі видно за один прогін, а не лише перший
+      - name: UI-тести
+        run: |
+          set +e; fail=0
+          for t in $(node -p "require('./package.json').scripts['test:ui'].split(' && ').map(c => c.replace('node ', '')).join(' ')"); do
+            echo "::group::$t"
+            node "$t" 2>&1 | grep -v -E "Not implemented|^\s+at " | tail -25
+            r=${PIPESTATUS[0]}
+            echo "::endgroup::"
+            if [ "$r" -ne 0 ]; then echo "::error::$t завершився з кодом $r"; fail=1; fi
+          done
+          exit $fail
       - run: npm test
+        if: ${{ !cancelled() }}
