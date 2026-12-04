@@ -2,6 +2,7 @@
 import { QUIZ, estimate, planText, recommend } from "./home-interactive.ts";
 import { courseName } from "./i18n-data.ts";
 import { l, tr } from "./i18n.ts";
+import { mountTyping } from "./typing-ui.ts";
 import { esc } from "./util.ts";
 
 const quiz = (): void => {
@@ -65,4 +66,4 @@ const countUp = (): void => {
   els.forEach((e) => io.observe(e));
 };
 
-export function mountHomeExtras(): void { quiz(); planner(); filter(); countUp(); }
+export function mountHomeExtras(): void { quiz(); planner(); filter(); countUp(); mountTyping(); }

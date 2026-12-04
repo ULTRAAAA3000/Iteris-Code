@@ -1,4 +1,5 @@
 // Особистий кабінет: вхід через Google і GitHub, синхронізація прогресу, дашборд (/dashboard)
+import { bizCard } from "./card-ui.ts";
 import { allTasks, C, closedReason, inLevel, levelTotal, projectMeta, taskMeta } from "./data.ts";
 import { clearContent, loadOutline, outlineLoaded } from "./content.ts";
 import { done, isDone, isTaskPassed, lessonsOfPassedTasks, markTaskPassed, persist } from "./progress.ts";
@@ -334,6 +335,7 @@ function full(d: DashboardData): string {
             ${pathCard(d, set)}</div>`)}
           ${dc(9, `<div class="dash-pair">${activityCard(d.activity)}${radarCard(radarItems)}</div>`)}
           ${dc(10, `<div class="dash-pair">${weekCard(d.activity)}${goalsCard(baseStats(d, lvlDone, started, finished), u.id)}</div>`)}
+          ${dc(11, bizCard(u.name || "", baseStats(d, lvlDone, started, finished), u.id))}
           ${dc(14, `<section><h2 class="section-title">Карта навичок</h2><div class="skills">${skills}</div></section>`)}
           ${dc(15, calendarCard(d))}
           ${dc(16, `<div class="dash-pair"><section class="card"><h3>Останні відповіді</h3>${subs}</section>

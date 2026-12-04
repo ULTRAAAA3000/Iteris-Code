@@ -9,7 +9,7 @@ import { escA, pl, store } from "./util.ts";
 import { levelInfo } from "./xp.ts";
 
 const KEY = (uid: string): string => "ic-return-" + uid;
-const load = (uid: string): RetState => sanitize(store.get<unknown>(KEY(uid), null) ?? emptyState());
+export const load = (uid: string): RetState => sanitize(store.get<unknown>(KEY(uid), null) ?? emptyState());
 const save = (uid: string, s: RetState): void => store.set(KEY(uid), s);
 const midnight = (now: Date): number => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) - now.getTime();
 const WD = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"], WDF = ["неділя", "понеділок", "вівторок", "середа", "четвер", "пʼятниця", "субота"];
