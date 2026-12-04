@@ -1,5 +1,6 @@
 // Публічні сторінки сайту (доступні без входу): головна-лендинг, каталог курсів, «Як це працює», «Про проєкт», напрями й довідник мови.
 // Модуль чистий (без DOM, мережі й входу): той самий HTML малює браузер, а збірка заздалегідь створює з нього готові сторінки для пошуковиків.
+import { typerHtml } from "./typing-ui.ts";
 import { C, CATS, R, darkText, landingKeys, publicLessonTotal, refKeys, refMeta } from "./data.ts";
 import { refSections } from "./i18n-ref.ts";
 import { catDesc, catTitle, courseDesc, courseName } from "./i18n-data.ts";
@@ -206,6 +207,8 @@ print("Hello,", name + "!")`)}</pre>
   ${homePlannerHtml()}
 
   ${homeTipsHtml()}
+
+  ${typerHtml()}
 
   ${homeGlossaryHtml()}
 

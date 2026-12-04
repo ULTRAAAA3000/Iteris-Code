@@ -414,3 +414,15 @@ figcaption{padding:7px 12px;background:var(--ink);color:var(--paper);font:700 .8
 .st-table thead th{border-top:0;background:var(--ink);color:var(--paper);font:700 .82rem var(--display);text-transform:uppercase;letter-spacing:.05em}
 .st-table tbody th{font-weight:700}.st-table small{display:block;font-weight:500;color:var(--muted);margin-top:2px}
 .st-table td{font-family:var(--code)}
+
+/* Код-друкарка */
+.typ{margin:48px 0}.typ-head h2{margin:0 0 6px}.typ-head p{margin:0 0 16px;color:var(--muted)}
+.typ-box{border:3px solid var(--ink);border-radius:18px;background:var(--panel);padding:16px;box-shadow:0 5px 0 var(--ink);max-width:820px}
+.typ-meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-weight:700;font-size:.85rem}
+.typ-lang{padding:2px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--hl)}.typ-best{color:var(--muted)}
+.typ-code{margin:0 0 10px;padding:14px;border-radius:12px;background:var(--grid);font:600 1rem/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}
+.typ-code .ok{color:#1E8E4E}.typ-code .bad{color:#C0392B;background:rgba(192,57,43,.18);border-radius:3px}.typ-code .cur{background:var(--hl);color:var(--ink);border-radius:3px}
+.typ-in{width:100%;box-sizing:border-box;padding:12px 14px;font:600 1rem ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--ink);border-radius:12px;background:var(--panel);color:var(--ink)}
+.typ-live{display:flex;gap:18px;margin:10px 2px 0;color:var(--muted)}.typ-live b{color:var(--ink);font-size:1.25rem}
+.typ-res{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px;border:2px dashed var(--ink);border-radius:12px}.typ-g{font-size:2rem}
+.typ-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}

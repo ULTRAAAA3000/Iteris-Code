@@ -234,3 +234,10 @@ main.wrap:has(>.dash){width:min(1280px,100% - 48px)}
 .proj-mini small{color:var(--muted)}
 .proj-hint{margin:0;font-size:.85rem}
 @media (prefers-reduced-motion:reduce){.proj-mini{transition:none}}
+
+/* Кодер-візитка */
+.biz-prev{border:2px solid var(--ink);border-radius:14px;padding:12px;background:var(--panel);margin:8px 0}
+.biz-top{display:flex;gap:10px;align-items:center;margin-bottom:10px;min-width:0}.biz-top>div{display:grid;min-width:0}.biz-top b{overflow-wrap:anywhere}.biz-top span{color:var(--muted);font-size:.85rem}.biz-e{font-size:2rem}
+.biz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.biz-grid li{display:grid;padding:6px 8px;border:2px solid var(--ink);border-radius:10px;background:var(--grid)}.biz-grid b{font-size:1.2rem}.biz-grid span{font-size:.72rem;color:var(--muted)}
+@media (max-width:640px){.typ-box{padding:12px}}
