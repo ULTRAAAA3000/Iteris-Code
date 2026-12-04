@@ -2,6 +2,7 @@
 import { api, getUser, invalidate, post } from "./auth.ts";
 import { mountCabinet } from "./cabinet.ts";
 import { mountBiz } from "./card-ui.ts";
+import { mountTerm } from "./term-day.ts";
 import { mountReturn } from "./return-ui.ts";
 import { getOnboarding, mountOnboarding, setOnboarding } from "./onboarding.ts";
 import { mountPath } from "./path.ts";
@@ -87,7 +88,7 @@ function mountGoalPick(): void {
 
 /** Викликається після кожного рендеру сторінки */
 export function mountStage2(a: string | undefined): void {
-  if (a === "dashboard") { mountCabinet(); mountGoalPick(); const uid = getUser()?.id; if (uid) mountReturn(uid); mountBiz(); }
+  if (a === "dashboard") { mountCabinet(); mountGoalPick(); const uid = getUser()?.id; if (uid) mountReturn(uid); mountBiz(); if (uid) mountTerm(uid); }
   if (a === "path") mountPath();
   if (document.getElementById("onb")) mountOnboarding(saveOnboarding);
   // Шлях і форма зміни рівня потребують збереженого вибору: завантажуємо його один раз і перемальовуємо сторінку
