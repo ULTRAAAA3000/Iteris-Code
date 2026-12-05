@@ -12,7 +12,7 @@ import { IDEA_TOPICS } from "./study-types.ts";
 import type { Bi } from "./study-types.ts";
 import { esc, escA } from "./util.ts";
 
-export const STUDY_PATHS: readonly string[] = ["/study", "/sorting", "/bigo", "/cheatsheets", "/flashcards", "/focus", "/ideas"];
+export const STUDY_PATHS: readonly string[] = ["/study", "/sorting", "/bigo", "/cheatsheets", "/flashcards", "/focus", "/ideas", "/maze", "/structures"];
 /** Код у розмітці: `{{` екранується, щоб не плутатися з токенами шаблонів; на екрані й при копіюванні текст той самий */
 const cx = (s: string): string => esc(s).replace(/\{\{/g, "&#123;{");
 const bi = (b: Bi): string => esc(tr(b[0], b[1]));
@@ -28,6 +28,8 @@ const TOOLS: readonly Tool[] = [
   { path: "/flashcards", icon: "flask", uk: "Картки для повторення", en: "Flashcards", dUk: "Сто карток з інтервальним повторенням: що знаєте, відкладається, що ні, повертається.", dEn: "A hundred cards with spaced repetition: what you know is postponed, what you don't comes back." },
   { path: "/focus", icon: "flag", uk: "Таймер фокусу", en: "Focus timer", dUk: "Помодоро з журналом: скільки хвилин ви вчилися цього тижня.", dEn: "A Pomodoro timer with a log of how many minutes you studied this week." },
   { path: "/ideas", icon: "globe", uk: "Ідеї проєктів", en: "Project ideas", dUk: "Тридцять ідей за рівнем і напрямом, кожна з планом кроків.", dEn: "Thirty ideas by level and topic, each with a step plan." },
+  { path: "/maze", icon: "bolt", uk: "Пошук шляху", en: "Pathfinding", dUk: "BFS, DFS, жадібний пошук і A* на сітці: малюйте стіни, генеруйте лабіринт і дивіться, як алгоритм шукає вихід.", dEn: "BFS, DFS, greedy search and A* on a grid: draw walls, generate a maze and watch the algorithm look for the exit." },
+  { path: "/structures", icon: "data", uk: "Структури даних", en: "Data structures", dUk: "Стек, черга й двійкове дерево пошуку: додавайте, шукайте, видаляйте й дивіться обходи крок за кроком.", dEn: "A stack, a queue and a binary search tree: add, search, delete and watch the traversals step by step." },
 ];
 const SORT_META: Readonly<Record<SortId, { uk: string; en: string; best: string; avg: string; worst: string; mem: string; dUk: string; dEn: string }>> = {
   bubble: { uk: "Бульбашкове", en: "Bubble sort", best: "n", avg: "n²", worst: "n²", mem: "1", dUk: "Сусідні елементи міняються місцями, поки найбільший не «спливе» вгору.", dEn: "Neighbours swap places until the largest one bubbles to the end." },
@@ -40,8 +42,8 @@ export const SORT_NAMES: Readonly<Record<SortId, Bi>> = Object.fromEntries(SORTS
 
 /** Друга смуга переходів: сторінки Студії */
 export const studyNav = (cur: string): string => `<nav class="pf-nav lab-nav" aria-label="${tr("Інструменти Студії", "Study tools")}">${TOOLS.map((t) => `<a href="${l(t.path)}"${t.path === cur ? ' aria-current="page"' : ""}>${tr(t.uk, t.en)}</a>`).join("")}</nav>`;
-const top = (crumbs: string, cur: string, uk: string, en: string, subUk: string, subEn: string): string => `${head(crumbs, "/study", tr(uk, en), tr(subUk, subEn))}\n  ${studyNav(cur)}`;
-const more = (cur: string): string => `<section aria-labelledby="mr-h"><h2 class="section-title" id="mr-h">${tr("Ще в Студії", "More in the Study")}</h2><div class="hm-grid">${TOOLS.filter((t) => t.path !== cur).slice(0, 3).map((t) => `<a class="hm-card pf-link" href="${l(t.path)}"><h3>${tr(t.uk, t.en)} →</h3><p>${tr(t.dUk, t.dEn)}</p></a>`).join("")}</div></section>`;
+export const top = (crumbs: string, cur: string, uk: string, en: string, subUk: string, subEn: string): string => `${head(crumbs, "/study", tr(uk, en), tr(subUk, subEn))}\n  ${studyNav(cur)}`;
+export const more = (cur: string): string => `<section aria-labelledby="mr-h"><h2 class="section-title" id="mr-h">${tr("Ще в Студії", "More in the Study")}</h2><div class="hm-grid">${TOOLS.filter((t) => t.path !== cur).slice(0, 3).map((t) => `<a class="hm-card pf-link" href="${l(t.path)}"><h3>${tr(t.uk, t.en)} →</h3><p>${tr(t.dUk, t.dEn)}</p></a>`).join("")}</div></section>`;
 const chips = (id: string, attr: string, items: readonly (readonly [string, string])[], all: string): string => `<div class="hm-chips" id="${id}" role="group" hidden><button type="button" class="chip-btn" data-${attr}="" aria-pressed="true">${all}</button>${items.map(([k, t]) => `<button type="button" class="chip-btn" data-${attr}="${esc(k)}" aria-pressed="false">${t}</button>`).join("")}</div>`;
 
 /* ---------- Хаб ---------- */

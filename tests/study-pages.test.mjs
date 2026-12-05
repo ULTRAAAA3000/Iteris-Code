@@ -8,8 +8,8 @@ import { IDEAS, SHEETS } from "../src/study-data-ref.ts";
 const t = (n, f) => { f(); console.log("ok  -", n); };
 const page = (p, lang = "uk") => inLang(lang, () => findPage(p, lang).html(false));
 
-t("усі сім сторінок зареєстровані в обох мовах, заголовки й описи унікальні, довжини в межах", () => {
-  assert.equal(STUDY_PATHS.length, 7);
+t("усі дев'ять сторінок зареєстровані в обох мовах, заголовки й описи унікальні, довжини в межах", () => {
+  assert.equal(STUDY_PATHS.length, 9);
   for (const lang of ["uk", "en"]) {
     const all = publicPages(lang);
     for (const p of STUDY_PATHS) { const x = all.find((y) => y.path === p); assert.ok(x, lang + " " + p); assert.ok(x.title.length <= 80 && x.desc.length >= 60 && x.desc.length <= 175, p + " " + x.title.length + "/" + x.desc.length); }
@@ -68,3 +68,9 @@ t("ідеї: 30 карток із планом, рівні й напрями, ф
   for (const id of ["id-level", "id-topic", "id-actions"]) assert.ok(new RegExp(`id="${id}"[^>]* hidden`).test(h), id);
 });
 console.log("\nУсі перевірки сторінок «Студії» пройдено");
+t("пошук шляху й структури даних: контейнери для JS, таблиця алгоритмів, керування приховані без JS", () => {
+  const a = page("/maze"); assert.ok(a.includes('id="pf-grid"') && a.includes('id="pf-bar" hidden') && a.includes("st-table"));
+  for (const k of ["BFS", "DFS", "A*"]) assert.ok(a.includes(k), k);
+  const b = page("/structures"); for (const id of ["ds-stack-v", "ds-queue-v", "ds-tree-v", "ds-trav"]) assert.ok(b.includes(`id="${id}"`), id);
+  assert.ok((b.match(/class="ds-ctl"[^>]*hidden/g) || []).length >= 3);
+});
