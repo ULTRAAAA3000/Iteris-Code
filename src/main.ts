@@ -32,6 +32,7 @@ import { initRouter, segments } from "./router.ts";
 import { initStage2, mountStage2 } from "./stage2.ts";
 import type { Task } from "./tasks/types.ts";
 import { ui } from "./ui.ts";
+import { mountLessonExtras } from "./lesson-extras.ts";
 import { store } from "./util.ts";
 import { blockedCard, course, gate, lesson, loadError, loadingCard, notFound } from "./views.ts";
 import { disposeWorkspace, mountWorkspace } from "./workspace.ts";
@@ -114,6 +115,7 @@ function render(): void {
   if (a === "profile" && getUser()) mountSettings();
   if (a === "admin" && getUser()) void mountAdmin();
   mountStage2(a);
+  if (a === "lesson" && C[b] && Number(c) > 0 && !document.querySelector(".blk-note")) mountLessonExtras(b, Number(c));
   applyFontStep();
 }
 ui.render = render;
