@@ -1,5 +1,6 @@
 // Допомога навчанню в уроці: смуга прогресу читання, особисті нотатки (автозбереження) і самооцінка складності.
 // Усе лишається в браузері; блок додається до готової сторінки уроку, тож нічого не ламає при вимкненому JS.
+import { mountFocus } from "./focus-timer.ts";
 import { store } from "./util.ts";
 
 export const MAX_NOTE = 4000;
@@ -37,6 +38,7 @@ export function mountLessonExtras(k: string, n: number): void {
     <textarea id="lx-note" class="lx-note" rows="4" maxlength="${MAX_NOTE}" placeholder="Що було головним в уроці? Запишіть своїми словами…"></textarea>
     <p class="lx-foot dash-muted"><span data-lx-count>0</span> / ${MAX_NOTE} · <span data-lx-state>зберігається автоматично в цьому браузері</span></p>`;
   prose.after(box);
+  mountFocus(box);
   const ta = box.querySelector<HTMLTextAreaElement>("textarea") as HTMLTextAreaElement, cnt = box.querySelector("[data-lx-count]") as HTMLElement, st = box.querySelector("[data-lx-state]") as HTMLElement, hint = box.querySelector("[data-lx-hint]") as HTMLElement;
   ta.value = text; cnt.textContent = String(text.length);
   let t: number | undefined;

@@ -64,3 +64,8 @@
 .lx-foot{margin:6px 2px 0;font-size:.8rem}
 .read-bar{position:fixed;left:0;top:0;right:0;height:4px;z-index:60;pointer-events:none}.read-bar i{display:block;height:100%;width:0;background:var(--pen,#3FA96B);transition:width .12s linear}
 @media (prefers-reduced-motion:reduce){.read-bar i{transition:none}}
+
+/* Фокус-таймер */
+.fx{margin:0 0 14px;padding:10px 12px;border:2px dashed var(--ink);border-radius:12px}
+.fx-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.fx-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fx-t{font:800 1.8rem ui-monospace,Menlo,Consolas,monospace;min-width:4.2ch}.fx-ph{font-weight:700;color:var(--muted);margin-right:auto}
