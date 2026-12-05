@@ -11,6 +11,7 @@ import { aboutNumbersHtml, aboutRoadmapHtml, catalogGoalsHtml, catalogStructureH
 import { homeDashboardHtml, homePlannerHtml, homeQuizHtml } from "./home-interactive.ts";
 import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
 import { pathfindingHtml, structuresHtml } from "./algo-pages.ts";
+import { gitLabHtml } from "./git-pages.ts";
 import { studyHtml, sortingHtml, bigoHtml, cheatsheetsHtml, flashcardsHtml, focusHtml, ideasHtml } from "./study-pages.ts";
 import { labHtml, playgroundHtml, compareHtml, typingHtml, toolsHtml, quizHtml, errorsHtml, careersHtml } from "./lab-pages.ts";
 import { FAQ_PAGE, faqPageHtml, gettingStartedHtml, glossaryHtml, roadmapsHtml, tryHtml } from "./platform-pages.ts";
@@ -465,6 +466,11 @@ function buildPages(lang: Lang): PageDef[] {
       ...base, path: "/structures", kind: "info", active: "study", crumbs: [[T("Структури даних", "Data structures"), "/structures"]], html: (li) => structuresHtml(crumbsHtml([[T("Структури даних", "Data structures"), "/structures"]]), cta(li)),
       title: T(`Структури даних наочно: стек, черга й дерево пошуку | ${BRAND}`, `Data structures visualized: stack, queue and search tree | ${BRAND}`),
       desc: T("Інтерактивні стек, черга й двійкове дерево пошуку: додавайте, шукайте, видаляйте елементи та дивіться обходи крок за кроком.", "Interactive stack, queue and binary search tree: insert, search and delete items and watch traversals step by step."),
+    },
+    {
+      ...base, path: "/git-lab", kind: "info", active: "study", crumbs: [[T("Git-тренажер", "Git trainer"), "/git-lab"]], html: (li) => gitLabHtml(crumbsHtml([[T("Git-тренажер", "Git trainer"), "/git-lab"]]), cta(li)),
+      title: T(`Git-тренажер онлайн: команди, гілки й граф комітів | ${BRAND}`, `Online git trainer: commands, branches and a commit graph | ${BRAND}`),
+      desc: T("Безпечний термінал з git у браузері: init, commit, branch, merge, reset, граф комітів наживо та місії для початківців.", "A safe in-browser git terminal: init, commit, branch, merge, reset, a live commit graph and missions for beginners."),
     },
     {
       ...base, path: "/bigo", kind: "info", active: "study", crumbs: [[T("Складність", "Big-O"), "/bigo"]], html: (li) => bigoHtml(crumbsHtml([[T("Складність", "Big-O"), "/bigo"]]), cta(li)),
