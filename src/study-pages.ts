@@ -12,7 +12,7 @@ import { IDEA_TOPICS } from "./study-types.ts";
 import type { Bi } from "./study-types.ts";
 import { esc, escA } from "./util.ts";
 
-export const STUDY_PATHS: readonly string[] = ["/study", "/sorting", "/bigo", "/cheatsheets", "/flashcards", "/focus", "/ideas", "/maze", "/structures", "/git-lab"];
+export const STUDY_PATHS: readonly string[] = ["/study", "/sorting", "/bigo", "/cheatsheets", "/flashcards", "/focus", "/ideas", "/maze", "/structures", "/git-lab", "/regex-quest"];
 /** Код у розмітці: `{{` екранується, щоб не плутатися з токенами шаблонів; на екрані й при копіюванні текст той самий */
 const cx = (s: string): string => esc(s).replace(/\{\{/g, "&#123;{");
 const bi = (b: Bi): string => esc(tr(b[0], b[1]));
@@ -31,6 +31,7 @@ const TOOLS: readonly Tool[] = [
   { path: "/maze", icon: "bolt", uk: "Пошук шляху", en: "Pathfinding", dUk: "BFS, DFS, жадібний пошук і A* на сітці: малюйте стіни, генеруйте лабіринт і дивіться, як алгоритм шукає вихід.", dEn: "BFS, DFS, greedy search and A* on a grid: draw walls, generate a maze and watch the algorithm look for the exit." },
   { path: "/structures", icon: "data", uk: "Структури даних", en: "Data structures", dUk: "Стек, черга й двійкове дерево пошуку: додавайте, шукайте, видаляйте й дивіться обходи крок за кроком.", dEn: "A stack, a queue and a binary search tree: add, search, delete and watch the traversals step by step." },
   { path: "/git-lab", icon: "keys", uk: "Git-тренажер", en: "Git trainer", dUk: "Безпечний термінал з git: команди, граф комітів і гілок та місії від init до злиття.", dEn: "A safe git terminal: commands, a commit and branch graph and missions from init to merge." },
+  { path: "/regex-quest", icon: "keys", uk: "Regex-квест", en: "Regex quest", dUk: "П'ятнадцять рівнів: напишіть регулярний вираз, що підходить одним рядкам і не підходить іншим.", dEn: "Fifteen levels: write a regular expression that matches some lines and not others." },
 ];
 const SORT_META: Readonly<Record<SortId, { uk: string; en: string; best: string; avg: string; worst: string; mem: string; dUk: string; dEn: string }>> = {
   bubble: { uk: "Бульбашкове", en: "Bubble sort", best: "n", avg: "n²", worst: "n²", mem: "1", dUk: "Сусідні елементи міняються місцями, поки найбільший не «спливе» вгору.", dEn: "Neighbours swap places until the largest one bubbles to the end." },
