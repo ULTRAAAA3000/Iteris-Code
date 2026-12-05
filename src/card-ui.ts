@@ -2,22 +2,22 @@
 // Малюється на canvas у браузері; дані беруться з кабінету й зі стану колекції, нічого не надсилається на сервер.
 import { itemsOwned, rankOf } from "./return-logic.ts";
 import { load, type BaseStats } from "./return-ui.ts";
-import { escA, pl } from "./util.ts";
+import { escA, pl, store } from "./util.ts";
 
-export interface Biz { name: string; rank: string; e: string; level: number; streak: number; lessons: number; tasks: number; items: number; days: number }
+export interface Biz { title?: string; name: string; rank: string; e: string; level: number; streak: number; lessons: number; tasks: number; items: number; days: number }
 
-export function bizData(name: string, b: BaseStats, items: number): Biz {
+export function bizData(name: string, b: BaseStats, items: number, title = ""): Biz {
   const r = rankOf(b.level).cur;
-  return { name: name || "Користувач", rank: r.t, e: r.e, level: b.level, streak: b.streak, lessons: b.lessons, tasks: b.tasks, items, days: b.activeDays };
+  return { ...(title ? { title } : {}), name: name || "Користувач", rank: r.t, e: r.e, level: b.level, streak: b.streak, lessons: b.lessons, tasks: b.tasks, items, days: b.activeDays };
 }
 
 const cells = (x: Biz): [string, string][] => [[String(x.level), "рівень"], [String(x.streak), pl(x.streak, "день серії", "дні серії", "днів серії")], [String(x.lessons), pl(x.lessons, "урок", "уроки", "уроків")], [String(x.tasks), pl(x.tasks, "завдання", "завдання", "завдань")], [String(x.items), "предметів"], [String(x.days), pl(x.days, "активний день", "активні дні", "активних днів")]];
 
 export function bizCard(name: string, b: BaseStats, uid: string): string {
-  const x = bizData(name, b, itemsOwned(load(uid)));
+  const t = store.get<unknown>("ic-season-title-" + uid, ""), x = bizData(name, b, itemsOwned(load(uid)), typeof t === "string" ? t.slice(0, 30) : "");
   return `<section class="card biz-card" data-biz='${escA(JSON.stringify(x))}' aria-label="Кодер-візитка">
     <h3>Кодер-візитка</h3>
-    <div class="biz-prev"><div class="biz-top"><span class="biz-e" aria-hidden="true">${x.e}</span><div><b>${escA(x.name)}</b><span>${escA(x.rank)} · iteris-code.org</span></div></div>
+    <div class="biz-prev"><div class="biz-top"><span class="biz-e" aria-hidden="true">${x.e}</span><div><b>${escA(x.name)}</b><span>${escA(x.title ? x.title + " · " : "")}${escA(x.rank)} · iteris-code.org</span></div></div>
       <ul class="biz-grid">${cells(x).map(([n, t]) => `<li><b>${escA(n)}</b><span>${escA(t)}</span></li>`).join("")}</ul></div>
     <p class="dash-muted">Збережіть картинку й поділіться прогресом з друзями.</p>
     <button type="button" class="btn small" data-biz-dl>Завантажити PNG</button></section>`;
@@ -39,7 +39,7 @@ export function drawBiz(x: Biz): HTMLCanvasElement {
   g.font = `700 22px ${F}`; g.fillText("ITERIS CODE · КОДЕР-ВІЗИТКА", 84, 110);
   g.font = `64px ${F}`; g.fillText(x.e, 84, 210);
   g.font = `800 64px ${F}`; g.fillText(x.name.length > 22 ? x.name.slice(0, 21) + "…" : x.name, 180, 205);
-  g.font = `600 30px ${F}`; g.fillStyle = "#555"; g.fillText(`${x.rank} · рівень ${x.level}`, 182, 250);
+  g.font = `600 30px ${F}`; g.fillStyle = "#555"; g.fillText(`${x.title ? x.title + " · " : ""}${x.rank} · рівень ${x.level}`, 182, 250);
   const cl = cells(x);
   cl.forEach(([n, t], i) => {
     const col = i % 3, row = Math.floor(i / 3), px = 84 + col * 350, py = 290 + row * 128;
@@ -68,4 +68,12 @@ export function mountBiz(): void {
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }, "image/png");
   });
+}
+
+/** Оновлює титул на готовій візитці (виклик із картки сезону) */
+export function setBizTitle(title: string): void {
+  const root = document.querySelector<HTMLElement>("[data-biz]");
+  if (!root) return;
+  try { const x = JSON.parse(root.dataset.biz || "{}") as Biz; if (title) x.title = title.slice(0, 30); else delete x.title; root.dataset.biz = JSON.stringify(x);
+    const sp = root.querySelector(".biz-top span"); if (sp) sp.textContent = `${x.title ? x.title + " · " : ""}${x.rank} · iteris-code.org`; } catch { /* зіпсований JSON: залишаємо як є */ }
 }

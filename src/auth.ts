@@ -1,5 +1,6 @@
 // Особистий кабінет: вхід через Google і GitHub, синхронізація прогресу, дашборд (/dashboard)
 import { bizCard } from "./card-ui.ts";
+import { insightsCard, seasonCard } from "./season-ui.ts";
 import { allTasks, C, closedReason, inLevel, levelTotal, projectMeta, taskMeta } from "./data.ts";
 import { clearContent, loadOutline, outlineLoaded } from "./content.ts";
 import { done, isDone, isTaskPassed, lessonsOfPassedTasks, markTaskPassed, persist } from "./progress.ts";
@@ -326,6 +327,7 @@ function full(d: DashboardData): string {
         </aside>
         <div class="dash-main">
           ${dc(1, `<section class="card dash-continue">${focus}</section>`)}
+          ${dc(1, seasonCard(d.activity, u.id))}
           ${dc(7, factCard(d))}
           ${dc(5, quizCard(u.id))}
           ${dc(8, `<div class="dash-pair"><section class="card"><h3>Підсумки</h3><div class="stats3">
@@ -334,6 +336,7 @@ function full(d: DashboardData): string {
             <div><i class="srg">${ring(lessonsPct, "vio")}</i><strong>${lessonsPct}%</strong><span>теорії</span></div></div></section>
             ${pathCard(d, set)}</div>`)}
           ${dc(9, `<div class="dash-pair">${activityCard(d.activity)}${radarCard(radarItems)}</div>`)}
+          ${dc(9, insightsCard(d.activity))}
           ${dc(10, `<div class="dash-pair">${weekCard(d.activity)}${goalsCard(baseStats(d, lvlDone, started, finished), u.id)}</div>`)}
           ${dc(11, bizCard(u.name || "", baseStats(d, lvlDone, started, finished), u.id))}
           ${dc(14, `<section><h2 class="section-title">Карта навичок</h2><div class="skills">${skills}</div></section>`)}
