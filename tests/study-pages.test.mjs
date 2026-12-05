@@ -8,8 +8,8 @@ import { IDEAS, SHEETS } from "../src/study-data-ref.ts";
 const t = (n, f) => { f(); console.log("ok  -", n); };
 const page = (p, lang = "uk") => inLang(lang, () => findPage(p, lang).html(false));
 
-t("усі дев'ять сторінок зареєстровані в обох мовах, заголовки й описи унікальні, довжини в межах", () => {
-  assert.equal(STUDY_PATHS.length, 9);
+t("усі десять сторінок зареєстровані в обох мовах, заголовки й описи унікальні, довжини в межах", () => {
+  assert.equal(STUDY_PATHS.length, 10);
   for (const lang of ["uk", "en"]) {
     const all = publicPages(lang);
     for (const p of STUDY_PATHS) { const x = all.find((y) => y.path === p); assert.ok(x, lang + " " + p); assert.ok(x.title.length <= 80 && x.desc.length >= 60 && x.desc.length <= 175, p + " " + x.title.length + "/" + x.desc.length); }
@@ -73,4 +73,10 @@ t("пошук шляху й структури даних: контейнери 
   for (const k of ["BFS", "DFS", "A*"]) assert.ok(a.includes(k), k);
   const b = page("/structures"); for (const id of ["ds-stack-v", "ds-queue-v", "ds-tree-v", "ds-trav"]) assert.ok(b.includes(`id="${id}"`), id);
   assert.ok((b.match(/class="ds-ctl"[^>]*hidden/g) || []).length >= 3);
+});
+t("git-тренажер: контейнери, вісім місій і таблиця команд без JS, термінал прихований", () => {
+  const h = page("/git-lab");
+  for (const id of ["gx-term", "gx-graph", "gx-missions", "gx-prog"]) assert.ok(h.includes(`id="${id}"`), id);
+  assert.ok(h.includes('id="gx-term" hidden')); assert.equal((h.match(/<li data-m="m\d"/g) || []).length, 8);
+  for (const c of ["git init", "git merge", "git reset --hard HEAD~1"]) assert.ok(h.includes(c), c);
 });

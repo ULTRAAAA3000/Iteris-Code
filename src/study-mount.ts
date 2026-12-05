@@ -1,5 +1,6 @@
 // Поведінка сторінок «Студії»: сортування, складність, шпаргалки, картки, фокус-таймер, ідеї. Розмітка приходить із study-pages.ts і повна без JS.
 import { mountAlgo } from "./algo-mount.ts";
+import { mountGit } from "./git-mount.ts";
 import { tr } from "./i18n.ts";
 import { dayKey, dayNumber } from "./lab-logic.ts";
 import { CARDS } from "./study-data-cards.ts";
@@ -196,4 +197,4 @@ const ideas = (): void => {
 };
 
 /** Підключає поведінку сторінок «Студії»; безпечно викликати на будь-якій сторінці: кожен блок шукає свою розмітку */
-export function mountStudyExtras(): void { sorting(); bigo(); sheets(); flashcards(); focus(); ideas(); mountAlgo(); }
+export function mountStudyExtras(): void { sorting(); bigo(); sheets(); flashcards(); focus(); ideas(); mountAlgo(); mountGit(); }
