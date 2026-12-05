@@ -33,6 +33,7 @@ import { initStage2, mountStage2 } from "./stage2.ts";
 import type { Task } from "./tasks/types.ts";
 import { ui } from "./ui.ts";
 import { mountLessonExtras } from "./lesson-extras.ts";
+import { initEaster } from "./easter.ts";
 import { store } from "./util.ts";
 import { blockedCard, course, gate, lesson, loadError, loadingCard, notFound } from "./views.ts";
 import { disposeWorkspace, mountWorkspace } from "./workspace.ts";
@@ -104,6 +105,7 @@ function render(): void {
   applyChromeDom(lang, alts);
   updateHeader();   // кнопка входу й підказки в шапці теж мовою сторінки
   document.documentElement.classList.remove("spa");
+  initEaster();
   document.querySelectorAll<HTMLElement>("#nav a").forEach((l) => (l.dataset.k === active ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current")));
   window.scrollTo(0, 0);
   if (page?.kind === "home") { initHome(); mountDemo(); mountHomeExtras(); }
