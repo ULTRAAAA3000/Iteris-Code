@@ -259,6 +259,7 @@ export function llmsTxt(site: string): string {
     line("Пошук шляху", url(site, "/maze"), by("/maze").desc),
     line("Структури даних", url(site, "/structures"), by("/structures").desc),
     line("Git-тренажер", url(site, "/git-lab"), by("/git-lab").desc),
+    line("Regex-квест", url(site, "/regex-quest"), by("/regex-quest").desc),
     line("Шпаргалки", url(site, "/cheatsheets"), by("/cheatsheets").desc),
     line("Картки для повторення", url(site, "/flashcards"), by("/flashcards").desc),
     line("Таймер фокусу", url(site, "/focus"), by("/focus").desc),
