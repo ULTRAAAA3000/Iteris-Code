@@ -263,3 +263,10 @@ main.wrap:has(>.dash){width:min(1280px,100% - 48px)}
 .ins-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
 .ins-facts li{display:grid;gap:2px;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:var(--panel)}.ins-facts b{font-size:1.05rem;overflow-wrap:anywhere}.ins-facts span{font-size:.75rem;color:var(--muted)}
 .ins-up{color:#1E8E4E}.ins-down{color:#C0392B}
+/* Термін дня й пасхалка */
+.term-t{margin:4px 0;font:800 1.3rem/1.2 var(--display,inherit)}.term-card p{margin:0 0 8px}
+.term-ex{display:block;padding:8px 10px;border-radius:10px;background:var(--grid);font:600 .85rem ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.term-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.term-ok{font-weight:800;color:#1E8E4E}
+.eg-burst{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.eg-burst span{position:absolute;top:-8%;font-size:1.8rem;animation:eg-fall 2.6s ease-in forwards}
+@keyframes eg-fall{to{transform:translate(var(--dx),115vh) rotate(540deg);opacity:.9}}

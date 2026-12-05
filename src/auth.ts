@@ -1,6 +1,7 @@
 // Особистий кабінет: вхід через Google і GitHub, синхронізація прогресу, дашборд (/dashboard)
 import { bizCard } from "./card-ui.ts";
 import { insightsCard, seasonCard } from "./season-ui.ts";
+import { termCard } from "./term-day.ts";
 import { allTasks, C, closedReason, inLevel, levelTotal, projectMeta, taskMeta } from "./data.ts";
 import { clearContent, loadOutline, outlineLoaded } from "./content.ts";
 import { done, isDone, isTaskPassed, lessonsOfPassedTasks, markTaskPassed, persist } from "./progress.ts";
@@ -322,6 +323,7 @@ function full(d: DashboardData): string {
           ${dc(3, goalCard(d))}
           ${dc(4, streakCard(u.streak, d.activity, !!u.streakToday))}
           ${dc(6, levelCard(d))}
+          ${dc(17, termCard(u.id))}
           ${dc(12, d.quests ? questsCard(d.quests) : "")}
           ${dc(13, medalsCard(u.streak))}
         </aside>
