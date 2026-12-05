@@ -10,6 +10,7 @@ import { demoHtml } from "./demo.ts";
 import { aboutNumbersHtml, aboutRoadmapHtml, catalogGoalsHtml, catalogStructureHtml, howFlowHtml, refNextHtml } from "./landing-sections.ts";
 import { homeDashboardHtml, homePlannerHtml, homeQuizHtml } from "./home-interactive.ts";
 import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
+import { pathfindingHtml, structuresHtml } from "./algo-pages.ts";
 import { studyHtml, sortingHtml, bigoHtml, cheatsheetsHtml, flashcardsHtml, focusHtml, ideasHtml } from "./study-pages.ts";
 import { labHtml, playgroundHtml, compareHtml, typingHtml, toolsHtml, quizHtml, errorsHtml, careersHtml } from "./lab-pages.ts";
 import { FAQ_PAGE, faqPageHtml, gettingStartedHtml, glossaryHtml, roadmapsHtml, tryHtml } from "./platform-pages.ts";
@@ -454,6 +455,16 @@ function buildPages(lang: Lang): PageDef[] {
       ...base, path: "/sorting", kind: "info", active: "study", crumbs: [[T("Сортування", "Sorting"), "/sorting"]], html: (li) => sortingHtml(crumbsHtml([[T("Сортування", "Sorting"), "/sorting"]]), cta(li)),
       title: T(`Візуалізатор сортувань: бульбашкове, швидке, злиттям та інші | ${BRAND}`, `Sorting visualizer: bubble, quick, merge and more | ${BRAND}`),
       desc: T("Дивіться, як п'ять алгоритмів сортування упорядковують масив: лічильники порівнянь, швидкість і покроковий режим, без реєстрації.", "Watch five sorting algorithms order an array: comparison counters, speed control and a step mode, no signup."),
+    },
+    {
+      ...base, path: "/maze", kind: "info", active: "study", crumbs: [[T("Пошук шляху", "Pathfinding"), "/maze"]], html: (li) => pathfindingHtml(crumbsHtml([[T("Пошук шляху", "Pathfinding"), "/maze"]]), cta(li)),
+      title: T(`Пошук шляху: візуалізатор BFS, DFS і A* на сітці | ${BRAND}`, `Pathfinding visualizer: BFS, DFS and A* on a grid | ${BRAND}`),
+      desc: T("Малюйте стіни, генеруйте лабіринт і дивіться, як BFS, DFS, жадібний пошук і A* шукають шлях: лічильники, швидкість, без реєстрації.", "Draw walls, generate a maze and watch BFS, DFS, greedy search and A* find a path: counters, speed control, no signup."),
+    },
+    {
+      ...base, path: "/structures", kind: "info", active: "study", crumbs: [[T("Структури даних", "Data structures"), "/structures"]], html: (li) => structuresHtml(crumbsHtml([[T("Структури даних", "Data structures"), "/structures"]]), cta(li)),
+      title: T(`Структури даних наочно: стек, черга й дерево пошуку | ${BRAND}`, `Data structures visualized: stack, queue and search tree | ${BRAND}`),
+      desc: T("Інтерактивні стек, черга й двійкове дерево пошуку: додавайте, шукайте, видаляйте елементи та дивіться обходи крок за кроком.", "Interactive stack, queue and binary search tree: insert, search and delete items and watch traversals step by step."),
     },
     {
       ...base, path: "/bigo", kind: "info", active: "study", crumbs: [[T("Складність", "Big-O"), "/bigo"]], html: (li) => bigoHtml(crumbsHtml([[T("Складність", "Big-O"), "/bigo"]]), cta(li)),

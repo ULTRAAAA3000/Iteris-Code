@@ -256,6 +256,8 @@ export function llmsTxt(site: string): string {
     line("Студія", url(site, "/study"), by("/study").desc),
     line("Візуалізатор сортувань", url(site, "/sorting"), by("/sorting").desc),
     line("Складність алгоритмів", url(site, "/bigo"), by("/bigo").desc),
+    line("Пошук шляху", url(site, "/maze"), by("/maze").desc),
+    line("Структури даних", url(site, "/structures"), by("/structures").desc),
     line("Шпаргалки", url(site, "/cheatsheets"), by("/cheatsheets").desc),
     line("Картки для повторення", url(site, "/flashcards"), by("/flashcards").desc),
     line("Таймер фокусу", url(site, "/focus"), by("/focus").desc),
