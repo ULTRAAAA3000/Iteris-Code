@@ -19,7 +19,7 @@ const pages = publicPages();
 const ukOnly = (list) => list.filter((f) => !f.file.startsWith("en/"));
 const files = ukOnly(buildPages(template, SITE));
 
-t("сторінок 58: головна, каталог, як це працює, про проєкт, що нового, підтримка, політика, умови, 5 напрямів, 22 довідники", () => assert.equal(pages.length, 58));
+t("сторінок 59: головна, каталог, як це працює, про проєкт, що нового, підтримка, політика, умови, 5 напрямів, 22 довідники", () => assert.equal(pages.length, 59));
 t("адреси унікальні, заголовки й описи унікальні та не порожні", () => {
   assert.equal(new Set(pages.map((p) => p.path)).size, pages.length);
   assert.equal(new Set(pages.map((p) => p.title)).size, pages.length);

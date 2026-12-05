@@ -12,6 +12,7 @@ import { homeDashboardHtml, homePlannerHtml, homeQuizHtml } from "./home-interac
 import { homeCompareHtml, homeGlossaryHtml, homeLevelsHtml, homeMotivationHtml, homeRoutesHtml, homeStatsHtml, homeTaskHtml, homeTipsHtml, homeWhyHtml } from "./home-sections.ts";
 import { pathfindingHtml, structuresHtml } from "./algo-pages.ts";
 import { gitLabHtml } from "./git-pages.ts";
+import { regexQuestHtml } from "./regex-quest-pages.ts";
 import { studyHtml, sortingHtml, bigoHtml, cheatsheetsHtml, flashcardsHtml, focusHtml, ideasHtml } from "./study-pages.ts";
 import { labHtml, playgroundHtml, compareHtml, typingHtml, toolsHtml, quizHtml, errorsHtml, careersHtml } from "./lab-pages.ts";
 import { FAQ_PAGE, faqPageHtml, gettingStartedHtml, glossaryHtml, roadmapsHtml, tryHtml } from "./platform-pages.ts";
@@ -471,6 +472,11 @@ function buildPages(lang: Lang): PageDef[] {
       ...base, path: "/git-lab", kind: "info", active: "study", crumbs: [[T("Git-тренажер", "Git trainer"), "/git-lab"]], html: (li) => gitLabHtml(crumbsHtml([[T("Git-тренажер", "Git trainer"), "/git-lab"]]), cta(li)),
       title: T(`Git-тренажер онлайн: команди, гілки й граф комітів | ${BRAND}`, `Online git trainer: commands, branches and a commit graph | ${BRAND}`),
       desc: T("Безпечний термінал з git у браузері: init, commit, branch, merge, reset, граф комітів наживо та місії для початківців.", "A safe in-browser git terminal: init, commit, branch, merge, reset, a live commit graph and missions for beginners."),
+    },
+    {
+      ...base, path: "/regex-quest", kind: "info", active: "study", crumbs: [[T("Regex-квест", "Regex quest"), "/regex-quest"]], html: (li) => regexQuestHtml(crumbsHtml([[T("Regex-квест", "Regex quest"), "/regex-quest"]]), cta(li)),
+      title: T(`Regex-квест: тренажер регулярних виразів, 15 рівнів | ${BRAND}`, `Regex quest: a regular expression trainer, 15 levels | ${BRAND}`),
+      desc: T("П'ятнадцять рівнів регулярних виразів: пишіть шаблон, дивіться перевірку наживо, беріть підказки й зірки. Без реєстрації.", "Fifteen regular expression levels: write a pattern, see live checking, take hints and earn stars. No signup."),
     },
     {
       ...base, path: "/bigo", kind: "info", active: "study", crumbs: [[T("Складність", "Big-O"), "/bigo"]], html: (li) => bigoHtml(crumbsHtml([[T("Складність", "Big-O"), "/bigo"]]), cta(li)),

@@ -8,8 +8,8 @@ import { IDEAS, SHEETS } from "../src/study-data-ref.ts";
 const t = (n, f) => { f(); console.log("ok  -", n); };
 const page = (p, lang = "uk") => inLang(lang, () => findPage(p, lang).html(false));
 
-t("усі десять сторінок зареєстровані в обох мовах, заголовки й описи унікальні, довжини в межах", () => {
-  assert.equal(STUDY_PATHS.length, 10);
+t("усі одинадцять сторінок зареєстровані в обох мовах, заголовки й описи унікальні, довжини в межах", () => {
+  assert.equal(STUDY_PATHS.length, 11);
   for (const lang of ["uk", "en"]) {
     const all = publicPages(lang);
     for (const p of STUDY_PATHS) { const x = all.find((y) => y.path === p); assert.ok(x, lang + " " + p); assert.ok(x.title.length <= 80 && x.desc.length >= 60 && x.desc.length <= 175, p + " " + x.title.length + "/" + x.desc.length); }
@@ -79,4 +79,10 @@ t("git-тренажер: контейнери, вісім місій і табл
   for (const id of ["gx-term", "gx-graph", "gx-missions", "gx-prog"]) assert.ok(h.includes(`id="${id}"`), id);
   assert.ok(h.includes('id="gx-term" hidden')); assert.equal((h.match(/<li data-m="m\d"/g) || []).length, 8);
   for (const c of ["git init", "git merge", "git reset --hard HEAD~1"]) assert.ok(h.includes(c), c);
+});
+t("regex-квест: контейнери для JS, 15 пунктів без JS, шпаргалка, рівні прихованi до JS", () => {
+  const h = page("/regex-quest");
+  for (const id of ["rq-levels", "rq-card", "rq-prog"]) assert.ok(h.includes(`id="${id}"`), id);
+  assert.ok(h.includes('id="rq-levels" role="group"') && /id="rq-levels"[^>]*hidden/.test(h)); assert.equal((h.match(/<ol class="rq-list">[\s\S]*?<\/ol>/)[0].match(/<li>/g) || []).length, 15);
+  assert.ok(h.includes("st-table"));
 });
