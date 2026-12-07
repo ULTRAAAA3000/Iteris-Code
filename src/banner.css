@@ -1,0 +1,49 @@
+/* Банери профілю: шапка кабінету, сторінка профілю, вибір банера, запрошення */
+.bn-card{padding:0;overflow:hidden}
+.bn-cover{position:relative;width:100%;aspect-ratio:2.6/1;min-height:104px;max-height:230px;overflow:hidden;background:linear-gradient(120deg,#14213D 0%,#2F4BB8 55%,#7B61FF 100%);background-size:cover;background-position:center}
+.bn-cover.has-img{background-color:#14213D}
+.bn-cover .hero-fx{position:absolute;inset:0;pointer-events:none}
+.bn-body{position:relative;display:flex;gap:18px;align-items:flex-start;padding:0 22px 20px}
+.bn-ava{flex:none;margin-top:-48px;border-radius:50%;background:var(--panel);padding:4px;line-height:0}
+.bn-ava .ava-ring{width:104px;height:104px}
+.bn-ava .ava-ring .avatar.big{width:78px;height:78px}
+.bn-ava .ava-ring .trk{stroke:var(--line)}
+.bn-ava .ava-ring .val{stroke:var(--pen);filter:none}
+.bn-ava>.avatar,.bn-ava>.idol,.bn-ava>img{width:96px;height:96px;border-radius:50%;object-fit:cover}
+.bn-who{flex:1;min-width:0;padding-top:12px;display:grid;gap:6px;align-content:start}
+.bn-who h1{margin:0;overflow-wrap:anywhere}
+.bn-who p{margin:0}
+.bn-sub{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.bn-card .hero-hi{color:var(--pen)}
+.bn-card .hero-chips{margin-top:8px}
+.bn-card .hero-chips li{border-color:var(--line);background:var(--paper);color:var(--ink)}
+.bn-card .plan-row{margin:0}
+.bn-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding-top:12px}
+.bn-actions .btn{text-align:center}
+.bn-settings .bn-ava>.avatar,.bn-settings .bn-ava>img{width:88px;height:88px}
+.bn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:10px 0 18px}
+.bn-pick{position:relative;display:grid;gap:4px;align-content:start;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}
+.bn-pick input{position:absolute;opacity:0;pointer-events:none}
+.bn-pick:has(input:checked){border-color:var(--pen);box-shadow:3px 3px 0 var(--pen)}
+.bn-pick:has(input:focus-visible){outline:3px solid var(--pen);outline-offset:2px}
+.bn-pick b{font-size:.95rem}
+.bn-pick small{color:var(--muted);font-size:.8rem;line-height:1.3}
+.bn-pick.locked{cursor:not-allowed}
+.bn-pick.locked .bn-thumb{filter:grayscale(1) brightness(.75)}
+.bn-thumb{position:relative;display:grid;place-items:center;aspect-ratio:2.6/1;border-radius:8px;background:linear-gradient(120deg,#14213D,#2F4BB8 55%,#7B61FF) center/cover}
+.bn-thumb i{font-style:normal;font-size:1.4rem;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.bn-invite{display:grid;gap:8px}
+.bn-invite-row{display:flex;gap:8px;flex-wrap:wrap}
+.bn-invite-row input{flex:1;min-width:0;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+@media (max-width:640px){
+  .bn-body{flex-direction:column;align-items:center;text-align:center;padding:0 16px 18px;gap:6px}
+  .bn-who{padding-top:0;justify-items:center}
+  .bn-actions{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:4px}
+  .bn-card .hero-chips,.bn-card .pf-meta{justify-content:center}
+  .bn-card .plan-row{justify-content:center}
+  .bn-cover{min-height:96px}
+  .bn-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+}
+.adm-bn{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:6px}
+.adm-bn li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.adm-bn-t{min-width:170px;font-weight:700}

@@ -1,6 +1,7 @@
 import type { Env } from "./env.ts";
 import { mailConfigured } from "./mail.ts";
 import { deleteStatements } from "../functions/api/account.ts";
+import { bannerById } from "../src/data/banners.ts";
 import { setCourseBlock, setSetting } from "./settings.ts";
 
 export type ActResult = { ok: true; count?: number } | { ok: false; error: string; status: number };
@@ -15,7 +16,7 @@ export async function logAction(db: D1Database, adminId: string, action: string,
     .bind(crypto.randomUUID(), adminId, action, target.slice(0, 200), detail.slice(0, 300)).run();
 }
 
-const USER_ACTIONS = new Set(["block", "unblock", "logout", "verify", "pro", "xp", "reset", "delete"]);
+const USER_ACTIONS = new Set(["block", "unblock", "logout", "verify", "pro", "xp", "reset", "delete", "banner_grant", "banner_revoke"]);
 const GUARDED = new Set(["block", "logout", "reset", "delete"]);
 
 export async function applyAction(env: Env, adminId: string, b: Record<string, unknown>): Promise<ActResult> {
@@ -98,6 +99,15 @@ export async function applyAction(env: Env, adminId: string, b: Record<string, u
     if (amount === null || amount === 0 || Math.abs(amount) > 1000) return fail("bad_request");
     detail = String(amount);
     await db.prepare("INSERT INTO xp_events (user_id, amount, reason, ref) VALUES (?1, ?2, 'admin', ?3)").bind(u.id, amount, crypto.randomUUID()).run();
+  } else if (action === "banner_grant" || action === "banner_revoke") {
+    const id = str(b.banner, 30);
+    if (!bannerById(id)) return fail("bad_request");
+    detail = id;
+    if (action === "banner_grant") await db.prepare("INSERT OR IGNORE INTO user_banners (user_id, banner_id, source) VALUES (?1, ?2, 'admin')").bind(u.id, id).run();
+    else await db.batch([
+      db.prepare("DELETE FROM user_banners WHERE user_id = ?1 AND banner_id = ?2").bind(u.id, id),
+      db.prepare("UPDATE users SET banner_id = NULL WHERE id = ?1 AND banner_id = ?2").bind(u.id, id),   // знятий банер не лишається вибраним
+    ]);
   } else if (action === "reset") {
     const course = str(b.course, 21).toLowerCase();
     if (!/^[a-z0-9+#-]{1,20}$/.test(course)) return fail("bad_request");

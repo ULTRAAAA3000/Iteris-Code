@@ -22,9 +22,13 @@ CREATE TABLE IF NOT EXISTS users (
   profile_public INTEGER DEFAULT 0,  -- 1 = профиль открыт по адресу /u/<ник>; по умолчанию закрыт
   session_ver INTEGER DEFAULT 0,     -- версия сессий: смена пароля и «выйти всюду» увеличивают её, старые cookie перестают действовать
   blocked INTEGER DEFAULT 0,         -- 1 = акаунт заблокований власником: сесія не діє
-  frame_id TEXT                      -- вибрана рамка аватарки (id з src/data/frames.ts), NULL = без рамки
+  frame_id TEXT,                     -- вибрана рамка аватарки (id з src/data/frames.ts), NULL = без рамки
+  banner_id TEXT,                    -- вибраний банер профілю (id з src/data/banners.ts), NULL = стандартний
+  ref_code TEXT,                     -- код запрошення друзів (створюється при першому запиті)
+  invited_by TEXT                    -- id того, хто запросив (один раз, за посиланням ?ref=)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_nick ON users(nick) WHERE nick IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_ref ON users(ref_code) WHERE ref_code IS NOT NULL;
 
 -- Прогресс прохождения уроков (lesson_id вида "python/3")
 CREATE TABLE IF NOT EXISTS user_progress (
@@ -135,6 +139,16 @@ CREATE TABLE IF NOT EXISTS reports (
   reason TEXT NOT NULL,              -- spam | abuse | personal | other
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (reporter_id, nick)         -- один человек жалуется на профиль один раз
+);
+
+-- Банери, видані подією або вручну власником (банери за цифрами рахуються на льоту, їх тут немає)
+CREATE TABLE IF NOT EXISTS user_banners (
+  user_id TEXT NOT NULL,
+  banner_id TEXT NOT NULL,
+  source TEXT NOT NULL,              -- invite | admin | shop
+  granted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, banner_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- Журнал дій власника в /admin

@@ -23,6 +23,7 @@ export interface AdminUser {
 export interface AdminUsersPage { total: number; users: AdminUser[] }
 
 import { parseCourses } from "./stats.ts";
+import { buildProfile } from "./profile.ts";
 
 export const USERS_PAGE = 50;
 const MAX_PAGE = 100;
@@ -94,6 +95,9 @@ export interface UserDetails extends AdminUser {
   recentXp: { amount: number; reason: string; ref: string; at: string | null }[];
   recentTasks: { task: string; passed: boolean; at: string | null }[];
   support: { topic: string; message: string; at: string | null }[];
+  /** Усі доступні людині банери (за цифрами + видані) і ті з них, що видано записом (подія або вручну) */
+  banners: string[];
+  bannersGiven: string[];
 }
 
 /** Картка одного акаунта: останні нарахування XP, відправки завдань (без коду) і звернення в підтримку. Пошук за точною поштою */
@@ -107,12 +111,16 @@ export async function userDetails(db: D1Database, email: string): Promise<UserDe
   if (!base) return null;
   const id = found.id;
   const all = async <T>(sql: string): Promise<T[]> => (await db.prepare(sql).bind(id).all<T>()).results ?? [];
+  const pr = await db.prepare("SELECT streak_count, last_active_at FROM users WHERE id = ?1").bind(id).first<{ streak_count: number; last_active_at: string | null }>();
+  const prof = await buildProfile({ DB: db }, { id, nick: "", avatar_id: null, bio: null, created_at: null, streak_count: pr?.streak_count ?? 0, last_active_at: pr?.last_active_at ?? null, profile_public: 0 });
   const goal = await db.prepare("SELECT daily_goal AS g FROM user_goals WHERE user_id = ?1").bind(id).first<{ g: number }>();
   return {
     ...base,
     goal: goal?.g ?? null,
     isPro: found.is_pro === 1,
     proUntil: found.pro_until,
+    banners: prof.banners,
+    bannersGiven: (await all<{ b: string }>("SELECT banner_id AS b FROM user_banners WHERE user_id = ?1")).map((r) => r.b),
     advanced: (await all<{ course: string }>("SELECT course FROM user_course_levels WHERE user_id = ?1 AND level = 'adv' ORDER BY course")).map((r) => r.course),
     recentXp: await all("SELECT amount, reason, ref, created_at AS at FROM xp_events WHERE user_id = ?1 ORDER BY created_at DESC, rowid DESC LIMIT 15"),
     recentTasks: (await all<{ task: string; passed: number; at: string | null }>("SELECT task_id AS task, is_passed AS passed, created_at AS at FROM task_submissions WHERE user_id = ?1 ORDER BY created_at DESC, rowid DESC LIMIT 15")).map((r) => ({ task: r.task, passed: r.passed === 1, at: r.at })),
