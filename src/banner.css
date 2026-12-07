@@ -1,7 +1,8 @@
 /* Банери профілю: шапка кабінету, сторінка профілю, вибір банера, запрошення */
 .bn-card{padding:0;overflow:hidden}
-.bn-cover{position:relative;width:100%;aspect-ratio:2.6/1;min-height:104px;max-height:230px;overflow:hidden;background:linear-gradient(120deg,#14213D 0%,#2F4BB8 55%,#7B61FF 100%);background-size:cover;background-position:center}
-.bn-cover.has-img{background-color:#14213D}
+.bn-cover{position:relative;width:100%;overflow:hidden;aspect-ratio:2.6/1;background:linear-gradient(120deg,#14213D 0%,#2F4BB8 55%,#7B61FF 100%)}
+.bn-cover.has-img{aspect-ratio:auto;background:#14213D}
+.bn-cover img{display:block;width:100%;height:auto}
 .bn-cover .hero-fx{position:absolute;inset:0;pointer-events:none}
 .bn-body{position:relative;display:flex;gap:18px;align-items:flex-start;padding:0 22px 20px}
 .bn-ava{flex:none;margin-top:-48px;border-radius:50%;background:var(--panel);padding:4px;line-height:0}
@@ -41,7 +42,6 @@
   .bn-actions{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:4px}
   .bn-card .hero-chips,.bn-card .pf-meta{justify-content:center}
   .bn-card .plan-row{justify-content:center}
-  .bn-cover{min-height:96px}
   .bn-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 }
 .adm-bn{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:6px}
