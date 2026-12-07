@@ -1,9 +1,9 @@
 /* Банери профілю: шапка кабінету, сторінка профілю, вибір банера, запрошення */
 .bn-card{padding:0;overflow:hidden}
 .bn-cover{position:relative;width:100%;overflow:hidden;aspect-ratio:2.6/1;background:linear-gradient(120deg,#14213D 0%,#2F4BB8 55%,#7B61FF 100%)}
-.bn-cover.has-img{aspect-ratio:auto;background:#14213D}
-.bn-cover img{display:block;width:100%;height:auto}
-.bn-cover .hero-fx{position:absolute;inset:0;pointer-events:none}
+.bn-cover.has-img{aspect-ratio:2.63/1;max-height:clamp(150px,24vw,300px);background:#14213D}
+/* На вузьких екранах видно всю картинку; на широких висоту обмежено, а лишнє обрізається згори й знизу (картинка не збільшується) */
+.bn-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 35%}
 .bn-body{position:relative;display:flex;gap:18px;align-items:flex-start;padding:0 22px 20px}
 .bn-ava{flex:none;margin-top:-48px;border-radius:50%;background:var(--panel);padding:4px;line-height:0}
 .bn-ava .ava-ring{width:104px;height:104px}
