@@ -329,8 +329,8 @@ function full(d: DashboardData): string {
         </aside>
         <div class="dash-main">
           ${dc(1, `<section class="card dash-continue">${focus}</section>`)}
-          ${dc(1, seasonCard(d.activity, u.id))}
           ${dc(7, factCard(d))}
+          ${dc(1, seasonCard(d.activity, u.id))}
           ${dc(5, quizCard(u.id))}
           ${dc(8, `<div class="dash-pair"><section class="card"><h3>Підсумки</h3><div class="stats3">
             <div><i class="srg">${ring(lessonsPct)}</i><strong>${set.size}</strong><span>${pl(set.size, "урок", "уроки", "уроків")}</span></div>
