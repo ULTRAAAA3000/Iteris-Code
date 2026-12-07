@@ -8,8 +8,8 @@ import { IDEAS, SHEETS } from "../src/study-data-ref.ts";
 const t = (n, f) => { f(); console.log("ok  -", n); };
 const page = (p, lang = "uk") => inLang(lang, () => findPage(p, lang).html(false));
 
-t("усі сім сторінок зареєстровані в обох мовах, заголовки й описи унікальні, довжини в межах", () => {
-  assert.equal(STUDY_PATHS.length, 7);
+t("усі одинадцять сторінок зареєстровані в обох мовах, заголовки й описи унікальні, довжини в межах", () => {
+  assert.equal(STUDY_PATHS.length, 11);
   for (const lang of ["uk", "en"]) {
     const all = publicPages(lang);
     for (const p of STUDY_PATHS) { const x = all.find((y) => y.path === p); assert.ok(x, lang + " " + p); assert.ok(x.title.length <= 80 && x.desc.length >= 60 && x.desc.length <= 175, p + " " + x.title.length + "/" + x.desc.length); }
@@ -68,3 +68,21 @@ t("ідеї: 30 карток із планом, рівні й напрями, ф
   for (const id of ["id-level", "id-topic", "id-actions"]) assert.ok(new RegExp(`id="${id}"[^>]* hidden`).test(h), id);
 });
 console.log("\nУсі перевірки сторінок «Студії» пройдено");
+t("пошук шляху й структури даних: контейнери для JS, таблиця алгоритмів, керування приховані без JS", () => {
+  const a = page("/maze"); assert.ok(a.includes('id="pf-grid"') && a.includes('id="pf-bar" hidden') && a.includes("st-table"));
+  for (const k of ["BFS", "DFS", "A*"]) assert.ok(a.includes(k), k);
+  const b = page("/structures"); for (const id of ["ds-stack-v", "ds-queue-v", "ds-tree-v", "ds-trav"]) assert.ok(b.includes(`id="${id}"`), id);
+  assert.ok((b.match(/class="ds-ctl"[^>]*hidden/g) || []).length >= 3);
+});
+t("git-тренажер: контейнери, вісім місій і таблиця команд без JS, термінал прихований", () => {
+  const h = page("/git-lab");
+  for (const id of ["gx-term", "gx-graph", "gx-missions", "gx-prog"]) assert.ok(h.includes(`id="${id}"`), id);
+  assert.ok(h.includes('id="gx-term" hidden')); assert.equal((h.match(/<li data-m="m\d"/g) || []).length, 8);
+  for (const c of ["git init", "git merge", "git reset --hard HEAD~1"]) assert.ok(h.includes(c), c);
+});
+t("regex-квест: контейнери для JS, 15 пунктів без JS, шпаргалка, рівні прихованi до JS", () => {
+  const h = page("/regex-quest");
+  for (const id of ["rq-levels", "rq-card", "rq-prog"]) assert.ok(h.includes(`id="${id}"`), id);
+  assert.ok(h.includes('id="rq-levels" role="group"') && /id="rq-levels"[^>]*hidden/.test(h)); assert.equal((h.match(/<ol class="rq-list">[\s\S]*?<\/ol>/)[0].match(/<li>/g) || []).length, 15);
+  assert.ok(h.includes("st-table"));
+});
