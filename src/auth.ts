@@ -75,6 +75,8 @@ export function patchUser(p: Partial<PublicUser>): void {
   if (st.dash && !("error" in st.dash)) st.dash = { ...st.dash, user: st.user };
   updateHeader();
 }
+/** Вибраний банер у кеші кабінету: оновлюється одразу після збереження в налаштуваннях */
+export function patchBanner(banner: string | null): void { if (st.dash && !("error" in st.dash)) st.dash = { ...st.dash, banner }; }
 export const invalidate = (): void => { st.dash = null; };
 
 export const isReady = (): boolean => st.ready;

@@ -1,6 +1,6 @@
 // Публічний профіль (Етап 4): сторінка /u/<нік> для всіх і сторінка налаштувань /profile для власника.
 // Публічно видно лише нікнейм, героя-аватарку, біо, рівень, серію й навчальний прогрес; ім'я, пошта й фото з входу не показуються.
-import { api, getUser, isReady, patchUser, post } from "./auth.ts";
+import { api, getUser, isReady, patchBanner, patchUser, post } from "./auth.ts";
 import { C } from "./data.ts";
 import { defaultIdol, IDOLS, idolById, idolSrc } from "./data/idols.ts";
 import type { ProfileSettings, PublicProfile } from "./types.ts";
@@ -11,7 +11,7 @@ import { ACHIEVEMENTS, achIcon } from "./data/achievements.ts";
 import { FRAMES, frameClass } from "./data/frames.ts";
 import { BANNERS } from "./data/banners.ts";
 import { levelInfo } from "./xp.ts";
-import { bannerHead, bannerPicker, inviteBlock, mountInvite } from "./banner-ui.ts";
+import { bannerHead, bannerPicker, inviteBlock, mountInvite, setCover } from "./banner-ui.ts";
 
 export const BIO_MAX = 160;
 const MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
@@ -243,6 +243,19 @@ export function mountSettings(): void {
     ui.render();
   });
 
+  // Миттєвий перегляд: шапка зверху одразу показує обрані банер, героя й рамку (ще до збереження)
+  form?.addEventListener("change", () => {
+    const head = document.querySelector(".bn-settings");
+    if (!head) return;
+    const val = (n: string): string | undefined => form.querySelector<HTMLInputElement>(`input[name=${n}]:checked`)?.value;
+    setCover(head, val("banner") || null);
+    const ava = head.querySelector(".bn-ava"), av = val("avatar");
+    if (!ava || av === undefined) return;
+    const cls = ("big " + frameClass(val("frame") || null)).trim();
+    if (av) ava.innerHTML = idolImg(av, cls);
+    else { const photo = form.querySelector<HTMLImageElement>("input[name=avatar][value='']~.pf-ava img"); if (photo) ava.innerHTML = `<img class="avatar ${escA(cls)}" src="${escA(photo.src)}" alt="" referrerpolicy="no-referrer" width="72" height="72">`; }
+  });
+
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = document.getElementById("pf-msg") as HTMLElement, btn = form.querySelector("button[type=submit]") as HTMLButtonElement;
@@ -261,6 +274,7 @@ export function mountSettings(): void {
     mine = r.data.profile;
     pub = null;   // сторінка профілю при наступному відкритті завантажиться заново
     patchUser({ avatarId: mine.avatarId, frameId: mine.frameId });
+    patchBanner(mine.bannerId);
     toast("Профіль збережено");
   });
 }

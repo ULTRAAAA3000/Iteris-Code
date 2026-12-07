@@ -8,11 +8,25 @@ interface Head { banner?: string | null; ava: string; who: string; actions?: str
 
 /** Шапка-картка: широкий банер зверху, аватарка наполовину на ньому, нижче ім'я й дії. Без банера — стандартний градієнт. */
 export function bannerHead(o: Head): string {
-  const src = bannerSrc(o.banner);
   return `<section class="card bn-card${o.cls ? " " + o.cls : ""}">
-    <div class="bn-cover${src ? " has-img" : ""}"${src ? ` style="background-image:url(${escA(src)})"` : ""}>${src ? "" : o.fx ?? ""}</div>
+    ${coverHtml(o.banner, o.fx)}
     <div class="bn-body"><div class="bn-ava">${o.ava}</div><div class="bn-who">${o.who}</div>${o.actions ? `<div class="bn-actions">${o.actions}</div>` : ""}</div>
   </section>`;
+}
+
+/** Банер показується в натуральному розмірі картинки (ширина за контейнером, висота за пропорціями): без обрізання й штучного збільшення */
+const coverHtml = (id: string | null | undefined, fx = ""): string => {
+  const src = bannerSrc(id);
+  return `<div class="bn-cover${src ? " has-img" : ""}">${src ? `<img src="${escA(src)}" alt="" decoding="async">` : fx}</div>`;
+};
+
+/** Миттєва зміна банера в готовій шапці (попередній перегляд у налаштуваннях) */
+export function setCover(head: Element | null, id: string | null | undefined): void {
+  const old = head?.querySelector(".bn-cover");
+  if (!old) return;
+  const tmp = document.createElement("div");
+  tmp.innerHTML = coverHtml(id);
+  old.replaceWith(tmp.firstElementChild as Element);
 }
 
 /** Сітка вибору банера: доступні клікаються, решта сірі з підказкою, як їх отримати */
