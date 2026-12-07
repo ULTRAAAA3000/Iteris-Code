@@ -3,6 +3,7 @@
 // Для всіх інших API відповідає 404, тому сторінка показує «не знайдено». У пошуковики не потрапляє (noindex, немає в sitemap).
 import { api, post } from "./auth.ts";
 import { C } from "./data.ts";
+import { BANNERS } from "./data/banners.ts";
 import { escA, pl } from "./util.ts";
 
 interface DayCount { day: string; count: number }
@@ -33,6 +34,7 @@ interface UserDetails extends AdminUser {
   recentXp: { amount: number; reason: string; ref: string; at: string | null }[];
   recentTasks: { task: string; passed: boolean; at: string | null }[];
   support: { topic: string; message: string; at: string | null }[];
+  banners: string[]; bannersGiven: string[];
 }
 interface SupportItem { id: string; name: string | null; email: string; topic: string; message: string; at: string | null; registered: boolean; done: boolean }
 interface ReportItem { nick: string; count: number; reasons: string; at: string | null; email: string | null; isPublic: boolean }
@@ -162,6 +164,11 @@ export const userCardHtml = (u: UserDetails): string => {
   return `<div class="adm-card" data-email="${escA(u.email)}"><h3>${escA(u.email)}</h3>
     <p class="adm-note">${escA(u.name) || "без імені"}${u.nick ? ` · @${escA(u.nick)}` : ""} · реєстрація ${dateOf(u.createdAt)} · остання активність ${dateOf(u.lastActiveAt)}${u.goal ? ` · ціль ${u.goal} на день` : ""}${u.advanced.length ? ` · просунутий: ${u.advanced.map((k) => escA(courseName(k))).join(", ")}` : ""}${chips ? ` · ${chips}` : ""}</p>
     <div class="adm-acts">${u.blocked ? btn("unblock", "Розблокувати") : btn("block", "Заблокувати")}${btn("logout", "Вийти з усіх пристроїв")}${u.verified ? "" : btn("verify", "Підтвердити пошту")}${btn("pro", "Видати Pro")}${u.isPro ? btn("pro_off", "Зняти Pro") : ""}${btn("xp", "Нарахувати XP")}${btn("reset", "Скинути курс")}${btn("delete", "Видалити акаунт")}</div>
+    <div class="adm-banners"><h3>Банери</h3><p class="adm-note">Видати можна будь-який, зокрема ще не заслужений і той, що чекає на магазин. «Заслужений» відкрито досягненнями, знімається лише виданий запис.</p>
+      <ul class="adm-bn">${BANNERS.map((b) => {
+        const given = u.bannersGiven.includes(b.id), has = u.banners.includes(b.id);
+        return `<li><span class="adm-bn-t">${escA(b.title)}${b.kind === "shop" ? " <small>(магазин)</small>" : ""}</span><span class="adm-note">${given ? "видано" : has ? "заслужений" : "немає"}</span>${given ? btn("banner_revoke", "Зняти", ` data-banner="${b.id}"`) : btn("banner_grant", has ? "Видати записом" : "Видати", ` data-banner="${b.id}"`)}</li>`;
+      }).join("")}</ul></div>
     <div class="adm-rets">
       <div><h3>Останній XP</h3>${list(u.recentXp.map((x) => `${x.amount > 0 ? "+" : ""}${x.amount} ${escA(x.reason)} ${escA(x.ref.length > 20 ? "" : x.ref)} <small>${dateOf(x.at)}</small>`))}</div>
       <div><h3>Останні завдання</h3>${list(u.recentTasks.map((t) => `${t.passed ? "✓" : "✗"} ${escA(t.task)} <small>${dateOf(t.at)}</small>`))}</div>
@@ -242,7 +249,7 @@ export const reportsHtml = (items: ReportItem[]): string =>
 
 const COUNTS: Record<string, string> = { users: "акаунтів", pro: "з Pro", blocked: "заблоковано", user_progress: "пройдених уроків", task_submissions: "відправок завдань", xp_events: "записів XP", support_messages: "звернень", reports: "скарг", payment_events: "подій оплати", admin_log: "дій у журналі" };
 const FLAGS: Record<string, string> = { searchConsole: "Google Search Console", mail: "Листи (Resend)", turnstile: "Turnstile", google: "Вхід через Google", github: "Вхід через GitHub", billing: "Оплата (Lemon Squeezy)", supportEmail: "Копія звернень на пошту", adminEmails: "ADMIN_EMAILS" };
-const ACTIONS: Record<string, string> = { course_block: "курс закрито", course_unblock: "курс відкрито", signups_close: "реєстрацію закрито", signups_open: "реєстрацію відкрито", logout_all: "вихід усіх з усіх пристроїв", purge_unverified: "видалено непідтверджені", block: "заблоковано", unblock: "розблоковано", logout: "вихід з усіх пристроїв", verify: "підтверджено пошту", pro: "Pro (днів)", xp: "XP", reset: "скинуто курс", delete: "видалено акаунт", support_done: "звернення опрацьовано", support_open: "звернення повернуто", report_hide: "профіль закрито", report_dismiss: "скарги відхилено" };
+const ACTIONS: Record<string, string> = { course_block: "курс закрито", course_unblock: "курс відкрито", signups_close: "реєстрацію закрито", signups_open: "реєстрацію відкрито", logout_all: "вихід усіх з усіх пристроїв", purge_unverified: "видалено непідтверджені", block: "заблоковано", unblock: "розблоковано", logout: "вихід з усіх пристроїв", verify: "підтверджено пошту", pro: "Pro (днів)", xp: "XP", banner_grant: "видано банер", banner_revoke: "знято банер", reset: "скинуто курс", delete: "видалено акаунт", support_done: "звернення опрацьовано", support_open: "звернення повернуто", report_hide: "профіль закрито", report_dismiss: "скарги відхилено" };
 
 export const systemHtml = (s: SystemInfo): string =>
   `<section class="card"><h2>Дані</h2><div class="adm-grid">${Object.entries(COUNTS).map(([k, l]) => `<div class="adm-tot"><b>${s.counts[k] ?? 0}</b><span>${l}</span></div>`).join("")}</div></section>
@@ -285,7 +292,7 @@ async function mountUsers(root: HTMLElement): Promise<void> {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-act]");
     const email = b?.closest<HTMLElement>(".adm-card")?.dataset.email;
     if (!b || !email) return;
-    void userAction(b.dataset.act ?? "", email).then((done) => { if (done === "deleted") { detail.innerHTML = ""; void load(true); } else if (done) void openCard(email); });
+    void userAction(b.dataset.act ?? "", email, b.dataset.banner).then((done) => { if (done === "deleted") { detail.innerHTML = ""; void load(true); } else if (done) void openCard(email); });
   });
   rows.addEventListener("click", (e) => { const tr = (e.target as HTMLElement).closest<HTMLElement>("tr.adm-user"); if (tr) void open(tr); });
   rows.addEventListener("keydown", (e) => { if (e.key !== "Enter") return; const tr = (e.target as HTMLElement).closest<HTMLElement>("tr.adm-user"); if (tr) void open(tr); });
@@ -320,8 +327,9 @@ async function send(body: Record<string, unknown>): Promise<boolean> {
   return r.ok;
 }
 
-async function userAction(act: string, email: string): Promise<boolean | "deleted"> {
+async function userAction(act: string, email: string, banner?: string): Promise<boolean | "deleted"> {
   const body: Record<string, unknown> = { action: act, email };
+  if (banner) body.banner = banner;
   if (act === "block" || act === "logout") { if (!confirm(act === "block" ? `Заблокувати ${email}?` : `Вийти з усіх пристроїв: ${email}?`)) return false; }
   else if (act === "pro") { const d = Number(prompt("На скільки днів видати Pro? (1–3650)") ?? ""); if (!d) return false; body.days = d; }
   else if (act === "pro_off") { body.action = "pro"; body.days = 0; }

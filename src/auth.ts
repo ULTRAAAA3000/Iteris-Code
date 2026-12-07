@@ -12,6 +12,7 @@ import { tr } from "./i18n.ts";
 import type { DashboardData, PublicUser } from "./types.ts";
 import { calendarCard, factCard, goalCard, levelCard, pathCard, projectsCard, streakCard, streakRiskCard } from "./cabinet.ts";
 import { frameClass } from "./data/frames.ts";
+import { bannerHead } from "./banner-ui.ts";
 import { activityCard, avatarRing, greeting, heroChips, heroFx, medalsCard, questsCard, radarCard, ring } from "./dashviz.ts";
 import { baseStats, chestCard, goalsCard, quizCard, weekCard } from "./return-ui.ts";
 import { onboardingHtml, setOnboarding } from "./onboarding.ts";
@@ -314,9 +315,12 @@ function full(d: DashboardData): string {
   const dc = (o: number, h: string): string => (h ? `<div class="dc" style="--o:${o}">${h}</div>` : "");
   return `<div class="dash">
       ${streakRiskCard(u.streak, d.activity, f ? `/lesson/${f[0]}/${f[1]}` : "/courses", !!u.streakToday)}
-      <section class="card dash-head dash-hero">${heroFx()}${avatarRing(avatar(u, true), d.xp ?? 0)}
-        <div class="grow"><span class="hero-hi">${greeting()}</span><h1>${escA(u.name || "Користувач")}</h1><p>${escA(u.email)}</p>${plan}${heroChips(d.xp ?? 0, u.streak, set.size)}</div>
-        <div class="hero-actions"><a class="btn small" href="/profile">Мій профіль</a><button class="btn small" data-act="logout">Вийти</button></div></section>
+      ${bannerHead({
+        banner: d.banner, cls: "dash-hero2", fx: heroFx(),
+        ava: avatarRing(avatar(u, true), d.xp ?? 0),
+        who: `<span class="hero-hi">${greeting()}</span><h1>${escA(u.name || "Користувач")}</h1><p class="bn-sub">${u.nick ? `<a href="/u/${escA(u.nick)}">@${escA(u.nick)}</a> · ` : ""}${escA(u.email)}</p>${plan}${heroChips(d.xp ?? 0, u.streak, set.size)}`,
+        actions: `<a class="btn small" href="/profile">Мій профіль</a><a class="btn small" href="/profile">Змінити банер</a><button class="btn small" data-act="logout">Вийти</button>`,
+      })}
       <div class="dash-cols">
         <aside class="dash-side" aria-label="Мій стан">
           ${dc(2, chestCard(u.id))}

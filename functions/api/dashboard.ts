@@ -2,6 +2,7 @@
 import type { Env } from "../../lib/env.ts";
 import { factFor } from "../../lib/facts.ts";
 import { goalInfo } from "../../lib/goal.ts";
+import { buildProfile } from "../../lib/profile.ts";
 import { currentUser, json, publicUser } from "../../lib/session.ts";
 import { questsInfo } from "../../lib/quests.ts";
 import { loadOnboarding, syncXp } from "../../lib/xp.ts";
@@ -35,8 +36,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
   const onboarding = await loadOnboarding(env, u.id);
   const goal = await goalInfo(env, u.id);
+  // Банер у шапці кабінету: лише той, що людині справді доступний (видачу могли зняти в адмінці)
+  const banner = u.banner_id ? (await buildProfile(env, { id: u.id, nick: u.nick ?? "", avatar_id: null, bio: null, created_at: null, streak_count: u.streak_count, last_active_at: u.last_active_at, profile_public: 0, banner_id: u.banner_id })).banner : null;
   return json({
     user: publicUser(u),
+    banner,
     completedLessons: progress.map((r) => String(r.lesson_id)),
     lastLesson: progress.length ? String(progress[0].lesson_id) : null,
     passedTasks: passed.map((r) => String(r.task_id)),

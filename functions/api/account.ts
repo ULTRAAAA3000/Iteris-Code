@@ -5,7 +5,7 @@ import { currentUser, json, sameOrigin, sessionCookies } from "../../lib/session
 
 // Таблиці з даними користувача (колонка user_id); payment_events лишилась від старої оплати й теж чиститься.
 // Нова таблиця з user_id мусить потрапити сюди (вигрузка й видалення) і в тест tests/account.test.mjs: він перевіряє повноту за schema.sql
-export const USER_TABLES = ["user_progress", "user_course_levels", "task_submissions", "xp_events", "user_goals", "user_onboarding", "email_tokens", "payment_events"] as const;
+export const USER_TABLES = ["user_progress", "user_course_levels", "task_submissions", "xp_events", "user_goals", "user_onboarding", "user_banners", "email_tokens", "payment_events"] as const;
 // Службові поля, яких у вигрузці немає: хеш пароля й дані платіжки
 const HIDDEN = new Set(["password_hash", "portal_url", "subscription_id", "billing_updated_at"]);
 

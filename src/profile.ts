@@ -9,7 +9,9 @@ import { escA, pl } from "./util.ts";
 import { avatarRing } from "./dashviz.ts";
 import { ACHIEVEMENTS, achIcon } from "./data/achievements.ts";
 import { FRAMES, frameClass } from "./data/frames.ts";
+import { BANNERS } from "./data/banners.ts";
 import { levelInfo } from "./xp.ts";
+import { bannerHead, bannerPicker, inviteBlock, mountInvite } from "./banner-ui.ts";
 
 export const BIO_MAX = 160;
 const MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
@@ -87,14 +89,13 @@ export function profileView(p: PublicProfile, note = "", own = false): string {
   ];
   return `<div class="pf">
     ${note}
-    <section class="card pf-head">
-      ${avatarRing(idolImg(idol.id, ("big " + frameClass(p.frame)).trim()), p.xp)}
-      <div class="pf-who">
-        <h1>@${escA(p.nick)}</h1>
+    ${bannerHead({
+      banner: p.banner,
+      ava: avatarRing(idolImg(idol.id, ("big " + frameClass(p.frame)).trim()), p.xp),
+      who: `<h1>@${escA(p.nick)}</h1>
         <p class="pf-meta"><span class="pf-lvl">Рівень ${i.level}</span>${p.since ? `<span>${escA(sinceText(p.since))}</span>` : ""}<span>Аватар: ${escA(idol.name)}</span></p>
-        ${p.bio ? `<p class="pf-bio">${escA(p.bio)}</p>` : ""}
-      </div>
-    </section>
+        ${p.bio ? `<p class="pf-bio">${escA(p.bio)}</p>` : ""}`,
+    })}
     <ul class="pf-stats">${stats.map(([n, t]) => `<li><b>${escA(n)}</b><span>${escA(t)}</span></li>`).join("")}</ul>
     <section class="card"><h2>Мови та знання</h2>${languages(p)}</section>
     ${badges(p, own)}
@@ -151,6 +152,8 @@ const ERRORS: Record<string, string> = {
   bio_too_long: `Біо має бути не довшим за ${BIO_MAX} символів`,
   bio_links: "У біо поки не можна вставляти посилання",
   avatar_invalid: "Такого героя немає",
+  banner_invalid: "Такого банера немає",
+  banner_locked: "Цей банер ще не відкрито",
 };
 
 export function renderSettings(): string {
@@ -176,9 +179,15 @@ export function renderSettings(): string {
          <p class="dash-muted" id="pf-nick-hint">3–20 символів: малі латинські літери, цифри й _. <b>Змінити нікнейм пізніше не можна.</b></p>
          <p class="form-msg" id="pf-nick-msg" role="alert"></p>
        </form>`;
+  const idol = idolById(s.avatarId) ?? defaultIdol(s.nick ?? u.email);
+  const head = bannerHead({
+    banner: s.bannerId, cls: "bn-settings",
+    ava: idolImg(idol.id, ("big " + frameClass(s.frameId)).trim()),
+    who: `<h1>Мій профіль</h1><p class="pf-meta">${s.nick ? `<b>@${escA(s.nick)}</b>` : "<span>Нікнейм ще не обрано</span>"}<span>Банерів: ${s.banners.length} з ${BANNERS.length}</span></p>`,
+  });
   return `<div class="pf pf-settings">
     <div class="crumbs"><a href="/dashboard">Кабінет</a> / Мій профіль</div>
-    <h1>Мій профіль</h1>
+    ${head}
     <section class="card"><h2>Нікнейм</h2>${nickBlock}</section>
     <form id="pf-form" class="card" novalidate>
       <h2>Аватарка</h2>
@@ -187,6 +196,9 @@ export function renderSettings(): string {
       <h2>Рамка аватарки</h2>
       <p class="dash-muted">Рамки відкриваються за рівні, серії, пройдені курси й квести тижня.</p>
       <div class="pf-grid" role="radiogroup" aria-label="Рамка аватарки">${frames}</div>
+      <h2 id="banner">Банер</h2>
+      <p class="dash-muted">Банер видно над аватаркою в кабінеті та на відкритій сторінці профілю. Їх відкривають за досягнення: наведіть на сірий, щоб побачити, як.</p>
+      ${bannerPicker(s.banners, s.bannerId)}
       <h2>Про себе</h2>
       <label class="sr-only" for="pf-bio">Про себе</label>
       <textarea id="pf-bio" name="bio" rows="3" maxlength="${BIO_MAX}" placeholder="Коротко про себе: що вчите і навіщо">${escA(s.bio)}</textarea>
@@ -197,6 +209,7 @@ export function renderSettings(): string {
       <p class="form-msg" id="pf-msg" role="alert"></p>
       <button class="btn primary" type="submit">Зберегти</button>
     </form>
+    <section class="card"><h2>Запросіть друга</h2>${inviteBlock()}</section>
     <section class="card pf-data">
       <h2>Мої дані й акаунт</h2>
       <p class="dash-muted">Ви можете завантажити всі свої дані файлом або видалити акаунт. Докладніше: <a href="/privacy">Політика конфіденційності</a>.</p>
@@ -209,6 +222,7 @@ export function renderSettings(): string {
 const msgOf = (code: unknown): string => ERRORS[String(code)] ?? "Не вдалося зберегти. Спробуйте ще раз";
 
 export function mountSettings(): void {
+  void mountInvite();
   const form = document.getElementById("pf-form") as HTMLFormElement | null;
   const nickForm = document.getElementById("pf-nick") as HTMLFormElement | null;
   const bio = document.getElementById("pf-bio") as HTMLTextAreaElement | null;
@@ -237,6 +251,8 @@ export function mountSettings(): void {
     if (picked) body.avatarId = picked.value || null;
     const fr = form.querySelector<HTMLInputElement>("input[name=frame]:checked");
     if (fr) body.frameId = fr.value || null;
+    const bn = form.querySelector<HTMLInputElement>("input[name=banner]:checked");
+    if (bn) body.bannerId = bn.value || null;
     msg.textContent = "";
     btn.disabled = true;
     const r = await post<{ profile?: ProfileSettings; error?: string }>("/api/profile", body);

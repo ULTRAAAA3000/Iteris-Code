@@ -5,6 +5,8 @@ import { lessonCount } from "./lessons.ts";
 import { idolById } from "../src/data/idols.ts";
 import { levelInfo, STREAK_MILESTONES } from "../src/xp.ts";
 import { frameById, unlockedFrames } from "../src/data/frames.ts";
+import { bannerById, earnedBanners } from "../src/data/banners.ts";
+import { TASKS, taskById } from "../content/tasks/index.ts";
 import { earnedAchievements } from "../src/data/achievements.ts";
 import { effectiveStreak } from "./session.ts";
 import { xpTotal } from "./xp.ts";
@@ -46,6 +48,9 @@ export interface PublicProfile {
   avatarId: string | null;
   frame: string | null;
   frames: string[];
+  /** Вибраний банер і всі доступні (за цифрами + видані подією чи вручну) */
+  banner: string | null;
+  banners: string[];
   bio: string;
   /** Місяць реєстрації, "2026-11" */
   since: string | null;
@@ -62,22 +67,36 @@ export interface PublicProfile {
   badges: string[];
 }
 
-interface ProfileRow { id: string; nick: string; avatar_id: string | null; bio: string | null; created_at: string | null; streak_count: number; last_active_at: string | null; profile_public: number; frame_id?: string | null }
+interface ProfileRow { id: string; nick: string; avatar_id: string | null; bio: string | null; created_at: string | null; streak_count: number; last_active_at: string | null; profile_public: number; frame_id?: string | null; banner_id?: string | null }
 
 export async function findByNick(env: Pick<Env, "DB">, nick: string): Promise<ProfileRow | null> {
   if (!NICK_RE.test(nick)) return null;
-  return env.DB.prepare("SELECT id, nick, avatar_id, bio, created_at, streak_count, last_active_at, profile_public, frame_id FROM users WHERE nick = ?1").bind(nick).first<ProfileRow>();
+  return env.DB.prepare("SELECT id, nick, avatar_id, bio, created_at, streak_count, last_active_at, profile_public, frame_id, banner_id FROM users WHERE nick = ?1").bind(nick).first<ProfileRow>();
+}
+
+let byLesson: Map<string, { premium?: boolean }> | null = null;
+/** Курс пройдено «по-справжньому»: усі уроки відмічено, а практику кожного уроку (крім платної) розв'язано */
+export function deepDone(course: string, total: number, solved: Set<string>, lessons: Set<string>): boolean {
+  byLesson ??= new Map(TASKS.map((t) => [String(t.lesson), t]));
+  for (let i = 1; i <= total; i++) {
+    const id = `${course}/${i}`;
+    if (!lessons.has(id)) return false;
+    const t = byLesson.get(id) as ({ id: string; premium?: boolean } | undefined);
+    if (t && !t.premium && !solved.has(t.id)) return false;
+  }
+  return true;
 }
 
 export async function buildProfile(env: Pick<Env, "DB">, u: ProfileRow): Promise<PublicProfile> {
   const q = (sql: string) => env.DB.prepare(sql).bind(u.id);
-  const [lessons, tasks, actL, actT, streaks, quests] = (await env.DB.batch<Record<string, string | number>>([
+  const [lessons, tasks, actL, actT, streaks, quests, given] = (await env.DB.batch<Record<string, string | number>>([
     q("SELECT lesson_id AS v FROM user_progress WHERE user_id = ?1"),
     q("SELECT DISTINCT task_id AS v FROM task_submissions WHERE user_id = ?1 AND is_passed = 1"),
     q("SELECT date(completed_at) AS d, COUNT(*) AS c FROM user_progress WHERE user_id = ?1 AND completed_at >= date('now', '-182 day') GROUP BY d"),
     q("SELECT date(created_at) AS d, COUNT(*) AS c FROM task_submissions WHERE user_id = ?1 AND created_at >= date('now', '-182 day') GROUP BY d"),
     q("SELECT ref AS v FROM xp_events WHERE user_id = ?1 AND reason = 'streak'"),
     q("SELECT COUNT(*) AS v FROM xp_events WHERE user_id = ?1 AND reason = 'quest'"),
+    q("SELECT banner_id AS v FROM user_banners WHERE user_id = ?1"),
   ])).map((r) => r.results);
 
   const perCourse = new Map<string, number>();
@@ -95,12 +114,20 @@ export async function buildProfile(env: Pick<Env, "DB">, u: ProfileRow): Promise
   // найкраща серія: поточна або найбільша досягнута віха (віхи нараховуються назавжди)
   const streakBest = Math.max(streak, ...streaks.map((r) => (STREAK_MILESTONES.includes(+r.v) ? +r.v : 0)));
   const coursesDone = [...perCourse].filter(([k, n]) => n >= lessonCount(k)).length;
+  const solved = new Set(tasks.map((r) => String(r.v)));
+  const have = new Set(lessons.map((r) => String(r.v)));
+  const deepCourses = [...perCourse].filter(([k, n]) => n >= lessonCount(k) && deepDone(k, lessonCount(k), solved, have)).length;
+  const taskLangs = new Set([...solved].map((id) => taskById(id)?.lesson?.split("/")[0]).filter(Boolean)).size;
+  const questN = Number(quests[0]?.v ?? 0);
+  const banners = [...new Set([...earnedBanners({ lessons: done, tasks: tasks.length, level, streakBest, coursesDone, deepCourses, quests: questN, taskLangs }), ...given.map((r) => String(r.v)).filter((id) => bannerById(id))])];
   const frames = unlockedFrames({ lessons: done, level, streakBest, coursesDone, quests: Number(quests[0]?.v ?? 0) });
   return {
     nick: u.nick,
     avatarId: idolById(u.avatar_id) ? u.avatar_id : null,
     frame: frameById(u.frame_id) && frames.includes(u.frame_id as string) ? (u.frame_id as string) : null,
     frames,
+    banner: bannerById(u.banner_id) && banners.includes(u.banner_id as string) ? (u.banner_id as string) : null,
+    banners,
     bio: u.bio ?? "",
     since: u.created_at ? String(u.created_at).slice(0, 7) : null,
     xp,

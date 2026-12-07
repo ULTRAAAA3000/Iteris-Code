@@ -21,6 +21,7 @@ import { getOnboarding, onboardingHtml } from "./onboarding.ts";
 import { BRAND, findPage } from "./pages.ts";
 import { renderPath } from "./path.ts";
 import { mountSettings, renderPublic, renderSettings } from "./profile.ts";
+import { rememberRef } from "./invite.ts";
 import { chooseLevel } from "./levels.ts";
 import { disposeProject, mountProject, projectHTML } from "./project-page.ts";
 import type { Project, ProgramProject } from "./projects/types.ts";
@@ -37,6 +38,8 @@ import { initEaster } from "./easter.ts";
 import { store } from "./util.ts";
 import { blockedCard, course, gate, lesson, loadError, loadingCard, notFound } from "./views.ts";
 import { disposeWorkspace, mountWorkspace } from "./workspace.ts";
+
+rememberRef();   // ?ref=КОД з посилання-запрошення: запам'ятовуємо до входу в акаунт
 
 const defaultDesc = (): string => tr("Безкоштовні уроки програмування українською. Читай урок, пиши код у терміналі, отримуй перевірку й XP.", "Free programming lessons. Read a lesson, write code in the terminal, get checked and earn XP.");
 // Сторінки з українським вмістом, яким в англійській версії потрібне пояснення

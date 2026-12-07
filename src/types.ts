@@ -47,6 +47,8 @@ export interface PublicProfile {
   avatarId: string | null;
   frame: string | null;
   frames: string[];
+  banner: string | null;
+  banners: string[];
   bio: string;
   since: string | null;
   xp: number;
@@ -60,13 +62,15 @@ export interface PublicProfile {
 }
 
 /** GET /api/profile: свої налаштування профілю */
-export interface ProfileSettings { nick: string | null; avatarId: string | null; frameId: string | null; frames: string[]; bio: string; public: boolean }
+export interface ProfileSettings { nick: string | null; avatarId: string | null; frameId: string | null; frames: string[]; bannerId: string | null; banners: string[]; bio: string; public: boolean }
 
 /** Плашка «Цікавий факт»: новий запис раз на 5 годин, про напрямок, який обрала людина */
 export interface DailyFact { id: string; lang: string; kind: "fact" | "tip"; text: string; nextAt: string }
 
 export interface DashboardData {
   user: PublicUser;
+  /** Вибраний банер шапки (id з src/data/banners.ts) */
+  banner?: string | null;
   completedLessons: string[];
   lastLesson: string | null;
   passedTasks: string[];

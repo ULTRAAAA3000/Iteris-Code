@@ -51,6 +51,7 @@ export interface UserRow {
   nick?: string | null;
   avatar_id?: string | null;
   frame_id?: string | null;
+  banner_id?: string | null;
 }
 
 export interface PublicUser {
